@@ -1,0 +1,210 @@
+/* SOUSA SPHERE — Capa Panorâmica Editável em Toda a Interface Superior */
+
+.sc-topbar .sc-btn-top-cover {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 215, 0, 0.55);
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s, color 0.16s, border-color 0.16s, transform 0.16s;
+}
+
+.sc-topbar .sc-btn-top-cover:hover {
+  background: rgba(255, 215, 0, 0.22);
+  border-color: #FFD700;
+  color: #FFD700;
+  transform: translateY(-1px);
+}
+
+.sc-global-cover-wrap {
+  display: none;
+  width: 100%;
+  background: #0D2F8E;
+  border-bottom: 3px solid #FFD700;
+  box-shadow: 0 6px 20px rgba(14, 51, 153, 0.24);
+}
+.sc-global-cover-wrap.is-expanded {
+  display: block;
+}
+
+.sc-global-cover-hero {
+  position: relative;
+  width: 100%;
+  min-height: 156px;
+  background-color: #0D2F8E;
+  background-image: linear-gradient(115deg, #09226B 0%, #143FA8 55%, #1D58DB 100%);
+  background-size: cover;
+  background-position: center 50%;
+  background-repeat: no-repeat;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.sc-global-cover-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(14, 51, 153, 0.18) 0%, rgba(9, 34, 107, 0.78) 100%);
+  pointer-events: none;
+}
+
+.sc-global-cover-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1400px;
+  min-height: 168px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sc-global-cover-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  cursor: default;
+}
+
+.sc-global-cover-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2.5px solid #FFD700;
+  box-shadow: 0 4px 12px rgba(4, 9, 30, 0.45);
+  flex-shrink: 0;
+}
+
+.sc-global-cover-text {
+  min-width: 0;
+}
+
+.sc-global-cover-kicker {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #FFE680;
+}
+
+.sc-global-cover-name {
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 0 1px 6px rgba(4, 9, 30, 0.65);
+  line-height: 1.2;
+}
+
+.sc-global-cover-sub {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 2px;
+}
+
+.sc-global-cover-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  cursor: default;
+}
+
+.sc-global-cover-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid #FFE438;
+  background: linear-gradient(135deg, #FFE438 0%, #FFD700 50%, #F59E0B 100%);
+  color: #061852;
+  font-size: 0.78rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(4, 9, 30, 0.35);
+  transition: filter 0.16s, transform 0.16s;
+}
+
+.sc-global-cover-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.sc-global-cover-btn.is-ghost {
+  background: rgba(14, 51, 153, 0.85);
+  color: #FFFFFF;
+  border: 1.5px solid rgba(255, 215, 0, 0.65);
+  font-weight: 700;
+}
+
+.sc-global-cover-btn.is-ghost:hover {
+  background: rgba(29, 88, 219, 0.95);
+  border-color: #FFD700;
+  color: #FFE680;
+}
+
+.sc-global-cover-hint {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(6, 14, 43, 0.62);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  color: #FFE680;
+  font-size: 0.69rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+@media (max-width: 740px) {
+  .sc-topbar .sc-btn-top-cover span {
+    display: none;
+  }
+
+  .sc-topbar .sc-btn-top-cover {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .sc-global-cover-hero,
+  .sc-global-cover-inner {
+    min-height: 138px;
+  }
+
+  .sc-global-cover-inner {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .sc-global-cover-avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .sc-global-cover-name {
+    font-size: 0.98rem;
+  }
+
+  .sc-global-cover-hint {
+    display: none;
+  }
+}

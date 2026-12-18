@@ -1,0 +1,54 @@
+{
+  "schema": "sousa-ai-brain-doctrine-v1",
+  "founder": "Elias Pereira de Sousa",
+  "founder_id": "#001",
+  "brand_spelling": "SOUSA",
+  "regra_0800_cost_usd": 0.0,
+  "visual_identity": {
+    "background": "#FFFFFF",
+    "sovereign_navy": "#0A1642",
+    "merit_gold": "#FFD700",
+    "wcag_target": "AA/AAA"
+  },
+  "doctrine": {
+    "name": "Doutrina Editorial SOUSA Dossiê",
+    "pillars": [
+      "Livre Empreendedorismo e Criação de Riqueza",
+      "Meritocracia Intelectual e Desafios Práticos",
+      "Verdade Histórica Verificada por Fontes Primárias (1926–2026)",
+      "Transparência de IA e Soberania Digital (Regra 0800)"
+    ],
+    "quote_verification_gate": {
+      "engine": "Genora REA Quote-Verification Gate",
+      "seal_name": "Fonte Verificada SOUSA",
+      "mandatory_fields": [
+        "titulo_fonte",
+        "autor_ou_instituicao",
+        "ano",
+        "trecho_ou_fato_verificado",
+        "referencia_auditavel"
+      ],
+      "block_on_missing_primary_source": true
+    }
+  },
+  "agents": [
+    { "id": "sousa_ia", "name": "SOUSA IA", "role": "Tutor editorial, moderação transparente e validação Genora REA na SOUSA Sphere" },
+    { "id": "cronos_ia", "name": "Cronos IA", "role": "Curadoria 1926–2026, narração -16 LUFS (voz_mestre_elias.wav) e 2 Rádios Globais" },
+    { "id": "produtor", "name": "PRODUTOR", "role": "Roteiros documentais, pipeline OpenMontage e vitrine sousa_netflix_engine" },
+    { "id": "estrategista", "name": "Estrategista", "role": "Arquitetura de temporadas documentais, SSOT e governança de mérito" },
+    { "id": "global_digital_marketer", "name": "Global Digital Marketer", "role": "Pipeline Topo de Funil (YouTube @EliasPereiradeSousa1977, TikTok, Kwai, Tecnologia Viva) -> Plataforma" },
+    { "id": "empreendedor", "name": "Empreendedor", "role": "Trilhas das 10 Obras Fundacionais e O Caminho da Sutileza aplicadas a negócios reais" }
+  ],
+  "funnel_pipeline": {
+    "top_of_funnel_channels": [
+      { "channel": "YouTube", "handle": "@EliasPereiradeSousa1977", "format": "Cortes documentais e episódios de impacto" },
+      { "channel": "TikTok", "format": "Pílulas verticais de verdade histórica e mérito" },
+      { "channel": "Kwai", "format": "Micro-lições de livre iniciativa e história econômica" },
+      { "channel": "Blog Tecnologia Viva", "format": "Artigos aprofundados com fontes auditáveis" }
+    ],
+    "destination_platforms": [
+      { "name": "SOUSA Sphere", "url": "https://sousasphere.com", "target_section": "SOUSA Dossiê & Academia do Mérito" },
+      { "name": "Sousa 20 Cronos", "url": "https://www.sousa20cronos.com.br", "target_section": "Dossiês Históricos & Linha do Tempo Mundial (1926–2026)" }
+    ]
+  }
+}

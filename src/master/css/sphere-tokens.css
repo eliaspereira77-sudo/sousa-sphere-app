@@ -1,0 +1,290 @@
+/* SOUSA SPHERE — Design Tokens (Azul Soberano #0A1642, Branco Puro #FFFFFF e Dourado #FFD700) */
+/* Fontes carregadas sem bloqueio de renderização via <link> no <head> */
+
+:root {
+  --navy: #0D2F8E;
+  --navy-deep: #071A54;
+  --navy-mid: #1648CC;
+  --navy-blue: #2364EB;
+  --navy-tint: #D7E6FF;
+  --gold: #FFD700;
+  --gold-brushed: #FFB703;
+  --gold-dark: #945800;
+  --gold-soft: #FFF4B8;
+  --white: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-alt: #EDF4FF;
+  --canvas: #DDEAFE;
+  --tile-bg: #EEF4FF;
+  --text: #061442;
+  --text-body: #0B205E;
+  --muted: #243F85;
+  --border: #B6CEFA;
+  --border-strong: #6F9DF0;
+  --glass-bg: rgba(14, 51, 153, 0.96);
+  --glass-border: #FFD700;
+  --shadow-sm: 0 2px 8px rgba(14, 51, 153, 0.08), 0 1px 2px rgba(14, 51, 153, 0.05);
+  --shadow-md: 0 10px 28px rgba(14, 51, 153, 0.13), 0 2px 6px rgba(14, 51, 153, 0.06);
+  --shadow-lg: 0 18px 44px rgba(14, 51, 153, 0.22);
+  --online: #16A34A;
+  --danger-bg: #FEF2F2;
+  --danger-text: #991B1B;
+  --danger-border: #FECACA;
+  --ok-bg: #ECFDF5;
+  --ok-text: #065F46;
+  --ok-border: #A7F3D0;
+  --skeleton-base: #DCE6F7;
+  --skeleton-shine: #F4F8FF;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-display: "Plus Jakarta Sans", "DM Sans", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --font-sans: "DM Sans", "Plus Jakarta Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+
+html[data-theme="dark"] {
+  --navy: #F8FAFC;
+  --navy-deep: #061547;
+  --navy-mid: #1A4CD1;
+  --navy-blue: #60A5FA;
+  --navy-tint: rgba(255, 215, 0, 0.2);
+  --gold: #FFE01B;
+  --gold-brushed: #FFB703;
+  --gold-dark: #FFE01B;
+  --gold-soft: rgba(255, 215, 0, 0.2);
+  --white: #0D286B;
+  --surface: #0D286B;
+  --surface-alt: #13358A;
+  --canvas: #07174A;
+  --tile-bg: #13358A;
+  --text: #FFFFFF;
+  --text-body: #E6F0FF;
+  --muted: #B6CCF7;
+  --border: rgba(255, 224, 27, 0.34);
+  --border-strong: rgba(255, 224, 27, 0.58);
+  --glass-bg: rgba(13, 40, 107, 0.96);
+  --glass-border: rgba(255, 224, 27, 0.52);
+  --shadow-sm: 0 2px 8px rgba(4, 14, 48, 0.28);
+  --shadow-md: 0 10px 28px rgba(4, 14, 48, 0.38);
+  --shadow-lg: 0 22px 52px rgba(4, 14, 48, 0.52);
+  --danger-bg: rgba(153, 27, 27, 0.24);
+  --danger-text: #FCA5A5;
+  --danger-border: rgba(248, 113, 113, 0.45);
+  --ok-bg: rgba(6, 95, 70, 0.26);
+  --ok-text: #6EE7B7;
+  --ok-border: rgba(52, 211, 153, 0.4);
+  --skeleton-base: #14368E;
+  --skeleton-shine: #1F4AB8;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-weight: 450;
+  line-height: 1.52;
+  background-color: var(--canvas);
+  background-image: radial-gradient(940px 320px at 14% 0%, rgba(255, 215, 0, 0.22) 0%, transparent 70%), radial-gradient(840px 280px at 88% 4%, rgba(35, 100, 235, 0.16) 0%, transparent 70%), linear-gradient(180deg, #D0E1FE 0%, #E1ECFF 320px, #EDF4FF 100%);
+  color: var(--text);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-kerning: normal;
+  overscroll-behavior-y: contain;
+  transition: background-color 0.2s var(--ease-expo), color 0.2s var(--ease-expo);
+  overflow-x: clip;
+  overflow-wrap: break-word;
+}
+html[data-theme="dark"] body { background-image: none; letter-spacing: 0.008em; }
+
+h1, h2, h3, h4, .sc-brand-name, .sc-hero-headline, .sc-post-author, .sc-section-title, .sc-widget-title, .sc-vitrine-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+:focus-visible { outline: 2px solid #FFD700; outline-offset: 2px; }
+input, textarea, select { font-weight: 500; }
+input::placeholder, textarea::placeholder { color: #364B7E; opacity: 1; font-weight: 500; }
+html[data-theme="dark"] input::placeholder, html[data-theme="dark"] textarea::placeholder { color: var(--muted); }
+
+/* Garantia absoluta de nitidez e enquadramento da foto de perfil (Android / iOS / Desktop) */
+.sc-avatar {
+  overflow: hidden;
+  border-color: var(--gold);
+}
+
+.sc-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 50%;
+  display: block;
+}
+
+/* Tipografia tabular-nums para métricas, curtidas e horários */
+.sc-mono,
+.sc-stat-val,
+.sc-notif-dot,
+.sc-post-meta,
+.sc-action-btn,
+.sc-media-caption,
+.sc-poll-pct,
+.sc-ads-metric-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Botões primários & secundários em Modo Noturno Cosmos */
+html[data-theme="dark"] .sc-btn-primary,
+html[data-theme="dark"] .sc-btn-top-post {
+  background: var(--gold-brushed);
+  color: #0A1642;
+  border-color: var(--gold);
+}
+
+html[data-theme="dark"] .sc-btn-primary:hover:not(:disabled),
+html[data-theme="dark"] .sc-btn-top-post:hover {
+  background: var(--gold);
+}
+
+html[data-theme="dark"] .sc-btn-top-post-plus {
+  color: #0A1642;
+}
+
+html[data-theme="dark"] .sc-btn-secondary,
+html[data-theme="dark"] .sc-provider-btn,
+html[data-theme="dark"] .sc-terms-link-btn,
+html[data-theme="dark"] .sc-mode-select,
+html[data-theme="dark"] .sc-input {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .sc-btn-secondary:hover,
+html[data-theme="dark"] .sc-provider-btn:hover:not(:disabled) {
+  background: #14286D;
+  border-color: var(--gold);
+}
+
+html[data-theme="dark"] .sc-modal-head,
+html[data-theme="dark"] .sc-ia-head {
+  background: #0A1642;
+  color: #F8FAFC;
+}
+
+html[data-theme="dark"] .sc-ia-messages {
+  background: #0A1642;
+}
+
+html[data-theme="dark"] .sc-ia-bubble.is-user {
+  background: var(--gold);
+  color: #0A1642;
+}
+
+html[data-theme="dark"] .sc-ia-bubble.is-ai {
+  background: #0E1D52;
+  color: #F8FAFC;
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .sc-ai-notice {
+  background: rgba(212, 175, 55, 0.12);
+  color: #F8FAFC;
+  border-color: rgba(212, 175, 55, 0.38);
+}
+
+html[data-theme="dark"] .sc-ai-notice strong {
+  color: var(--gold);
+}
+
+html[data-theme="dark"] .sc-toast {
+  background: var(--gold);
+  color: #0A1642;
+  border-color: #0A1642;
+}
+
+html[data-theme="dark"] .sc-follow-btn {
+  background: transparent;
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+html[data-theme="dark"] .sc-follow-btn.is-following {
+  background: var(--gold);
+  color: #0A1642;
+}
+
+/* Botões leves, táteis, intuitivos e instantâneos (<= 160ms compositor-only) */
+button,
+[role="button"],
+a.sc-btn-secondary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sc-btn-primary,
+.sc-btn-secondary,
+.sc-btn-gold,
+.sc-follow-btn,
+.sc-interest-btn,
+.sc-ia-chip,
+.sc-ia-photo-btn,
+.sc-sync-net-btn,
+.sc-sync-net-cta,
+.sc-tool-btn,
+.sc-mob-tab,
+.sc-dock-icon-btn,
+.sc-dock-thread-chip,
+.sc-emoji-btn,
+.sc-ads-cta-gold,
+.sc-ads-cta-outline,
+.sc-provider-btn,
+.sc-hashtag-insert-btn,
+.sc-trend-boost-btn {
+  transition: transform 0.15s var(--ease-expo), background-color 0.15s var(--ease-expo), border-color 0.15s var(--ease-expo), color 0.15s var(--ease-expo), box-shadow 0.15s var(--ease-expo), opacity 0.15s var(--ease-expo);
+}
+
+.sc-btn-primary:hover:not(:disabled),
+.sc-btn-secondary:hover:not(:disabled),
+.sc-btn-gold:hover:not(:disabled),
+.sc-follow-btn:hover:not(:disabled),
+.sc-interest-btn:hover:not(:disabled),
+.sc-ia-chip:hover:not(:disabled),
+.sc-sync-net-btn:hover:not(:disabled),
+.sc-tool-btn:hover:not(:disabled),
+.sc-ads-cta-gold:hover:not(:disabled),
+.sc-ads-cta-outline:hover:not(:disabled),
+.sc-trend-boost-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(11, 31, 58, 0.09);
+}
+
+.sc-btn-primary:active:not(:disabled),
+.sc-btn-secondary:active:not(:disabled),
+.sc-btn-gold:active:not(:disabled),
+.sc-follow-btn:active:not(:disabled),
+.sc-interest-btn:active:not(:disabled),
+.sc-ia-chip:active:not(:disabled),
+.sc-sync-net-btn:active:not(:disabled),
+.sc-tool-btn:active:not(:disabled),
+.sc-mob-tab:active,
+.sc-nav-btn:active,
+.sc-dock-icon-btn:active,
+.sc-ia-fab:active,
+.sc-dock-fab:active,
+.sc-trend-boost-btn:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

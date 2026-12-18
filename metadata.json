@@ -1,0 +1,6 @@
+{
+  "name": "SOUSA Sphere — Praça Digital Soberana",
+  "description": "SOUSA Sphere (sousasphere.com · Regra 0800): Praça Digital Soberana com Sousa Messenger WebRTC, Enciclopédia Viva (@Saber), auditoria técnica SSOT e conformidade global.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

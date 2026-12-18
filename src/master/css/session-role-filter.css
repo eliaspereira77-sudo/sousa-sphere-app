@@ -1,0 +1,95 @@
+/* SOUSA SPHERE — Filtro Cirúrgico de Sessão: Usuário 01 (100% intacto) vs. Usuário Comum / Visitante (Lei SSOT <= 350 linhas) */
+
+/* Para Usuário 01 (data-sousa-session="founder"), NENHUMA regra de ocultação abaixo é aplicada. */
+
+/* Oculta rotas e controles técnicos/internos do ecossistema SOUSA 2.0 para usuários comuns e visitantes */
+html[data-sousa-session="public"] .sc-nav-btn[data-nav="governanca"],
+html[data-sousa-session="public"] .sc-nav-btn[data-nav="api-apps"],
+html[data-sousa-session="public"] .sc-footer-link[data-footer-nav="governanca"],
+html[data-sousa-session="public"] .sc-footer-link[data-footer-nav="api-apps"],
+html[data-sousa-session="public"] #view-governanca,
+html[data-sousa-session="public"] #view-api-apps,
+html[data-sousa-session="public"] #sidebarModeBadge,
+html[data-sousa-session="public"] #btnToolHybrid,
+html[data-sousa-session="public"] #btnSyncAgentNow,
+html[data-sousa-session="public"] #postModeSelect,
+html[data-sousa-session="public"] #postAuthorMode,
+html[data-sousa-session="public"] #composerAiAutomationNotice,
+html[data-sousa-session="public"] #btnMenuSwitchHybrid,
+html[data-sousa-session="public"] #btnMenuSwitchAi,
+html[data-sousa-session="public"] .sc-composer-agent-note,
+html[data-sousa-session="public"] .sc-mode-tag,
+html[data-sousa-session="public"] .sc-ai-badge,
+html[data-sousa-session="public"] .sc-ai-notice,
+html[data-sousa-session="public"] .sc-msgr-ai-banner,
+html[data-sousa-session="public"] .sc-gdev-bio-card,
+html[data-sousa-session="public"] .sc-encyc-scope-bar,
+html[data-sousa-session="public"] .sc-vitrine-msgr-bubbles,
+html[data-sousa-session="public"] [data-founder-only="true"] {
+  display: none !important;
+}
+
+/* Mantém a aba dedicada de Configurações, Cadastro e Termos/Privacidade acessíveis ao domínio público */
+html[data-sousa-session="public"] .sc-nav-btn[data-nav="configuracoes"],
+html[data-sousa-session="public"] .sc-nav-btn[data-nav="cadastro"],
+html[data-sousa-session="public"] #btnSidebarOpenTerms {
+  display: flex;
+}
+
+/* Garante visibilidade enxuta dos gatilhos oficiais "SOUSA IA" e "Saber / Conhecimento" (recolhidos por padrão) */
+html[data-sousa-session="public"] #btnTopSousaIA,
+html[data-sousa-session="public"] #btnTopEnciclopediaViva {
+  display: inline-flex;
+}
+
+/* Cartão da Bio Pública do Fundador (visível apenas na camada pública; Usuário 01 mantém rail 100% original) */
+.sc-public-founder-bio {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  color: var(--navy);
+  box-shadow: var(--shadow-sm);
+}
+html[data-sousa-session="public"] .sc-public-founder-bio {
+  display: block;
+}
+.sc-public-founder-kicker {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0A1642;
+  margin-bottom: 4px;
+}
+.sc-public-founder-text {
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: #334155;
+  margin: 0 0 8px;
+}
+.sc-public-founder-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.sc-public-founder-links a,
+.sc-public-founder-links button {
+  color: #0A1642;
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 4px 8px;
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.sc-public-founder-links a:hover,
+.sc-public-founder-links button:hover {
+  border-color: #0A1642;
+  background: #FFFDF0;
+}

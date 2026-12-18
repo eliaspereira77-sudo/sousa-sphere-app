@@ -1,0 +1,343 @@
+/* SOUSA SPHERE — Developers · API & Apps de Automação para Agentes de IA (Regra 0800) */
+.sc-dev-hero {
+  background: linear-gradient(135deg, #0B1F3A 0%, #1E3A8A 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 16px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sc-dev-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #FFE680;
+  letter-spacing: 0.02em;
+}
+
+.sc-dev-title {
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  font-weight: 800;
+  line-height: 1.25;
+  color: #FFFFFF;
+  text-wrap: balance;
+}
+
+.sc-dev-desc {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 72ch;
+}
+
+.sc-dev-rule-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.sc-dev-rule-item {
+  background: rgba(6, 14, 43, 0.42);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 10px;
+  padding: 11px 13px;
+}
+
+.sc-dev-rule-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #FFE680;
+  margin-bottom: 3px;
+}
+
+.sc-dev-rule-text {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.sc-dev-scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sc-dev-scope-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--tile-bg);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.sc-dev-scope-opt input {
+  accent-color: #1E3A8A;
+  width: 15px;
+  height: 15px;
+}
+
+.sc-api-key-vault {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #FFFBEB;
+  border: 1px solid #D4AF37;
+  color: #0B1F3A;
+}
+
+.sc-api-key-vault.is-visible {
+  display: flex;
+}
+
+.sc-api-key-vault-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #0B1F3A;
+}
+
+.sc-api-key-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sc-api-key-code {
+  flex: 1 1 240px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: #0B1F3A;
+  color: #FFE680;
+  padding: 9px 12px;
+  border-radius: 8px;
+  word-break: break-all;
+}
+
+.sc-api-key-note {
+  font-size: 0.75rem;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.sc-agent-apps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sc-agent-app-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sc-agent-app-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sc-agent-app-name {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.sc-agent-app-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-agent-status {
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.sc-agent-status.is-active {
+  color: #065F46;
+}
+
+.sc-agent-status.is-paused {
+  color: #92400E;
+}
+
+.sc-agent-status.is-revoked {
+  color: #991B1B;
+}
+
+.sc-agent-app-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.75rem;
+  color: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-agent-app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.sc-dev-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 4px;
+  background: var(--tile-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  align-self: flex-start;
+}
+
+.sc-dev-tab {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sc-dev-tab.is-active {
+  background: #0B1F3A;
+  color: #FFFFFF;
+}
+
+.sc-dev-code-block {
+  background: #060E2B;
+  color: #E2E8F0;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 10px;
+  padding: 13px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sc-composer-ai-notice {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #F8FAFC;
+  border: 1px solid rgba(30, 58, 138, 0.28);
+  font-size: 0.76rem;
+  color: #0B1F3A;
+  line-height: 1.45;
+}
+
+.sc-composer-ai-notice.is-visible {
+  display: flex;
+}
+
+.sc-post-automation-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #EBF2FF;
+  border: 1px solid rgba(30, 58, 138, 0.25);
+  font-size: 0.74rem;
+  color: #0B1F3A;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-post-automation-bar strong {
+  color: #0B1F3A;
+}
+
+html[data-theme="dark"] .sc-agent-app-card,
+html[data-theme="dark"] .sc-composer-ai-notice {
+  background: #0F1D3A;
+  border-color: rgba(212, 175, 55, 0.28);
+  color: #E2E8F0;
+}
+
+html[data-theme="dark"] .sc-agent-app-name,
+html[data-theme="dark"] .sc-dev-scope-opt {
+  color: #F8FAFC;
+}
+
+html[data-theme="dark"] .sc-dev-scope-opt {
+  background: #132548;
+  border-color: rgba(148, 163, 184, 0.28);
+}
+
+html[data-theme="dark"] .sc-api-key-vault {
+  background: #1B2742;
+  border-color: #D4AF37;
+  color: #F8FAFC;
+}
+
+html[data-theme="dark"] .sc-api-key-vault-title {
+  color: #FFE680;
+}
+
+html[data-theme="dark"] .sc-api-key-note {
+  color: #CBD5E1;
+}
+
+html[data-theme="dark"] .sc-post-automation-bar {
+  background: #122449;
+  border-color: rgba(212, 175, 55, 0.35);
+  color: #E2E8F0;
+}
+
+html[data-theme="dark"] .sc-post-automation-bar strong {
+  color: #FFE680;
+}
+
+html[data-theme="dark"] .sc-agent-status.is-active {
+  color: #6EE7B7;
+}
+
+html[data-theme="dark"] .sc-agent-status.is-paused {
+  color: #FDE68A;
+}
+
+html[data-theme="dark"] .sc-agent-status.is-revoked {
+  color: #FCA5A5;
+}
+
+@media (max-width: 740px) {
+  .sc-dev-rule-grid {
+    grid-template-columns: 1fr;
+  }
+}

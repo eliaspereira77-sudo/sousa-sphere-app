@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 256" fill="none" role="img" aria-label="Brasão Oficial SOUSA 2.0">
+  <defs>
+    <linearGradient id="rimIvory" x1="120" y1="6" x2="120" y2="248" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="45%" stop-color="#FFF2BD" />
+      <stop offset="100%" stop-color="#F5CA42" />
+    </linearGradient>
+    <linearGradient id="rimGold" x1="28" y1="12" x2="212" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFAA8" />
+      <stop offset="34%" stop-color="#FFE01B" />
+      <stop offset="70%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#FFF080" />
+    </linearGradient>
+    <radialGradient id="navyField" cx="120" cy="60" r="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B8CFF" />
+      <stop offset="36%" stop-color="#1952B8" />
+      <stop offset="74%" stop-color="#0C2A75" />
+      <stop offset="100%" stop-color="#061442" />
+    </radialGradient>
+    <radialGradient id="leftWarmGlow" cx="18" cy="148" r="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE14D" stop-opacity="0.92" />
+      <stop offset="52%" stop-color="#FFAE00" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#FFAE00" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="rightWarmGlow" cx="222" cy="148" r="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE14D" stop-opacity="0.92" />
+      <stop offset="52%" stop-color="#FFAE00" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#FFAE00" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="crossAura" cx="120" cy="46" r="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset="28%" stop-color="#FFEA6E" stop-opacity="0.88" />
+      <stop offset="62%" stop-color="#FFAE00" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#FFAE00" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="crossGold" x1="101" y1="26" x2="139" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFCD1" />
+      <stop offset="44%" stop-color="#FFE026" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+    <linearGradient id="cartoucheNavy" x1="120" y1="112" x2="120" y2="237" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#143D99" />
+      <stop offset="52%" stop-color="#0B2366" />
+      <stop offset="100%" stop-color="#06133D" />
+    </linearGradient>
+    <linearGradient id="goldFace" x1="120" y1="124" x2="120" y2="225" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBE0" />
+      <stop offset="34%" stop-color="#FFE338" />
+      <stop offset="68%" stop-color="#FFB703" />
+      <stop offset="100%" stop-color="#D47D04" />
+    </linearGradient>
+    <linearGradient id="horizonFade" x1="42" y1="168" x2="198" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE01B" stop-opacity="0" />
+      <stop offset="26%" stop-color="#FFEB66" stop-opacity="0.86" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset="74%" stop-color="#FFEB66" stop-opacity="0.86" />
+      <stop offset="100%" stop-color="#FFE01B" stop-opacity="0" />
+    </linearGradient>
+    <clipPath id="shieldClip">
+      <path d="M48 11 H192 C215 11 228 24 228 47 V142 C228 189 185 220 120 245 C55 220 12 189 12 142 V47 C12 24 25 11 48 11 Z" />
+    </clipPath>
+    <path id="bannerCurve" d="M68 69.5 Q120 58 172 69.5" />
+  </defs>
+
+  <!-- Contorno externo luminoso + borda dourada dupla vibrante -->
+  <path d="M48 9 H192 C217 9 230 22 230 47 V142 C230 191 186 222 120 247 C54 222 10 191 10 142 V47 C10 22 23 9 48 9 Z" fill="url(#rimIvory)" stroke="#B87D0A" stroke-width="1.4" />
+  <path d="M48 12 H192 C214 12 227 24 227 47 V142 C227 188 184 219 120 244 C56 219 13 188 13 142 V47 C13 24 26 12 48 12 Z" fill="url(#navyField)" stroke="url(#rimGold)" stroke-width="4" />
+
+  <!-- Iluminação interna vívida do escudo -->
+  <g clip-path="url(#shieldClip)">
+    <ellipse cx="18" cy="148" rx="46" ry="58" fill="url(#leftWarmGlow)" />
+    <ellipse cx="222" cy="148" rx="46" ry="58" fill="url(#rightWarmGlow)" />
+    <circle cx="120" cy="46" r="62" fill="url(#crossAura)" />
+    <ellipse cx="120" cy="47" rx="92" ry="4.5" fill="#FFF9CC" fill-opacity="0.4" />
+    <g stroke="#FFFCE0" stroke-linecap="round">
+      <line x1="120" y1="6" x2="120" y2="86" stroke-width="1.4" stroke-opacity="0.72" />
+      <line x1="90" y1="16" x2="150" y2="76" stroke-width="1.15" stroke-opacity="0.58" />
+      <line x1="150" y1="16" x2="90" y2="76" stroke-width="1.15" stroke-opacity="0.58" />
+      <line x1="103" y1="10" x2="137" y2="82" stroke-width="1" stroke-opacity="0.48" />
+      <line x1="137" y1="10" x2="103" y2="82" stroke-width="1" stroke-opacity="0.48" />
+      <line x1="80" y1="29" x2="160" y2="63" stroke-width="1" stroke-opacity="0.45" />
+      <line x1="160" y1="29" x2="80" y2="63" stroke-width="1" stroke-opacity="0.45" />
+    </g>
+
+    <!-- Cruz Latina 3D ouro imperial -->
+    <path d="M114.5 26 H125.5 V41 H139 V51.5 H125.5 V107 H114.5 V51.5 H101 V41 H114.5 Z" fill="#3B2102" transform="translate(0,1.5)" opacity="0.6" />
+    <path d="M114.5 26 H125.5 V41 H139 V51.5 H125.5 V107 H114.5 V51.5 H101 V41 H114.5 Z" fill="url(#crossGold)" stroke="#8A4B00" stroke-width="1.15" />
+    <path d="M115.8 27.5 H120 V42.4 H102.4 V46.2 H119.5 V104.5 H115.8 Z" fill="#FFFFFF" fill-opacity="0.62" />
+
+    <!-- Linha horizontal do horizonte + pontas enroladas da faixa -->
+    <line x1="15" y1="67.5" x2="64" y2="67.5" stroke="url(#rimGold)" stroke-width="2" />
+    <line x1="176" y1="67.5" x2="225" y2="67.5" stroke="url(#rimGold)" stroke-width="2" />
+    <path d="M68 62 L52 59.5 L57 65 L50 69.5 L67 73.5 Z" fill="url(#rimGold)" stroke="#8A4B00" stroke-width="0.9" />
+    <path d="M66 64 L59 69.5 L66 74 Z" fill="#B86B00" />
+    <path d="M172 62 L188 59.5 L183 65 L190 69.5 L173 73.5 Z" fill="url(#rimGold)" stroke="#8A4B00" stroke-width="0.9" />
+    <path d="M174 64 L181 69.5 L174 74 Z" fill="#B86B00" />
+
+    <!-- Faixa curva azul-cobalto SOUSA 2.0 -->
+    <path d="M62 60 Q120 48 178 60 L174 75 Q120 63 66 75 Z" fill="#0B2264" stroke="url(#rimGold)" stroke-width="2.2" />
+    <text fill="#FFF9D6" font-size="11.4" font-weight="800" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" letter-spacing="0.9">
+      <textPath href="#bannerCurve" startOffset="50%" text-anchor="middle">SOUSA 2.0</textPath>
+    </text>
+
+    <!-- Brasão interno inferior -->
+    <path d="M48 117 Q120 107 192 117 C209 119 219 130 219 148 V154 C219 191 180 217 120 237 C60 217 21 191 21 154 V148 C21 130 31 119 48 117 Z" fill="url(#cartoucheNavy)" stroke="url(#rimGold)" stroke-width="2.8" />
+    <circle cx="120" cy="112" r="2.6" fill="#FFFFFF" opacity="0.96" />
+
+    <!-- Palavra SOUSA dourada 3D vívida -->
+    <text x="120" y="160.5" text-anchor="middle" fill="#030A24" font-size="40" font-weight="900" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" letter-spacing="2.2">SOUSA</text>
+    <text x="120" y="158.5" text-anchor="middle" fill="url(#goldFace)" stroke="#8A4B00" stroke-width="0.65" font-size="40" font-weight="900" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" letter-spacing="2.2">SOUSA</text>
+
+    <!-- Divisor luminoso central com estrela -->
+    <rect x="42" y="167" width="156" height="1.8" fill="url(#horizonFade)" />
+    <path d="M120 162.5 L121.4 166.9 L126.2 168 L121.4 169.1 L120 173.5 L118.6 169.1 L113.8 168 L118.6 166.9 Z" fill="#FFFFFF" />
+
+    <!-- Número 2. em ouro vibrante 3D -->
+    <text x="86" y="218" text-anchor="middle" fill="#030A24" font-size="50" font-weight="900" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">2</text>
+    <text x="86" y="216" text-anchor="middle" fill="url(#goldFace)" stroke="#8A4B00" stroke-width="0.7" font-size="50" font-weight="900" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">2</text>
+    <circle cx="112" cy="212.5" r="6.4" fill="#030A24" />
+    <circle cx="112" cy="211" r="6.2" fill="url(#goldFace)" stroke="#8A4B00" stroke-width="0.75" />
+    <circle cx="110.2" cy="209" r="2.3" fill="#FFFFFF" fill-opacity="0.88" />
+
+    <!-- Zero Hexagonal Facetado 3D com prismas azul-safira e ouro intenso -->
+    <g>
+      <polygon points="150,168 176,183 176,211 150,226 124,211 124,183" fill="#06143E" stroke="url(#rimGold)" stroke-width="2.6" stroke-linejoin="round" />
+      <circle cx="147" cy="198" r="14.5" fill="#071642" />
+      <path d="M134 203 A14 14 0 0 1 142 185" stroke="#A6EAFF" stroke-width="1.9" stroke-linecap="round" fill="none" />
+      <polygon points="150,171 172,184 156,193 147,183" fill="#FFF7B0" />
+      <polygon points="156,193 172,184 166,202 151,197" fill="#5ED4FF" />
+      <polygon points="156,193 151,197 146,186" fill="#FFFFFF" fill-opacity="0.96" />
+      <polygon points="172,184 173,205 166,202" fill="#2580E8" />
+      <polygon points="166,202 173,205 151,213 151,197" fill="#1449A8" />
+      <path d="M124 183 L131 187 L131 206 L150 216 L150 225 L124 211 Z" fill="url(#goldFace)" stroke="#8A4B00" stroke-width="0.65" />
+      <path d="M150 216 L176 203 L176 211 L150 226 Z" fill="#F59E0B" stroke="#8A4B00" stroke-width="0.65" />
+      <path d="M136 208 L156 215 L150 220 L132 211 Z" fill="#FFF6B8" fill-opacity="0.82" />
+      <polygon points="139,167 144,166 152,190 147,192" fill="#1752B5" stroke="#B5EBFF" stroke-width="0.95" />
+    </g>
+  </g>
+</svg>

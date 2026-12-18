@@ -1,0 +1,331 @@
+/* =====================================================================
+   SOUSA SPHERE — Enquetes sobre Variados Temas + Subida de Hashtags
+   + Sincronização da Bio da Área Dev do Google (Fundador #001)
+   ===================================================================== */
+
+.sc-poll-config-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sc-poll-extra-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sc-poll-extra-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-poll-extra-row .sc-input {
+  flex: 1;
+}
+
+.sc-poll-remove-opt {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sc-poll-remove-opt:hover {
+  border-color: #DC2626;
+  color: #DC2626;
+}
+
+.sc-poll-builder-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sc-poll-theme-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.sc-poll-theme-tag {
+  color: var(--gold-dark);
+  font-weight: 800;
+}
+
+.sc-poll-duration-txt {
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-poll-votes-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Composer Hashtag Strip */
+.sc-composer-hashtag-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.sc-composer-hashtag-lbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+.sc-hashtag-insert-btn {
+  border: 1px solid rgba(11, 31, 58, 0.16);
+  background: var(--surface-alt);
+  color: var(--navy);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.sc-hashtag-insert-btn:hover {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--gold);
+}
+
+/* Clickable #hashtags inside feed posts */
+.sc-hashtag-link {
+  display: inline;
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  margin: 0;
+  color: var(--navy-2);
+  font-weight: 800;
+  font-size: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.sc-hashtag-link:hover,
+.sc-hashtag-link:focus-visible {
+  background: rgba(212, 175, 55, 0.22);
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+/* Active hashtag filter banner above feed */
+.sc-hashtag-filter-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #09226B 0%, #143FA8 55%, #1D58DB 100%);
+  color: #FFFFFF;
+  border: 1.5px solid #FFD700;
+}
+
+.sc-hashtag-filter-banner.is-visible {
+  display: flex;
+}
+
+.sc-hashtag-filter-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sc-hashtag-filter-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #FFD700;
+}
+
+.sc-hashtag-filter-meta {
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.sc-hashtag-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Right Rail Trending Hashtags (Subida de Hashtags) */
+.sc-trend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sc-trend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.sc-trend-item.is-active {
+  border-color: var(--gold);
+  background: rgba(212, 175, 55, 0.12);
+}
+
+.sc-trend-main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sc-trend-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sc-trend-rank {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--gold-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-trend-tag {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sc-trend-meta {
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-trend-boost-btn {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(11, 31, 58, 0.18);
+  background: var(--surface);
+  color: var(--navy);
+  font-size: 0.71rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.sc-trend-boost-btn:hover {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--gold);
+}
+
+.sc-trend-foot {
+  margin-top: 10px;
+  display: flex;
+  gap: 6px;
+}
+
+.sc-trend-foot button {
+  flex: 1;
+  justify-content: center;
+}
+
+/* Google Developers Area Bio Card (Founder #001) */
+.sc-gdev-bio-card {
+  margin: 12px 0 14px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sc-gdev-bio-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sc-gdev-bio-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.sc-gdev-bio-sub {
+  font-size: 0.73rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.sc-gdev-bio-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sc-gdev-bio-row .sc-input {
+  flex: 1;
+  min-width: 200px;
+}
+
+@media (max-width: 560px) {
+  .sc-poll-config-row {
+    grid-template-columns: 1fr;
+  }
+}

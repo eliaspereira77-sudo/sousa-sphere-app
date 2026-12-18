@@ -1,0 +1,324 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile isolated by Firebase Auth UID (LGPD/PII protected).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication UID matching document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "User display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified user email address (PII - owner only)."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^@[a-zA-Z0-9._\\-]+$",
+          "description": "Sanitized public @handle."
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Sanitized public biography text."
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 90,
+          "description": "Sanitized city and region (default: Itinga do Pará - PA)."
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 150,
+          "pattern": "^(|https://.*)$",
+          "description": "Optional HTTPS website URL."
+        },
+        "profileMode": {
+          "type": "string",
+          "enum": ["hybrid", "human", "ai"],
+          "description": "Operational transparency mode (Regra 0800)."
+        },
+        "accountKind": {
+          "type": "string",
+          "enum": ["personal", "page"],
+          "description": "Personal profile or professional corporate page."
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 180000,
+          "description": "HTTPS avatar URL or optimized WebP/JPEG data URL (<= 150 KB)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "AuditRun": {
+      "title": "AuditRun",
+      "description": "Persisted technical audit snapshot for SOUSA Sphere files.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Audit snapshot label."
+        },
+        "fileCount": {
+          "type": "integer",
+          "description": "Number of audited files (1 to 50)."
+        },
+        "fileNames": {
+          "type": "array",
+          "description": "Bounded list of audited file names (1 to 50 items)."
+        },
+        "criticalCount": {
+          "type": "integer",
+          "description": "Count of critical findings."
+        },
+        "warningCount": {
+          "type": "integer",
+          "description": "Count of warning findings."
+        },
+        "infoCount": {
+          "type": "integer",
+          "description": "Count of informational findings."
+        },
+        "totalFindings": {
+          "type": "integer",
+          "description": "Total number of findings."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "resolved"],
+          "description": "Lifecycle state of the audit snapshot (resolved is terminal)."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Optional technical review notes."
+        },
+        "markdownSummary": {
+          "type": "string",
+          "maxLength": 20000,
+          "description": "4-point root audit report summary in Markdown."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "fileCount",
+        "fileNames",
+        "criticalCount",
+        "warningCount",
+        "infoCount",
+        "totalFindings",
+        "status",
+        "notes",
+        "markdownSummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DiagnosticLog": {
+      "title": "DiagnosticLog",
+      "description": "Captured LivePreviewFrame console or iframe diagnostic record belonging to an AuditRun.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID matching parent AuditRun owner."
+        },
+        "runId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent AuditRun document ID."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["error", "warn", "load", "info", "log", "debug"],
+          "description": "Severity level of the captured iframe event."
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Diagnostic source channel (network, csp, sandbox, console.error, etc.)."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Captured diagnostic or console message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        }
+      },
+      "required": ["ownerId", "runId", "level", "origin", "message", "createdAt"]
+    },
+    "AdsBoost": {
+      "title": "AdsBoost",
+      "description": "SOUSA Ads Pix boost validity record synchronized after Mercado Pago approval (zero sensitive keys/PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Advertiser Firebase Auth UID."
+        },
+        "intentId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Server-generated SOUSA Ads intent identifier."
+        },
+        "listingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Target marketplace listing or campaign identifier."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Advertised item or campaign title."
+        },
+        "planDays": {
+          "type": "integer",
+          "description": "Allowed plan duration in days (1, 3, 7, or 30)."
+        },
+        "totalCents": {
+          "type": "integer",
+          "description": "Server-calculated amount in BRL centavos (planDays * 600)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["awaiting_pix", "receipt_submitted", "approved", "expired"],
+          "description": "Lifecycle status of the boost (expired is terminal)."
+        },
+        "patrocinadoLabel": {
+          "type": "string",
+          "enum": ["Patrocinado"],
+          "description": "Mandatory CDC/CONAR sponsored disclosure label."
+        },
+        "gateway": {
+          "type": "string",
+          "enum": ["Mercado Pago"],
+          "description": "Official payment gateway."
+        },
+        "paymentId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Mercado Pago payment identifier (non-sensitive reference)."
+        },
+        "boostStartedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp when boost validity started."
+        },
+        "boostExpiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp when boost validity expires."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "intentId",
+        "listingId",
+        "title",
+        "planDays",
+        "totalCents",
+        "status",
+        "patrocinadoLabel",
+        "gateway",
+        "paymentId",
+        "boostStartedAt",
+        "boostExpiresAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles strictly restricted to the owning authenticated user."
+    },
+    "/auditRuns/{runId}": {
+      "schema": { "$ref": "#/entities/AuditRun" },
+      "description": "Saved SOUSA Sphere technical audit snapshots scoped to their owner."
+    },
+    "/auditRuns/{runId}/diagnostics/{diagId}": {
+      "schema": { "$ref": "#/entities/DiagnosticLog" },
+      "description": "Captured iframe diagnostic logs governed by the parent AuditRun Master Gate."
+    },
+    "/adsBoosts/{boostId}": {
+      "schema": { "$ref": "#/entities/AdsBoost" },
+      "description": "SOUSA Ads Pix boost validity records scoped to their verified advertiser owner."
+    }
+  }
+}

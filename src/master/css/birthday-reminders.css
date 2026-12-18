@@ -1,0 +1,109 @@
+/* SOUSA SPHERE — Lembretes de Aniversário (Mix Azul Soberano, Branco e Dourado Imperial) */
+
+.sc-bday-feed-card {
+  display: none;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: linear-gradient(125deg, #0B1F3A 0%, #1E3A8A 70%, #243F8E 100%);
+  color: #FFFFFF;
+  border: 1.5px solid #D4AF37;
+  margin-bottom: 12px;
+  gap: 10px;
+  flex-direction: column;
+}
+
+.sc-bday-feed-card.is-visible {
+  display: flex;
+}
+
+.sc-bday-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sc-bday-title {
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #FFD700;
+}
+
+.sc-bday-sub {
+  font-size: 0.77rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 2px;
+}
+
+.sc-bday-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sc-bday-today-item {
+  flex: 1;
+  min-width: 220px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 215, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sc-bday-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.69rem;
+  font-weight: 800;
+  background: #FFD700;
+  color: #0B1F3A;
+}
+
+.sc-bday-badge.is-soon {
+  background: rgba(212, 175, 55, 0.18);
+  color: var(--navy);
+  border: 1px solid rgba(212, 175, 55, 0.68);
+}
+
+html[data-theme="dark"] .sc-bday-badge.is-soon {
+  color: #FFE680;
+}
+
+.sc-bday-row {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sc-bday-row-name {
+  font-size: 0.83rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.sc-bday-row-meta {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.sc-bday-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}

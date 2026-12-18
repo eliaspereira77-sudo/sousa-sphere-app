@@ -1,0 +1,273 @@
+/* SOUSA SPHERE — Métricas Nativas de Rede Social (Feed & Painel do Perfil · Lei SSOT <= 350 linhas) */
+
+/* Faixa compacta de métricas por publicação (Visualizações, Alcance, Compartilhamentos, Salvos, Engajamento) */
+.sc-post-metrics-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 7px 2px 8px;
+  margin-top: 2px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-post-metrics-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.sc-post-metric-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.sc-post-metric-item strong {
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.sc-post-metric-rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  color: #0A1642;
+  font-size: 0.71rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Faixa rápida de métricas sociais no cabeçalho do perfil */
+.sc-profile-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 6px;
+}
+
+.sc-profile-metric-pill {
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.sc-profile-metric-val {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #0A1642;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.sc-profile-metric-lbl {
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Painel completo de Métricas Sociais (aba Métricas no Perfil) */
+.sc-metrics-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.sc-metrics-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sc-metrics-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0A1642;
+}
+
+.sc-metrics-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.sc-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sc-metrics-kpi {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-top: 3px solid #0A1642;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sc-metrics-kpi.is-gold {
+  border-top-color: #FFD700;
+  background: #FFFDF5;
+}
+
+.sc-metrics-kpi-label {
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.sc-metrics-kpi-value {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #0A1642;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.sc-metrics-kpi-hint {
+  font-size: 0.69rem;
+  color: var(--muted);
+}
+
+/* Meta de 5.000 seguidores para Página Comercial */
+.sc-metrics-goal-box {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-left: 4px solid #FFD700;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.sc-metrics-goal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #0A1642;
+  margin-bottom: 6px;
+}
+
+.sc-metrics-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+
+.sc-metrics-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0A1642 0%, #FFD700 100%);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.sc-metrics-goal-sub {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+/* Lista de Top Publicações por Engajamento */
+.sc-metrics-top-box {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.sc-metrics-top-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #0A1642;
+  margin: 0 0 8px;
+}
+
+.sc-metrics-top-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sc-metrics-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  font-size: 0.76rem;
+}
+
+.sc-metrics-top-excerpt {
+  font-weight: 700;
+  color: #0A1642;
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sc-metrics-top-nums {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .sc-post-metric-rate,
+html[data-theme="dark"] .sc-profile-metric-pill,
+html[data-theme="dark"] .sc-metrics-kpi,
+html[data-theme="dark"] .sc-metrics-goal-box,
+html[data-theme="dark"] .sc-metrics-top-box,
+html[data-theme="dark"] .sc-metrics-top-row {
+  background: var(--surface);
+  color: var(--text);
+}
+
+html[data-theme="dark"] .sc-post-metric-item strong,
+html[data-theme="dark"] .sc-profile-metric-val,
+html[data-theme="dark"] .sc-metrics-title,
+html[data-theme="dark"] .sc-metrics-kpi-value,
+html[data-theme="dark"] .sc-metrics-goal-head,
+html[data-theme="dark"] .sc-metrics-top-title,
+html[data-theme="dark"] .sc-metrics-top-excerpt {
+  color: #F8FAFC;
+}
+
+@media (max-width: 780px) {
+  .sc-profile-metrics-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sc-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

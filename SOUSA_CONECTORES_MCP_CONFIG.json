@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.0.0",
+  "ssot_owner": "Elias Pereira de Sousa (#001)",
+  "governance": {
+    "regra_0800": true,
+    "max_lines_per_file": 350,
+    "brand_spelling": "SOUSA",
+    "guardian_enabled": true
+  },
+  "mcpServers": {
+    "firecrawl": {
+      "command": "npx",
+      "args": ["-y", "firecrawl-mcp"],
+      "env": {
+        "FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"
+      }
+    },
+    "api-anything": {
+      "command": "npx",
+      "args": ["-y", "api-anything", "mcp"],
+      "env": {
+        "API_ANYTHING_MAX_TIER": "1",
+        "API_ANYTHING_HOME": "./.api-anything"
+      }
+    }
+  }
+}

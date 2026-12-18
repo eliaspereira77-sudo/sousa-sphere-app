@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOUSA Sphere — Os 10 Mundos em Uma Esfera Soberana</title>
+  <link rel="stylesheet" href="../shared/sousa_design_tokens.css">
+  <link rel="stylesheet" href="sousa_sphere_ui_tier1.css">
+</head>
+<body>
+  <header class="sc-topbar">
+    <div class="sc-topbar-inner">
+      <div class="sc-brand">
+        <div class="sc-logo">SS</div>
+        <div>
+          <div>SOUSA Sphere</div>
+          <small class="sc-muted">sousasphere.com (redirecionamento .com.br) · Filosofia Grega · Direito Romano · Tradição Judaico-Cristã</small>
+        </div>
+      </div>
+      <div class="sc-controls">
+        <select class="sc-select" id="lang-select" aria-label="Idioma">
+          <option value="pt-BR">PT-BR</option>
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+          <option value="fr">FR</option>
+          <option value="de">DE</option>
+          <option value="ja">JA</option>
+          <option value="zh">ZH</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sc-nav" aria-label="Navegação Principal">
+    <div class="sc-nav-inner" role="tablist">
+      <button class="sc-tab active" role="tab" aria-selected="true" aria-controls="panel-feed" data-tab="feed">Esfera Digital</button>
+      <button class="sc-tab" role="tab" aria-selected="false" aria-controls="panel-communities" data-tab="communities">Comunidades &amp; PlayTV</button>
+      <button class="sc-tab" role="tab" aria-selected="false" aria-controls="panel-url-debate" data-tab="url-debate">Debate por URL</button>
+      <button class="sc-tab" role="tab" aria-selected="false" aria-controls="panel-signup" data-tab="signup">Cadastro 13+</button>
+    </div>
+  </nav>
+
+  <main class="sc-layout">
+    <aside>
+      <section class="sc-card">
+        <div class="sc-cover"></div>
+        <div class="sc-avatar-ring" aria-hidden="true">ES</div>
+        <h2>Elias Pereira de Sousa</h2>
+        <p class="sc-muted">Fundador Inaugural #001 · Itinga do Pará - PA</p>
+        <p class="sc-muted">10 mundos reunidos em uma única esfera soberana · Sousa Messenger integrado.</p>
+        <p><a href="https://eliaspereiradesousa77.blogspot.com" target="_blank" rel="noopener noreferrer">Blog Tecnologia Viva</a></p>
+      </section>
+    </aside>
+
+    <section>
+      <div class="sc-panel" id="panel-feed" role="tabpanel">
+        <form class="sc-card" id="post-form">
+          <h3>Publicador Soberano · SOUSA Sphere</h3>
+          <textarea class="sc-textarea" id="post-content" rows="3" maxlength="5000" placeholder="Escreva sua publicação (links liberados)..."></textarea>
+          <label class="sc-checkbox-row"><input type="checkbox" id="post-is-ai"> <span>Conteúdo assistido por IA</span></label>
+          <div class="sc-controls">
+            <button type="submit" class="sc-btn sc-btn-primary">Publicar na Esfera</button>
+          </div>
+          <p class="sc-muted" id="post-status" role="status" aria-live="polite"></p>
+        </form>
+        <div id="feed-list"></div>
+      </div>
+
+      <div class="sc-panel" id="panel-communities" role="tabpanel" hidden>
+        <form class="sc-card" id="community-post-form">
+          <h3>Comunidades &amp; PlayTV</h3>
+          <p class="sc-muted">Discussões permanentes e canais PlayTV com transparência opcional de IA.</p>
+          <input class="sc-input" type="text" id="community-title" maxlength="100" placeholder="Comunidade ou canal PlayTV" required>
+          <textarea class="sc-textarea" id="community-content" rows="3" maxlength="2000" placeholder="Compartilhe na comunidade ou no PlayTV..." required></textarea>
+          <label class="sc-checkbox-row"><input type="checkbox" id="community-is-ai"> <span>Exibir selo de transparência IA (conteúdo assistido por IA)</span></label>
+          <div class="sc-controls">
+            <button type="submit" class="sc-btn sc-btn-primary">Publicar em Comunidades / PlayTV</button>
+          </div>
+          <p class="sc-muted" id="community-status" role="status" aria-live="polite"></p>
+        </form>
+        <div id="community-list"></div>
+      </div>
+
+      <div class="sc-panel" id="panel-url-debate" role="tabpanel" hidden>
+        <section class="sc-card">
+          <h3>Camada Universal de Comentários por URL</h3>
+          <input class="sc-input" type="url" id="target-url" placeholder="https://...">
+          <button type="button" class="sc-btn sc-btn-gold" id="btn-open-url">Abrir Sala de Debate</button>
+          <p class="sc-muted" id="url-debate-status" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+
+      <div class="sc-panel" id="panel-signup" role="tabpanel" hidden>
+        <form class="sc-card" id="signup-form" novalidate>
+          <h3>Cadastro Soberano SOUSA Sphere (Idade Mínima: 13 anos)</h3>
+          <input class="sc-input" type="text" id="signup-name" maxlength="80" placeholder="Nome completo" required>
+          <input class="sc-input" type="date" id="signup-dob" aria-label="Data de nascimento" required>
+          <input class="sc-input" type="email" id="signup-email" maxlength="160" placeholder="E-mail Principal (obrigatório)" required>
+          <input class="sc-input" type="email" id="signup-recovery" maxlength="160" placeholder="E-mail de Recuperação distinto (obrigatório)" required>
+          <label class="sc-checkbox-row">
+            <input type="checkbox" id="signup-terms-accept" required>
+            <span>Li e aceito os <a href="sousa-sphere-legal.html#termos">Termos de Uso (PF/PJ)</a>, a <a href="sousa-sphere-legal.html#privacidade">Política de Privacidade (LGPD/GDPR)</a> e a <a href="sousa-sphere-legal.html#seguranca">Política de Segurança</a>.</span>
+          </label>
+          <button type="submit" class="sc-btn sc-btn-primary">Validar Idade (13+) &amp; Salvar</button>
+          <p class="sc-muted" id="signup-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <aside>
+      <section class="sc-card">
+        <h3>3 Pilares da Civilização Ocidental</h3>
+        <p class="sc-muted">Consolidada na Filosofia Grega, no Direito Romano e na Tradição Judaico-Cristã.</p>
+      </section>
+      <section class="sc-card">
+        <h3>Meta Página Comercial 5k</h3>
+        <p>Conversão gratuita em 1 clique ao atingir 5.000 seguidores orgânicos.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="sc-legal-footer" role="contentinfo">
+    <span>SOUSA Sphere · sousasphere.com · Governança Regra 0800</span>
+    <a href="sousa-sphere-legal.html#termos">Termos de Uso (PF/PJ)</a>
+    <a href="sousa-sphere-legal.html#privacidade">Privacidade (LGPD/GDPR)</a>
+    <a href="sousa-sphere-legal.html#seguranca">Política de Segurança</a>
+  </footer>
+
+  <script src="sousa_sphere_shield.js" defer></script>
+  <script src="sc_app.js" defer></script>
+</body>
+</html>

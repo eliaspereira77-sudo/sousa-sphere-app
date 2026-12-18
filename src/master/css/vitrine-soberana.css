@@ -1,0 +1,125 @@
+/* SOUSA SPHERE — Vitrine Soberana, Brasão Oficial SOUSA 2.0 & Prévia Viva Messenger (SSOT <= 350L) */
+.sc-vitrine-wrap { margin-bottom: 14px; }
+.sc-vitrine-card {
+  background: var(--surface); border: 1px solid var(--border); border-top: 4px solid #1648CC;
+  border-radius: 16px; box-shadow: var(--shadow-md); overflow: hidden;
+}
+.sc-vitrine-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr); align-items: stretch; }
+.sc-vitrine-main {
+  padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between;
+  gap: 14px; background: var(--surface);
+}
+.sc-vitrine-crest-row { display: flex; align-items: flex-start; gap: 14px; }
+.sc-vitrine-crest-box {
+  flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  padding: 4px; border-radius: 14px; background: linear-gradient(155deg, rgba(10, 22, 66, 0.06), rgba(255, 215, 0, 0.14));
+  border: 1px solid rgba(212, 175, 55, 0.45);
+}
+.sc-vitrine-crest-img {
+  width: 68px; height: 73px; display: block;
+  filter: drop-shadow(0 4px 10px rgba(10, 22, 66, 0.24));
+  transition: transform 0.2s var(--ease-expo);
+}
+.sc-vitrine-crest-box:hover .sc-vitrine-crest-img { transform: translateY(-2px); }
+.sc-vitrine-head-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.sc-vitrine-eyebrow {
+  font-size: 0.75rem; font-weight: 700; color: var(--muted);
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+}
+.sc-vitrine-seal-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #FFD700;
+  border: 1.5px solid #0A1642; display: inline-block; flex-shrink: 0;
+}
+.sc-vitrine-title {
+  margin: 0; font-size: clamp(1.18rem, 1.75vw, 1.44rem); font-weight: 800; color: var(--navy);
+  letter-spacing: -0.025em; line-height: 1.22; text-wrap: balance;
+}
+.sc-vitrine-desc {
+  margin: 0; font-size: 0.87rem; font-weight: 450; line-height: 1.54; color: var(--text-body);
+}
+.sc-vitrine-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sc-vitrine-action-btn {
+  min-height: 44px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-alt); color: var(--navy); text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  transition: border-color 0.16s var(--ease-expo), background-color 0.16s var(--ease-expo), transform 0.15s var(--ease-expo);
+}
+.sc-vitrine-action-btn:hover { border-color: #1648CC; background: var(--navy-tint); transform: translateY(-1px); }
+.sc-vitrine-action-btn.is-primary { background: linear-gradient(135deg, #0E3399 0%, #1D58DB 100%); border-color: #0E3399; color: #FFFFFF; }
+.sc-vitrine-action-btn.is-primary:hover { background: linear-gradient(135deg, #1442B8 0%, #2568F2 100%); border-color: #FFD700; }
+.sc-vitrine-action-btn.is-gold { background: linear-gradient(135deg, #FFE438 0%, #FFD700 50%, #F59E0B 100%); border-color: #C98200; color: #061852; }
+.sc-vitrine-action-btn.is-gold:hover { filter: brightness(1.06); }
+.sc-vitrine-action-title { font-size: 0.81rem; font-weight: 800; line-height: 1.2; }
+.sc-vitrine-action-sub { font-size: 0.72rem; opacity: 0.88; line-height: 1.25; }
+.sc-vitrine-foot {
+  padding-top: 10px; border-top: 1px solid var(--border); display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; font-size: 0.75rem;
+  font-weight: 500; color: var(--muted);
+}
+.sc-vitrine-links { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.sc-vitrine-link {
+  color: var(--navy); font-weight: 700; text-decoration: none;
+  border-bottom: 1px solid transparent; transition: border-color 0.15s;
+}
+.sc-vitrine-link:hover { border-bottom-color: #FFD700; }
+
+/* Prévia Interativa do Sousa Messenger (Coluna Direita da Vitrine) */
+.sc-vitrine-msgr {
+  background: var(--surface-alt); border-left: 1px solid var(--border); padding: 18px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+}
+.sc-vitrine-msgr-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+.sc-vitrine-msgr-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sc-vitrine-msgr-avatar {
+  width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #0E3399, #1D58DB); color: #FFE438;
+  border: 2px solid #FFD700; font-size: 0.74rem; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.sc-vitrine-msgr-name { font-size: 0.84rem; font-weight: 800; color: var(--navy); line-height: 1.2; }
+.sc-vitrine-msgr-meta { font-size: 0.71rem; color: var(--muted); margin-top: 2px; }
+.sc-vitrine-call-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.sc-vitrine-call-btn {
+  min-width: 36px; height: 36px; padding: 0 10px; border-radius: 9px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--navy);
+  font-size: 0.73rem; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.sc-vitrine-call-btn:hover { background: #123AA6; color: #FFE01B; border-color: #123AA6; }
+.sc-vitrine-msgr-bubbles { display: flex; flex-direction: column; gap: 8px; }
+.sc-vitrine-bubble { padding: 10px 12px; border-radius: 12px; font-size: 0.79rem; line-height: 1.44; max-width: 94%; }
+.sc-vitrine-bubble.is-ai {
+  align-self: flex-start; background: var(--surface); color: var(--text-body);
+  border: 1px solid var(--border); border-bottom-left-radius: 4px;
+}
+.sc-vitrine-bubble.is-user {
+  align-self: flex-end; background: linear-gradient(135deg, #0E3399, #1D58DB); color: #FFFFFF; border-bottom-right-radius: 4px;
+}
+.sc-vitrine-msgr-form { display: flex; align-items: center; gap: 6px; }
+.sc-vitrine-msgr-input {
+  flex: 1; min-width: 0; height: 40px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 0.8rem;
+}
+.sc-vitrine-msgr-input:focus { outline: 2px solid #FFD700; outline-offset: 1px; border-color: #1648CC; }
+.sc-vitrine-msgr-send {
+  height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #0E3399;
+  background: linear-gradient(135deg, #0E3399, #1D58DB); color: #FFE438; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+  flex-shrink: 0; transition: background-color 0.15s, transform 0.15s;
+}
+.sc-vitrine-msgr-send:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.sc-vitrine-msgr-foot {
+  font-size: 0.7rem; color: var(--muted); display: flex; align-items: center;
+  justify-content: space-between; gap: 8px;
+}
+@media (max-width: 900px) {
+  .sc-vitrine-grid { grid-template-columns: 1fr; }
+  .sc-vitrine-msgr { border-left: 0; border-top: 1px solid var(--border); }
+}
+@media (max-width: 560px) {
+  .sc-vitrine-main, .sc-vitrine-msgr { padding: 15px 14px; }
+  .sc-vitrine-crest-img { width: 68px; height: 73px; }
+  .sc-vitrine-actions { grid-template-columns: 1fr; }
+}

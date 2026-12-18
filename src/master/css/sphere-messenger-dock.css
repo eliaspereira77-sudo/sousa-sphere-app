@@ -1,0 +1,342 @@
+/* SOUSA Sphere — Gaveta Lateral Retrátil Sousa Messenger (#FFFFFF / #F0F2F5 / #0A1642 / #FFD700) */
+
+.sc-dock-fab {
+  position: fixed;
+  right: 162px;
+  bottom: 18px;
+  z-index: 124;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 2px solid #1648CC;
+  background: linear-gradient(135deg, #FFFFFF 0%, #EEF4FF 100%);
+  color: #0D2F8E;
+  font-size: 0.81rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(14, 51, 153, 0.22);
+  transition: transform 0.18s var(--ease-expo), border-color 0.18s var(--ease-expo), background-color 0.18s var(--ease-expo);
+}
+
+.sc-dock-fab:hover {
+  transform: translateY(-2px);
+  border-color: #FFD700;
+  background: #E2EEFF;
+}
+
+.sc-dock-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FFE438 0%, #FFB703 100%);
+  color: #061852;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sc-messenger-dock {
+  position: fixed;
+  top: 60px;
+  right: 0;
+  bottom: 0;
+  z-index: 132;
+  width: 360px;
+  max-width: 100vw;
+  background: #FFFFFF;
+  border-left: 2.5px solid #1648CC;
+  box-shadow: -8px 0 28px rgba(14, 51, 153, 0.20);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(100%);
+  pointer-events: none;
+  transition: transform 0.24s var(--ease-expo), opacity 0.2s var(--ease-expo), visibility 0.24s;
+}
+
+.sc-messenger-dock.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.sc-dock-head {
+  background: linear-gradient(105deg, #09226B 0%, #143FA8 55%, #1D58DB 100%);
+  color: #FFFFFF;
+  padding: 12px 14px;
+  border-bottom: 3px solid #FFD700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sc-dock-head-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.sc-dock-title {
+  font-size: 0.87rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-dock-status {
+  font-size: 0.69rem;
+  color: #FFD700;
+  font-weight: 600;
+}
+
+.sc-dock-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.sc-dock-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sc-dock-icon-btn:hover {
+  background: rgba(255, 215, 0, 0.22);
+  border-color: #FFD700;
+  color: #FFD700;
+}
+
+.sc-dock-thread-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #F0F2F5;
+  border-bottom: 1px solid #CBD5E1;
+  overflow-x: auto;
+}
+
+.sc-dock-thread-chip {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0A1642;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sc-dock-thread-chip.is-active {
+  background: linear-gradient(135deg, #0E3399 0%, #1D58DB 100%);
+  color: #FFE438;
+  border-color: #FFD700;
+}
+
+.sc-dock-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sc-dock-bubble {
+  max-width: 85%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.sc-dock-bubble.is-me {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #0E3399 0%, #1D58DB 100%);
+  color: #FFFFFF;
+  border: 1px solid #0E3399;
+  border-bottom-right-radius: 4px;
+}
+
+.sc-dock-bubble.is-other {
+  align-self: flex-start;
+  background: #F0F2F5;
+  color: #0A1642;
+  border: 1px solid #E2E8F0;
+  border-bottom-left-radius: 4px;
+}
+
+.sc-dock-bubble-time {
+  font-size: 0.65rem;
+  opacity: 0.78;
+  margin-top: 3px;
+  text-align: right;
+}
+
+.sc-dock-typing {
+  display: none;
+  padding: 6px 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0A1642;
+  background: #F0F2F5;
+  border-top: 1px solid #E2E8F0;
+}
+
+.sc-dock-typing.is-visible {
+  display: block;
+}
+
+/* Bandeja de Atalhos Rápidos */
+.sc-dock-tray {
+  display: none;
+  padding: 8px 10px;
+  background: #F0F2F5;
+  border-top: 1px solid #E2E8F0;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sc-dock-tray.is-open {
+  display: flex;
+}
+
+.sc-emoji-btn {
+  height: 30px;
+  min-width: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0A1642;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sc-emoji-btn:hover {
+  border-color: #FFD700;
+  background: #FFFDF0;
+}
+
+.sc-dock-form {
+  padding: 10px;
+  background: #FFFFFF;
+  border-top: 1px solid #CBD5E1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-dock-action-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background: #F0F2F5;
+  color: #0A1642;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.sc-dock-action-btn:hover {
+  border-color: #FFD700;
+  background: #FFFDF0;
+}
+
+.sc-dock-action-btn.is-recording {
+  background: #DC2626;
+  border-color: #DC2626;
+  color: #FFFFFF;
+}
+
+.sc-dock-send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: linear-gradient(135deg, #0E3399 0%, #1D58DB 100%);
+  color: #FFE438;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.sc-dock-send-btn:hover {
+  background: #1648CC;
+}
+
+.sc-dock-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid #CBD5E1;
+  background: #F0F2F5;
+  color: #0A1642;
+  padding: 0 12px;
+  font-size: 0.81rem;
+}
+
+/* Overlay de Chamada WebRTC Áudio / Vídeo */
+.sc-webrtc-stage {
+  background: #0A1642;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 215, 0, 0.45);
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+}
+.sc-webrtc-video { width: 100%; height: 100%; object-fit: cover; display: none; }
+.sc-webrtc-video.is-live { display: block; }
+.sc-webrtc-fallback { text-align: center; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sc-webrtc-controls { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.sc-btn-danger { height: 36px; padding: 0 16px; border-radius: 999px; border: 0; background: #DC2626; color: #FFFFFF; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+
+.sc-dock-fab:focus-visible,
+.sc-dock-icon-btn:focus-visible,
+.sc-dock-action-btn:focus-visible,
+.sc-dock-send-btn:focus-visible,
+.sc-dock-thread-chip:focus-visible,
+.sc-emoji-btn:focus-visible,
+.sc-dock-input:focus-visible { outline: 2px solid #FFD700; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-dock-fab, .sc-messenger-dock { transition: none; }
+}

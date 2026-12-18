@@ -1,0 +1,304 @@
+/* ==========================================================================
+   SOUSA SPHERE — Compartilhamento Universal Multi-Redes (Lei SSOT <= 350 linhas)
+   Paleta oficial: #FFFFFF · #0A1642 · #FFD700 (WCAG AA/AAA)
+   ========================================================================== */
+
+.sc-share-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 980;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 22, 66, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.sc-share-overlay.is-open {
+  display: flex;
+}
+
+.sc-share-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #FFFFFF;
+  color: #0A1642;
+  border: 1.5px solid #0A1642;
+  border-top: 4px solid #FFD700;
+  border-radius: 16px;
+  box-shadow: 0 22px 48px rgba(10, 22, 66, 0.28);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sc-share-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.sc-share-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #0A1642;
+}
+
+.sc-share-sub {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  color: #475569;
+}
+
+.sc-share-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #0A1642;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sc-share-close:hover {
+  background: #0A1642;
+  color: #FFD700;
+  border-color: #0A1642;
+}
+
+.sc-share-preview {
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sc-share-preview-author {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #0A1642;
+}
+
+.sc-share-preview-text {
+  font-size: 0.82rem;
+  color: #1E293B;
+  line-height: 1.42;
+  word-break: break-word;
+}
+
+.sc-share-section-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.sc-share-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sc-share-net {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border-radius: 11px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #0A1642;
+  text-decoration: none;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  text-align: center;
+}
+
+.sc-share-net:hover {
+  transform: translateY(-1px);
+  border-color: #0A1642;
+  background: #F8FAFC;
+}
+
+.sc-share-net.is-featured {
+  border-color: #B58900;
+  background: #FFFDF0;
+}
+
+.sc-share-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: -0.02em;
+}
+
+.sc-share-badge.is-telegram { background: #229ED9; }
+.sc-share-badge.is-whatsapp { background: #16A34A; }
+.sc-share-badge.is-x { background: #0A1642; }
+.sc-share-badge.is-facebook { background: #1877F2; }
+.sc-share-badge.is-linkedin { background: #0A66C2; }
+.sc-share-badge.is-threads { background: #0A1642; }
+.sc-share-badge.is-instagram { background: #C2410C; }
+.sc-share-badge.is-tiktok { background: #0A1642; }
+.sc-share-badge.is-kwai { background: #EA580C; }
+.sc-share-badge.is-reddit { background: #D9460F; }
+.sc-share-badge.is-bluesky { background: #0284C7; }
+.sc-share-badge.is-pinterest { background: #B91C1C; }
+.sc-share-badge.is-gettr { background: #DC2626; }
+.sc-share-badge.is-truth { background: #1D4ED8; }
+.sc-share-badge.is-gab { background: #15803D; }
+.sc-share-badge.is-email { background: #0A1642; }
+.sc-share-badge.is-sms { background: #0D9488; }
+.sc-share-badge.is-messenger { background: #0A1642; color: #FFD700; border: 1.5px solid #FFD700; }
+.sc-share-badge.is-repost { background: #FFD700; color: #0A1642; }
+.sc-share-badge.is-native { background: #1D4ED8; }
+
+.sc-share-link-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sc-share-link-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #0A1642;
+  font-size: 0.78rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.sc-share-copy-btn {
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid #0A1642;
+  background: #0A1642;
+  color: #FFD700;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sc-share-copy-btn:hover {
+  background: #16307D;
+}
+
+.sc-share-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid #E2E8F0;
+}
+
+.sc-share-native-btn {
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid #B58900;
+  background: #FFF8D6;
+  color: #0A1642;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sc-share-note {
+  font-size: 0.73rem;
+  color: #475569;
+}
+
+/* Dark theme parity */
+[data-theme="dark"] .sc-share-modal {
+  background: #0A1642;
+  color: #F8FAFC;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .sc-share-head,
+[data-theme="dark"] .sc-share-footer {
+  border-color: #1E293B;
+}
+
+[data-theme="dark"] .sc-share-title,
+[data-theme="dark"] .sc-share-preview-author,
+[data-theme="dark"] .sc-share-net {
+  color: #F8FAFC;
+}
+
+[data-theme="dark"] .sc-share-sub,
+[data-theme="dark"] .sc-share-section-label,
+[data-theme="dark"] .sc-share-note,
+[data-theme="dark"] .sc-share-preview-text {
+  color: #CBD5E1;
+}
+
+[data-theme="dark"] .sc-share-preview,
+[data-theme="dark"] .sc-share-net,
+[data-theme="dark"] .sc-share-link-input,
+[data-theme="dark"] .sc-share-close {
+  background: #1E293B;
+  border-color: #334155;
+  color: #F8FAFC;
+}
+
+[data-theme="dark"] .sc-share-net.is-featured {
+  border-color: #FFD700;
+  background: #1E293B;
+}
+
+@media (max-width: 540px) {
+  .sc-share-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sc-share-modal {
+    padding: 14px;
+  }
+}
+
+.sc-share-quote-input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0A1642;
+  font-size: 0.81rem;
+  font-weight: 500;
+}
+.sc-share-quote-input:focus { outline: none; border-color: #FFD700; box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.25); }
+[data-theme="dark"] .sc-share-quote-input { background: #1E293B; border-color: #334155; color: #F8FAFC; }

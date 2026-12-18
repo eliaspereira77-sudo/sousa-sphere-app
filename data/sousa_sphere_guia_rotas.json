@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0.0",
+  "plataforma": "SOUSA Sphere (sousasphere.com)",
+  "politica_liquidez": {
+    "ads_pago_ativo_padrao": false,
+    "meta_usuarios_ativos": 1000,
+    "editavel_por": "Fundador #001 (Elias Pereira de Sousa)"
+  },
+  "rotas": [
+    {
+      "id": "editar_perfil",
+      "publico": "usuario",
+      "titulo": "Editar Perfil",
+      "rota": "/perfil/editar",
+      "view_id": "perfil",
+      "seletor": "#btn-editar-perfil",
+      "intencoes": ["editar perfil", "trocar foto", "alterar nome", "mudar bio", "atualizar perfil", "capa"],
+      "passos": [
+        "1. Abra a aba Meu Perfil no menu lateral esquerdo.",
+        "2. Clique no botão Editar Perfil (destacado em dourado).",
+        "3. Atualize seu nome, bio, cidade ou foto e clique em Salvar."
+      ],
+      "dica_acolhedora": "Deixar seu perfil completo e com uma boa foto aproxima amigos, vizinhos e clientes."
+    },
+    {
+      "id": "configuracoes_privacidade",
+      "publico": "usuario",
+      "titulo": "Configurações e Privacidade",
+      "rota": "/configuracoes",
+      "view_id": "configuracoes",
+      "seletor": "#menu-configuracoes",
+      "intencoes": ["configuracao", "configuracoes", "privacidade", "lgpd", "senha", "conta", "notificacao", "seguranca"],
+      "passos": [
+        "1. Clique em Configurações no menu lateral esquerdo.",
+        "2. Escolha entre Privacidade, Segurança, Notificações ou Idioma.",
+        "3. Ajuste suas preferências com tranquilidade — seus dados são protegidos pela LGPD."
+      ],
+      "dica_acolhedora": "Você tem controle total sobre sua privacidade e pode ajustar tudo quando quiser."
+    },
+    {
+      "id": "sousa_messenger",
+      "publico": "usuario",
+      "titulo": "Sousa Messenger",
+      "rota": "/messenger",
+      "view_id": "mensagens",
+      "seletor": "#btn-sousa-messenger",
+      "intencoes": ["messenger", "mensagem", "mensagens", "chat", "conversar", "audio", "falar com amigo"],
+      "passos": [
+        "1. Clique em Sousa Messenger no menu lateral.",
+        "2. Escolha um contato ou inicie uma nova conversa.",
+        "3. Envie mensagens de texto, fotos otimizadas ou áudio com rapidez."
+      ],
+      "dica_acolhedora": "O Sousa Messenger conecta você com amigos, família e clientes em um ambiente respeitoso."
+    },
+    {
+      "id": "criar_anuncio_gratuito",
+      "publico": "anunciante",
+      "titulo": "Criar Anúncio Gratuito",
+      "rota": "/classificados/novo",
+      "view_id": "classificados",
+      "seletor": "#btn-criar-anuncio",
+      "intencoes": ["criar anuncio", "anunciar", "vender", "divulgar", "classificados", "oferta gratuita", "redigir anuncio", "anuncio gratis"],
+      "passos": [
+        "1. Acesse a aba Classificados & Ofertas no menu lateral.",
+        "2. Clique em + Anunciar Grátis (custo R$ 0,00).",
+        "3. Informe produto/serviço, sua loja e WhatsApp — ou clique em Criar Anúncio Envolvente com SOUSA IA."
+      ],
+      "dica_acolhedora": "Os Classificados Gratuitos já estão 100% abertos sem custo! Lembre-se: itens ilícitos ou sem procedência são bloqueados automaticamente para proteger a comunidade."
+    },
+    {
+      "id": "impulsionar_pix",
+      "publico": "anunciante",
+      "titulo": "Impulsionar via Pix / Mercado Pago",
+      "rota": "/anuncios/impulsionar",
+      "view_id": "sousa-ads",
+      "seletor": "#btn-impulsionar-pix",
+      "respeita_trava_liquidez": true,
+      "intencoes": ["impulsionar", "turbinar", "pix", "mercado pago", "anuncio pago", "patrocinado", "destacar anuncio", "sousa ads"],
+      "passos": [
+        "1. Diferença clara: o Anúncio Gratuito fica nos Classificados sem custo; o Impulsionado via Pix (a partir de R$ 6,00/dia) ganha destaque no topo com selo obrigatório Patrocinado.",
+        "2. Durante a Fase 1 (Trava de Liquidez), você anuncia gratuitamente e garante sua vaga na Lista VIP até atingirmos 1.000 usuários reais ativos.",
+        "3. Assim que a massa crítica for atingida (ou liberada pelo Fundador), o botão Impulsionar via Pix abre o pagamento seguro via Mercado Pago."
+      ],
+      "dica_acolhedora": "Só liberamos o impulsionamento pago quando houver audiência real suficiente na região para gerar retorno de verdade para o seu negócio."
+    },
+    {
+      "id": "metricas_anunciante",
+      "publico": "anunciante",
+      "titulo": "Painel de Métricas do Anunciante",
+      "rota": "/anuncios/metricas",
+      "view_id": "sousa-ads",
+      "seletor": "#painel-metricas-anunciante",
+      "intencoes": ["metricas", "desempenho", "cliques", "impressoes", "ctr", "resultado do anuncio", "relatorio", "audiencia"],
+      "passos": [
+        "1. Acesse SOUSA Ads / Painel do Anunciante no menu.",
+        "2. Veja Impressões, Cliques, Conversas no WhatsApp e taxa de cliques (CTR).",
+        "3. Confira faixas etárias adultas (18+ conforme LGPD e ECA Digital), cidades e horários de pico com dicas práticas do SOUSA IA."
+      ],
+      "dica_acolhedora": "Eu traduzo seus números em recomendações simples para você vender mais sem complicação."
+    },
+    {
+      "id": "palavra_do_fundador",
+      "publico": "institucional",
+      "titulo": "Uma Palavra do Fundador",
+      "rota": "/palavra-do-fundador",
+      "view_id": "inicio",
+      "seletor": "#card-palavra-fundador",
+      "intencoes": ["quem criou", "fundador", "elias", "historia da rede", "palavra do fundador", "quem e o dono"],
+      "passos": [
+        "1. Na tela inicial, leia o cartão institucional Uma Palavra do Fundador.",
+        "2. Conheça a história de Elias Pereira de Sousa em Itinga do Pará - PA e a missão acolhedora da SOUSA Sphere."
+      ],
+      "dica_acolhedora": "A SOUSA Sphere nasceu em Itinga do Pará para acolher cada pessoa com respeito e calor humano."
+    }
+  ]
+}

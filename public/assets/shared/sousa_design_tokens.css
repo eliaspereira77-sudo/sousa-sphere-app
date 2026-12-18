@@ -1,0 +1,49 @@
+/* ============================================================================
+ * SOUSA 2.0 — TOKENS OFICIAIS DE IDENTIDADE VISUAL (SSOT · <= 350 LINHAS)
+ * Branco (#FFFFFF) | Azul Soberano (#0A1642) | Dourado (#FFD700 / #D4AF37)
+ * Contraste WCAG AA/AAA · Regra 0800
+ * ============================================================================ */
+:root {
+  --sousa-navy: #0A1642;
+  --sousa-navy-end: #1E3A8A;
+  --sousa-gold: #D4AF37;
+  --sousa-gold-bright: #FFD700;
+  --sousa-gold-soft: #FFF8D6;
+  --sousa-white: #FFFFFF;
+
+  --surface-bg: #F0F2F5;
+  --surface-card: #FFFFFF;
+  --surface-border: #D8E0EC;
+
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-on-navy: #FFFFFF;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 2px 8px rgba(10, 22, 66, 0.06);
+
+  --text-xs: 0.78rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.95rem;
+  --text-lg: 1.125rem;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--surface-bg);
+  color: var(--text-primary);
+  line-height: 1.55;
+}
+
+a {
+  color: var(--sousa-navy);
+}

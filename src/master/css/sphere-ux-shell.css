@@ -1,0 +1,345 @@
+/* SOUSA SPHERE — Composer Modal, Trigger Acolhedor, Acordeão Esquerdo, Painéis Prioritários Direitos & Gavetas Mobile */
+
+/* 1. Card de Gatilho Acolhedor do Composer no Topo do Feed */
+.sc-composer-trigger-card {
+  padding: 16px 18px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 4px solid #1648CC;
+}
+
+.sc-composer-trigger-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.sc-composer-trigger-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #B5C8EC;
+  background: #EDF3FF;
+  color: #162B6E;
+  font-size: 0.89rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-expo), border-color 0.16s var(--ease-expo), color 0.16s var(--ease-expo), box-shadow 0.16s var(--ease-expo);
+}
+
+.sc-composer-trigger-btn:hover {
+  background: var(--surface);
+  border-color: #0A1642;
+  color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.34);
+}
+
+html[data-theme="dark"] .sc-composer-trigger-btn {
+  background: var(--surface-alt);
+  color: var(--text-body);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .sc-composer-trigger-btn:hover {
+  color: var(--text);
+  border-color: #FFD700;
+}
+
+.sc-composer-trigger-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.sc-composer-quick-btn {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--navy);
+  font-size: 0.79rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-expo), border-color 0.15s var(--ease-expo), color 0.15s var(--ease-expo);
+}
+
+.sc-composer-quick-btn:hover {
+  background: var(--navy-tint);
+  border-color: var(--border-strong);
+  color: var(--navy);
+}
+
+.sc-composer-quick-btn svg {
+  color: #14328A;
+  flex-shrink: 0;
+}
+.sc-composer-quick-btn:nth-child(1) svg { color: #16A34A; }
+.sc-composer-quick-btn:nth-child(2) svg { color: #1D4ED8; }
+.sc-composer-quick-btn:nth-child(3) svg { color: #D97706; }
+
+/* 2. Modal Suave do Composer */
+.sc-composer-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(10, 22, 66, 0.44);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.sc-composer-modal-backdrop.is-open {
+  display: flex;
+}
+
+.sc-composer-modal-dialog {
+  width: min(620px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: scModalEnter 0.2s var(--ease-expo) both;
+}
+
+@keyframes scModalEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.sc-composer-modal-head {
+  background: linear-gradient(105deg, #09226B 0%, #143FA8 55%, #1D58DB 100%);
+  color: #FFFFFF;
+  padding: 13px 18px;
+  border-bottom: 3px solid #FFD700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sc-composer-modal-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sc-composer-modal-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FFD700;
+}
+
+.sc-composer-modal-dialog .sc-composer {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 3. Acordeão Retrátil na Coluna Esquerda & Direita */
+.sc-nav-more-btn,
+.sc-right-more-btn {
+  width: 100%;
+  margin-top: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--navy);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-expo), border-color 0.15s var(--ease-expo);
+}
+
+.sc-nav-more-btn:hover,
+.sc-right-more-btn:hover {
+  background: var(--navy-tint);
+  border-color: #FFD700;
+}
+
+.sc-chevron-rot {
+  transition: transform 0.2s var(--ease-expo);
+}
+
+.is-expanded .sc-chevron-rot {
+  transform: rotate(180deg);
+}
+
+.sc-nav-more-panel,
+.sc-right-more-panel {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sc-nav-more-panel.is-open,
+.sc-right-more-panel.is-open {
+  display: flex;
+}
+
+/* 4. Contatos Ativos Sousa Messenger & Vitrine Discreta na Coluna Direita */
+.sc-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sc-active-contact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  transition: background-color 0.15s var(--ease-expo), border-color 0.15s var(--ease-expo);
+}
+
+.sc-active-contact-row:hover {
+  background: var(--navy-tint);
+  border-color: var(--border-strong);
+}
+
+.sc-active-contact-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.sc-active-contact-name {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-active-contact-sub {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-active-contact-pill {
+  font-size: 0.69rem;
+  font-weight: 800;
+  color: #061852;
+  background: linear-gradient(135deg, #FFE438 0%, #FFD700 55%, #F59E0B 100%);
+  border: 1px solid #C98200;
+  border-radius: 999px;
+  padding: 2px 9px;
+  flex-shrink: 0;
+}
+
+.sc-mkt-rail-item {
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease-expo), background-color 0.15s var(--ease-expo);
+}
+
+.sc-mkt-rail-item:hover {
+  border-color: #0A1642;
+  background: #FFFFFF;
+}
+
+.sc-mkt-rail-title {
+  font-size: 0.81rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.sc-mkt-rail-meta {
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* 5. Scrim & Cabeçalho das Gavetas Mobile */
+.sc-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 136;
+  background: rgba(10, 22, 66, 0.36);
+  backdrop-filter: blur(2px);
+  display: none;
+}
+
+.sc-drawer-scrim.is-open {
+  display: block;
+}
+
+.sc-drawer-mobile-head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sc-drawer-mobile-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+@media (max-width: 1120px) {
+  .sc-right-col .sc-drawer-mobile-head {
+    display: flex;
+  }
+}
+
+@media (max-width: 740px) {
+  .sc-left-col .sc-drawer-mobile-head {
+    display: flex;
+  }
+
+  .sc-composer-trigger-actions {
+    gap: 4px;
+  }
+
+  .sc-composer-quick-btn {
+    font-size: 0.73rem;
+    padding: 0 6px;
+  }
+}

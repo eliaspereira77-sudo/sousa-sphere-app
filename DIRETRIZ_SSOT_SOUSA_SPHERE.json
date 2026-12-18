@@ -1,0 +1,181 @@
+{
+  "schema_version": "2.0.0-SSOT",
+  "projeto": "SOUSA Sphere + Sousa Messenger",
+  "dominios_oficiais": [
+    "https://sousasphere.com"
+  ],
+  "fundador": "Elias Pereira de Sousa",
+  "usuario_fundador_id": "#001",
+  "grafia_obrigatoria": "SOUSA",
+  "status_operacional": "AUTHORIZED_EXPORT",
+  "standby_local_0800": true,
+  "external_deploy_allowed": true,
+  "deploy_bloqueado_motivo": "AUTHORIZED_EXPORT: Exportacao e publicacao autorizadas pelo Fundador Elias Pereira de Sousa.",
+  "governanca": {
+    "lei_ssot": true,
+    "edicao_in_place": true,
+    "zero_duplicatas": true,
+    "max_lines_per_module": 350,
+    "regra_0800_custo_usd": 0.0,
+    "blindagem": [
+      "SOUSA_GUARDIAN",
+      "saber_guard",
+      "SHA-256_DEDUP",
+      "ANTI_PII"
+    ],
+    "conformidade_juridica": {
+      "versao": "1.0-US-BR-2026",
+      "hospedagem": "Estados Unidos da America (HTTPS/TLS)",
+      "leis": [
+        "Constituicao Federal do Brasil (Art. 5 e Art. 220)",
+        "LGPD Art. 33 (Lei 13.709/2018)",
+        "Marco Civil da Internet (Lei 12.965/2014)",
+        "Secao 230 (EUA)",
+        "ECA (Brasil)",
+        "Lei 9.610/1998 e DMCA (17 U.S.C. 512)"
+      ]
+    }
+  },
+  "identidade_visual": {
+    "tema_padrao": "light",
+    "tema_escuro_exclusivo_proibido": true,
+    "contraste_minimo": "WCAG_AA_AAA",
+    "paleta": {
+      "fundo_principal": "#FFFFFF",
+      "superficie_secundaria": "#F8FAFC",
+      "azul_soberano": "#0A1642",
+      "dourado_destaque": "#FFD700"
+    },
+    "anti_slop": true
+  },
+  "matriz_rea_clean_room": {
+    "redes_referencia": [
+      "Facebook",
+      "Instagram",
+      "X",
+      "Gettr",
+      "LinkedIn",
+      "Orkut",
+      "Threads",
+      "Truth Social",
+      "Parler",
+      "Gab"
+    ],
+    "mensageria": "Sousa Messenger (WebRTC chat, audio e video)",
+    "recursos_obrigatorios": {
+      "perfil_bloco_unico_e_pagina_comercial": true,
+      "min_seguidores_converter_pagina": 5000,
+      "compressao_brotli_nivel_11": true,
+      "comunidades_regionais_e_sincronia_usb": true,
+      "feed_baixa_latencia_com_respostas_encadeadas": true,
+      "compressao_nativa": ["WebP", "AVIF", "Opus", "AAC", "H.264", "HEVC"],
+      "desduplicacao_sha256": true,
+      "selo_transparencia_ia": true,
+      "autenticacao_universal_oauth_e_tradicional": true,
+      "recuperacao_multicanal": ["WhatsApp", "Telegram", "SMS", "E-mail"],
+      "enciclopedia_viva_publica_saber": true,
+      "isolamento_privado_saber_guard": true,
+      "sousa_ads_acessivel": true,
+      "selo_dourado_verificacao": true,
+      "sessao_usuario_01_preservada": true,
+      "apenas_perfil_01_fundador": true,
+      "dominio_publico_vs_cockpit_fundador": true,
+      "bio_publica_fundador_itinga_pa": true,
+      "cadastro_tradicional_email_seguranca_telegram": true,
+      "metricas_sociais_nativas": true,
+      "compartilhamento_universal_multi_redes_telegram": true,
+      "classificados_ofertas_aberto_gratuito": true,
+      "redator_sousa_ia_dale_carnegie_hospitalidade": true,
+      "filtro_sousa_guardian_cao_de_guarda_v5": true,
+      "vitrine_afiliados_standby_pre_deploy": true,
+      "saber_conhecimento_guia_local_isolado": true,
+      "sousa_ads_mercado_pago_pix_6_reais_dia": true,
+      "trava_liquidez_ads": {
+        "ads_pago_ativo": false,
+        "meta_usuarios_ativos": 1000,
+        "editavel_apenas_fundador_001": true
+      },
+      "guia_mao_na_mao_mostrar_na_tela": true,
+      "painel_metricas_anunciante_eca_digital_18_plus": true,
+      "palavra_do_fundador_boas_vindas": true,
+      "historia_sem_filtro_fontes_primarias": true,
+      "trilhas_tematicas_documentais": true,
+      "feed_cronologico_anti_shadowban": true,
+      "pluralidade_sem_censura_previa_ideologica": true,
+      "filtro_legal_anticrime_anti_pii": true
+    }
+  },
+  "pilares_excelencia": [
+    {
+      "id": "operacionalidade",
+      "titulo": "Operacionalidade",
+      "diretriz": "Modulos leves (<= 350 linhas), desempenho rapido em mobile de entrada (realme Note 50 / Termux) e custo zero (Regra 0800)."
+    },
+    {
+      "id": "aplicabilidade",
+      "titulo": "Aplicabilidade",
+      "diretriz": "Utilidade real imediata para convivio, negocios locais, comunidades, estudos e mensageria WebRTC."
+    },
+    {
+      "id": "interatividade",
+      "titulo": "Interatividade",
+      "diretriz": "Fluxos fluidos sem perda de contexto e zero controles mortos."
+    },
+    {
+      "id": "encantamento_humano",
+      "titulo": "Encantamento Humano",
+      "diretriz": "Acolhimento natural, clareza editorial em portugues do Brasil e zero poluicao visual."
+    },
+    {
+      "id": "design_profissional",
+      "titulo": "Design Profissional",
+      "diretriz": "Disciplina Anti-Slop com #FFFFFF, #0A1642 e #FFD700, contraste WCAG AA/AAA e hierarquia tipografica limpa."
+    }
+  ],
+  "ecossistema_e_monetizacao": {
+    "links_permanentes": {
+      "sousa_20_cronos": "https://www.sousa20cronos.com.br",
+      "blog_tecnologia_viva": "https://eliaspereiradesousa77.blogspot.com/"
+    },
+    "afiliados_tag_oficial": "ELIASPEREIRADESOUSA",
+    "contato_fixado_messenger": "SOUSA IA & Enciclopédia Viva",
+    "mencoes_enciclopedia": ["@Saber", "@Enciclopedia"]
+  },
+  "arquivos_canonicos": {
+    "carta_arquitetural": "CARTA_ARQUITETURAL_SOUSA_SPHERE.md",
+    "indice_master": "MASTER.md",
+    "vitrine_css": "src/master/css/vitrine-soberana.css",
+    "vitrine_js": "src/master/js/vitrine-soberana.js",
+    "tokens_css": "src/master/css/sphere-tokens.css",
+    "layout_css": "src/master/css/sphere-layout.css",
+    "messenger_css": "src/master/css/sousa-messenger-pro.css",
+    "filtro_sessao_css": "src/master/css/session-role-filter.css",
+    "filtro_sessao_js": "src/master/js/session-role-filter.js",
+    "metricas_sociais_css": "src/master/css/social-metrics.css",
+    "metricas_sociais_js": "src/master/js/social-metrics.js",
+    "compartilhamento_universal_css": "src/master/css/universal-share.css",
+    "compartilhamento_universal_js": "src/master/js/universal-share.js",
+    "hospitalidade_ssot_js": "shared/sousa_hospitality_ssot.js",
+    "marketplace_ads_css": "src/master/css/marketplace-ads.css",
+    "marketplace_classificados_js": "src/master/js/marketplace-classificados.js",
+    "sousa_ads_boost_js": "src/master/js/sousa-ads-boost.js",
+    "sousa_ads_pix_server": "server/sousaAdsPix.ts",
+    "sousa_ads_webhook_server": "server/sousaAdsWebhook.ts",
+    "sousa_ads_firestore_store": "src/lib/sousaAdsStore.ts",
+    "guia_rotas_json": "data/sousa_sphere_guia_rotas.json",
+    "metricas_schema_sql": "data/sousa_sphere_metricas_schema.sql",
+    "guia_metricas_css": "src/master/css/guia-metricas.css",
+    "sousa_guia_navegacao_js": "src/master/js/sousa-guia-navegacao.js",
+    "anunciante_metricas_js": "src/master/js/anunciante-metricas.js",
+    "defensive_gate_py": "scripts/sousa_defensive_gate.py",
+    "pre_push_hook_sh": "scripts/pre-push-hook.sh",
+    "limpeza_golive_script": "scripts/sousa_golive_cleanup.mjs",
+    "saber_guard": "server/enciclopediaViva.ts",
+    "auth_signup_store": "server/authSignupStore.ts",
+    "auth_signup_verify": "server/authSignupVerify.ts",
+    "settings_center_js": "src/master/js/settings-center.js",
+    "legal_center_js": "src/master/js/legal-center.js",
+    "community_events_b2b_js": "src/master/js/community-events-b2b.js",
+    "brasao_oficial_svg": "public/assets/images/sousa_2_0_brasao_oficial.svg"
+  }
+}

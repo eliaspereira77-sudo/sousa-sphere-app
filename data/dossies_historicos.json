@@ -1,0 +1,326 @@
+{
+  "schema": "sousa-20-cronos-dossies-v2",
+  "portal": "Sousa 20 Cronos",
+  "modulo_editorial": "História Sem Filtro & Fontes Primárias",
+  "modo_operacional": "ARMED_STANDBY",
+  "regra_0800_custo_usd": 0.0,
+  "domain": "www.sousa20cronos.com.br",
+  "span": "1926–2026",
+  "founder": "Elias Pereira de Sousa",
+  "quote_verification_engine": "Genora REA",
+  "audio_mastering_spec": {
+    "loudness_target": "-16 LUFS",
+    "master_voice_file": "voz_mestre_elias.wav",
+    "global_radios": [
+      {
+        "id": "radio-cronos-1",
+        "name": "Rádio Global Sousa 20 Cronos · Canal 1 (História & Documentários)",
+        "stream_status": "integrado"
+      },
+      {
+        "id": "radio-cronos-2",
+        "name": "Rádio Global Sousa 20 Cronos · Canal 2 (Empreendedorismo & Cultura)",
+        "stream_status": "integrado"
+      }
+    ]
+  },
+  "trilhas_tematicas": [
+    {
+      "id": "trilha-historia-sem-filtro",
+      "titulo": "História Mundial sem Filtro (1926–2026)",
+      "temporada": "História Mundial sem Filtro",
+      "descricao": "Série documental cronológica com patentes originais, atas científicas e registros de arquivo sem censura ideológica.",
+      "consulta_saber": "História século XX invenções patentes",
+      "episodios": 1
+    },
+    {
+      "id": "trilha-capitalismo-merito",
+      "titulo": "Capitalismo Produtivo, Mérito & Riqueza",
+      "temporada": "Capitalismo, Mérito & Riqueza",
+      "descricao": "Como poupança, livre iniciativa, propriedade privada e segurança jurídica constroem prosperidade real para famílias e nações.",
+      "consulta_saber": "Ludwig Erhard reforma monetária livre iniciativa",
+      "episodios": 1
+    },
+    {
+      "id": "trilha-tech-soberania",
+      "titulo": "Tecnologia, Código Aberto & Soberania 0800",
+      "temporada": "Tecnologia & Soberania",
+      "descricao": "Arquitetura aberta, protocolos RFC e independência digital sem dependência de monopólios ou nuvens pagas.",
+      "consulta_saber": "World Wide Web Tim Berners-Lee Linux 1991",
+      "episodios": 1
+    },
+    {
+      "id": "trilha-valores-direito-romano",
+      "titulo": "Filosofia Clássica, Família & Direito Romano",
+      "temporada": "Filosofia, Valores & Direito Romano",
+      "descricao": "Fundamentos da civilização ocidental: virtude cívica, ética aristotélica, contratos romanos e liberdades constitucionais.",
+      "consulta_saber": "Direito Romano Corpus Juris Civilis ética aristotélica",
+      "episodios": 1
+    }
+  ],
+  "dossies": [
+    {
+      "id": "dossie-piloto-1926-2026",
+      "titulo": "1926–2026: Um Século de Invenções, Livre Iniciativa e a Verdade sobre o Progresso Humano",
+      "temporada": "História Mundial sem Filtro",
+      "episodio": "Piloto T1·E01",
+      "periodo": "1926–2026",
+      "duracao_estimada": "42 min",
+      "status_producao": "pronto_para_openmontage",
+      "selo_verificacao": "Fonte Verificada SOUSA",
+      "motor_video": "OpenMontage",
+      "video_slot": {
+        "engine": "OpenMontage",
+        "render_profile": "1080p_h264_web_ready",
+        "asset_path": "media/openmontage/dossie_piloto_1926_2026.mp4",
+        "ready_for_ingest": true
+      },
+      "narracao_cronos_ia": {
+        "voice_profile": "voz_mestre_elias.wav",
+        "loudness": "-16 LUFS",
+        "radio_channel": "radio-cronos-1",
+        "roteiro_abertura": "Entre 1926 e 2026, a humanidade saiu da primeira demonstração pública de televisão mecânica para redes globais de inteligência computacional. Este dossiê audita os marcos reais em que a livre iniciativa, a ciência aplicada e o mérito elevaram a prosperidade mundial."
+      },
+      "resumo": "Investigação documental de 100 anos conectando grandes saltos tecnológicos, reformas econômicas pró-empreendedorismo e transformação cultural com base estrita em registros primários.",
+      "marcos_linha_do_tempo": [
+        {
+          "ano": 1926,
+          "eixo": "Tecnologia",
+          "evento": "Demonstração pública da televisão mecânica por John Logie Baird em Londres",
+          "impacto": "Inaugurou a era da transmissão audiovisual em massa."
+        },
+        {
+          "ano": 1928,
+          "eixo": "Ciência & Saúde",
+          "evento": "Descoberta da penicilina por Alexander Fleming",
+          "impacto": "Revolucionou a medicina moderna e ampliou drasticamente a expectativa de vida global."
+        },
+        {
+          "ano": 1947,
+          "eixo": "Tecnologia & Indústria",
+          "evento": "Invenção do transistor nos laboratórios Bell",
+          "impacto": "Base física de toda a microeletrônica, computação pessoal e telecomunicações modernas."
+        },
+        {
+          "ano": 1969,
+          "eixo": "Ciência & Infraestrutura",
+          "evento": "Primeira transmissão da ARPANET e chegada da missão Apollo 11 à Lua",
+          "impacto": "Marco da engenharia aeroespacial e embrião das redes interconectadas."
+        },
+        {
+          "ano": 1989,
+          "eixo": "Economia & Conectividade",
+          "evento": "Proposta da World Wide Web por Tim Berners-Lee no CERN",
+          "impacto": "Democratizou o acesso à informação, ao comércio digital e ao empreendedorismo independente."
+        },
+        {
+          "ano": 2026,
+          "eixo": "Soberania Digital",
+          "evento": "Consolidação da Inteligência Artificial transparente e redes comunitárias soberanas",
+          "impacto": "Integração ética Humano/IA com verificação rigorosa de fontes primárias (Ecossistema SOUSA 2.0)."
+        }
+      ],
+      "fontes_primarias_verificadas": [
+        {
+          "titulo_fonte": "Registro da demonstração pública da televisão na Royal Institution",
+          "autor_ou_instituicao": "John Logie Baird / The Times Archive (Londres)",
+          "ano": 1926,
+          "tipo_documento": "Arquivo Histórico (The Times / Royal Institution)",
+          "citacao_literal": "Members of the Royal Institution witnessed a demonstration of apparatus for the transmission of living human faces by wireless telegraphy.",
+          "trecho_ou_fato_verificado": "Transmissão em tempo real de imagens em movimento em 26 de janeiro de 1926.",
+          "referencia_auditavel": "Royal Institution Historical Archive / The Times, 28 Jan 1926"
+        },
+        {
+          "titulo_fonte": "On the Antibacterial Action of Cultures of a Penicillium",
+          "autor_ou_instituicao": "Alexander Fleming · British Journal of Experimental Pathology",
+          "ano": 1929,
+          "tipo_documento": "Artigo Científico Original",
+          "citacao_literal": "It was noticed that around a large colony of a contaminating mould the staphylococcus colonies became transparent and were obviously undergoing lysis.",
+          "trecho_ou_fato_verificado": "Documentação original da descoberta da penicilina realizada em setembro de 1928.",
+          "referencia_auditavel": "Br J Exp Pathol. 1929 Jun; 10(3): 226–236"
+        },
+        {
+          "titulo_fonte": "Patente US2524035A — Three-electrode circuit element utilizing semiconductive materials",
+          "autor_ou_instituicao": "John Bardeen & Walter Brattain (Bell Telephone Laboratories)",
+          "ano": 1947,
+          "tipo_documento": "Patente Original USPTO",
+          "citacao_literal": "This invention relates to circuit elements which utilize semiconductive materials and more particularly to three-electrode devices adapted for amplification.",
+          "trecho_ou_fato_verificado": "Demonstração do primeiro transistor de contato pontual em dezembro de 1947.",
+          "referencia_auditavel": "USPTO Patent US2524035A (Filed 1948)"
+        },
+        {
+          "titulo_fonte": "Information Management: A Proposal",
+          "autor_ou_instituicao": "Tim Berners-Lee · CERN",
+          "ano": 1989,
+          "tipo_documento": "Proposta Técnica Original (CERN)",
+          "citacao_literal": "This proposal concerns the management of general information about accelerators and experiments at CERN.",
+          "trecho_ou_fato_verificado": "Arquitetura fundacional de hipertexto distribuído que originou a World Wide Web.",
+          "referencia_auditavel": "CERN Document Server, Mar 1989 (DD/89/01)"
+        }
+      ],
+      "topo_de_funil": {
+        "youtube": "@EliasPereiradeSousa1977",
+        "plataformas_corte": ["YouTube", "TikTok", "Kwai", "Blog Tecnologia Viva"],
+        "cta_destino": "Assistir ao dossiê completo na SOUSA Sphere e auditar a linha do tempo no Sousa 20 Cronos."
+      }
+    },
+    {
+      "id": "dossie-merito-riqueza-02",
+      "titulo": "Capitalismo Produtivo, Poupança e Mérito: Como Nações e Famílias Constroem Riqueza Real",
+      "temporada": "Capitalismo, Mérito & Riqueza",
+      "episodio": "T2·E01",
+      "periodo": "1945–2026",
+      "duracao_estimada": "36 min",
+      "status_producao": "roteiro_auditado",
+      "selo_verificacao": "Fonte Verificada SOUSA",
+      "motor_video": "OpenMontage",
+      "video_slot": {
+        "engine": "OpenMontage",
+        "render_profile": "1080p_h264_web_ready",
+        "asset_path": "media/openmontage/dossie_capitalismo_merito.mp4",
+        "ready_for_ingest": true
+      },
+      "narracao_cronos_ia": {
+        "voice_profile": "voz_mestre_elias.wav",
+        "loudness": "-16 LUFS",
+        "radio_channel": "radio-cronos-2",
+        "roteiro_abertura": "Riqueza não surge por decreto: ela nasce da soma de poupança disciplinada, segurança jurídica, inovação empreendedora e meritocracia verificável."
+      },
+      "resumo": "Análise histórica comparada de reconstrução econômica pós-1945, produtividade industrial e ascensão do empreendedorismo digital.",
+      "marcos_linha_do_tempo": [
+        {
+          "ano": 1948,
+          "eixo": "Economia",
+          "evento": "Reforma monetária e abertura de preços na Alemanha Ocidental (Ludwig Erhard)",
+          "impacto": "Início do chamado Milagre Econômico baseado em estabilidade monetária e livre iniciativa."
+        },
+        {
+          "ano": 1971,
+          "eixo": "Tecnologia & Negócios",
+          "evento": "Lançamento do microprocessador Intel 4004",
+          "impacto": "Viabilizou o ecossistema de computadores pessoais e novas empresas de tecnologia."
+        }
+      ],
+      "fontes_primarias_verificadas": [
+        {
+          "titulo_fonte": "Wohlstand für Alle (Prosperidade para Todos)",
+          "autor_ou_instituicao": "Ludwig Erhard",
+          "ano": 1957,
+          "tipo_documento": "Obra Econômica & Registro Oficial",
+          "citacao_literal": "Prosperity for all and prosperity through competition belong inseparably together.",
+          "trecho_ou_fato_verificado": "Registro primário das reformas de liberdade econômica e estabilização monetária de junho de 1948.",
+          "referencia_auditavel": "Econ-Verlag, Düsseldorf, 1957 (Cap. 1)"
+        }
+      ],
+      "topo_de_funil": {
+        "youtube": "@EliasPereiradeSousa1977",
+        "plataformas_corte": ["YouTube", "TikTok", "Kwai", "Blog Tecnologia Viva"],
+        "cta_destino": "Acessar as Trilhas de Formação & Meritocracia dentro da SOUSA Sphere."
+      }
+    },
+    {
+      "id": "dossie-tech-soberania-03",
+      "titulo": "Arquitetura Custo Zero: Código Aberto, Soberania de Dados e Infraestrutura Independente",
+      "temporada": "Tecnologia & Soberania",
+      "episodio": "T3·E01",
+      "periodo": "1969–2026",
+      "duracao_estimada": "31 min",
+      "status_producao": "roteiro_auditado",
+      "selo_verificacao": "Fonte Verificada SOUSA",
+      "motor_video": "OpenMontage",
+      "narracao_cronos_ia": {
+        "voice_profile": "voz_mestre_elias.wav",
+        "loudness": "-16 LUFS",
+        "radio_channel": "radio-cronos-1",
+        "roteiro_abertura": "Soberania tecnológica começa quando o criador domina seus próprios dados, protocolos abertos e custos operacionais."
+      },
+      "resumo": "Documentário técnico sobre como padrões abertos (RFCs, Linux e computação enxuta) permitem construir plataformas comunitárias com Regra 0800.",
+      "marcos_linha_do_tempo": [
+        {
+          "ano": 1989,
+          "eixo": "Protocolos",
+          "evento": "Publicação da RFC 1122 (Requirements for Internet Hosts)",
+          "impacto": "Consolidou a interoperabilidade aberta da pilha TCP/IP."
+        },
+        {
+          "ano": 1991,
+          "eixo": "Software Livre",
+          "evento": "Anúncio do kernel Linux por Linus Torvalds na Usenet",
+          "impacto": "Viabilizou servidores e dispositivos independentes sem licenças proprietárias."
+        }
+      ],
+      "fontes_primarias_verificadas": [
+        {
+          "titulo_fonte": "Anúncio original do Linux 0.01 em comp.os.minix",
+          "autor_ou_instituicao": "Linus Torvalds · Universidade de Helsinque",
+          "ano": 1991,
+          "tipo_documento": "Registro Público Usenet",
+          "citacao_literal": "I'm doing a (free) operating system (just a hobby, won't be big and professional like gnu) for 386(486) AT clones.",
+          "trecho_ou_fato_verificado": "Mensagem histórica de 25 de agosto de 1991 dando origem ao ecossistema Linux.",
+          "referencia_auditavel": "Usenet comp.os.minix, 25 Aug 1991"
+        },
+        {
+          "titulo_fonte": "RFC 1122 — Requirements for Internet Hosts (Communication Layers)",
+          "autor_ou_instituicao": "Internet Engineering Task Force (IETF)",
+          "ano": 1989,
+          "tipo_documento": "Documento Normativo IETF",
+          "citacao_literal": "This RFC defines and discusses the requirements for Internet host software.",
+          "trecho_ou_fato_verificado": "Padronização aberta das camadas de comunicação TCP/IP.",
+          "referencia_auditavel": "IETF RFC 1122, October 1989"
+        }
+      ]
+    },
+    {
+      "id": "dossie-filosofia-valores-04",
+      "titulo": "Direito Romano, Virtude Cívica, Família e Liberdade de Expressão na Ordem Constitucional",
+      "temporada": "Filosofia, Valores & Direito Romano",
+      "episodio": "T4·E01",
+      "periodo": "Clássico–2026",
+      "duracao_estimada": "38 min",
+      "status_producao": "roteiro_auditado",
+      "selo_verificacao": "Fonte Verificada SOUSA",
+      "motor_video": "OpenMontage",
+      "narracao_cronos_ia": {
+        "voice_profile": "voz_mestre_elias.wav",
+        "loudness": "-16 LUFS",
+        "radio_channel": "radio-cronos-2",
+        "roteiro_abertura": "Sem segurança jurídica, preservação da família e liberdade de consciência sem censura prévia, nenhuma sociedade preserva seu caráter nem sua prosperidade."
+      },
+      "resumo": "Investigação das bases filosóficas gregas, dos contratos e justiça do Direito Romano e da proteção constitucional à livre manifestação do pensamento com responsabilidade legal.",
+      "marcos_linha_do_tempo": [
+        {
+          "ano": 529,
+          "eixo": "Direito Romano",
+          "evento": "Promulgação do Corpus Juris Civilis sob Justiniano",
+          "impacto": "Sistematizou justiça, propriedade e força obrigatória dos contratos."
+        },
+        {
+          "ano": 1988,
+          "eixo": "Ordem Constitucional",
+          "evento": "Constituição Federal do Brasil — Art. 5º, IV, IX e art. 220",
+          "impacto": "Garante livre manifestação do pensamento e veda toda censura de natureza política, ideológica ou artística."
+        }
+      ],
+      "fontes_primarias_verificadas": [
+        {
+          "titulo_fonte": "Corpus Juris Civilis — Digesto (Livro I, Título I)",
+          "autor_ou_instituicao": "Ulpiano / Compilação de Justiniano",
+          "ano": 533,
+          "tipo_documento": "Código Jurídico Clássico",
+          "citacao_literal": "Iustitia est constans et perpetua voluntas ius suum cuique tribuendi.",
+          "trecho_ou_fato_verificado": "Definição clássica de justiça como vontade constante e perpétua de dar a cada um o que é seu.",
+          "referencia_auditavel": "Digesta Iustiniani, D.1.1.10 pr."
+        },
+        {
+          "titulo_fonte": "Constituição da República Federativa do Brasil (Art. 5º, IX e Art. 220, §2º)",
+          "autor_ou_instituicao": "Assembleia Nacional Constituinte (Brasil)",
+          "ano": 1988,
+          "tipo_documento": "Texto Constitucional Oficial",
+          "citacao_literal": "É vedada toda e qualquer censura de natureza política, ideológica e artística.",
+          "trecho_ou_fato_verificado": "Garantia expressa de pluralidade de ideias sem censura prévia, observada a responsabilidade legal por ilícitos.",
+          "referencia_auditavel": "CF/1988, Art. 220, §2º · Planalto Oficial"
+        }
+      ]
+    }
+  ]
+}

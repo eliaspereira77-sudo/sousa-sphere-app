@@ -1,0 +1,150 @@
+/* SOUSA SPHERE — Família & Parentesco entre Usuários (Mix Azul Soberano, Branco e Dourado Imperial) */
+
+.sc-kinship-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  font-size: 0.78rem;
+}
+
+.sc-kinship-summary-title {
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.sc-kinship-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #0E3399 0%, #1D58DB 100%);
+  color: #FFE438;
+  border: 1px solid #FFD700;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sc-kinship-chip:hover {
+  background: #2364EB;
+  color: #FFFFFF;
+}
+
+.sc-kinship-panel-head {
+  background: linear-gradient(115deg, #09226B 0%, #143FA8 55%, #1D58DB 100%);
+  color: #FFFFFF;
+  border: 2px solid #FFD700;
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sc-kinship-panel-title {
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #FFD700;
+}
+
+.sc-kinship-panel-sub {
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.88);
+  margin-top: 2px;
+}
+
+.sc-kinship-form-card {
+  padding: 13px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sc-kinship-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sc-kinship-card {
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sc-kinship-card-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sc-kinship-name {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.sc-kinship-meta {
+  font-size: 0.73rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.sc-kinship-rel-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(212, 175, 55, 0.18);
+  border: 1px solid rgba(212, 175, 55, 0.72);
+  color: var(--navy);
+  font-size: 0.71rem;
+  font-weight: 800;
+}
+
+html[data-theme="dark"] .sc-kinship-rel-badge {
+  color: #FFE680;
+}
+
+.sc-kinship-status {
+  font-size: 0.69rem;
+  font-weight: 800;
+}
+
+.sc-kinship-status.is-ok { color: #15803D; }
+.sc-kinship-status.is-pending { color: #B45309; }
+html[data-theme="dark"] .sc-kinship-status.is-ok { color: #86EFAC; }
+html[data-theme="dark"] .sc-kinship-status.is-pending { color: #FDE68A; }
+
+.sc-kinship-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sc-kinship-quick-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
