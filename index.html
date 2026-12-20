@@ -40,5 +40,71 @@
   <body class="bg-white text-[#0A1642] antialiased selection:bg-[#0A1642] selection:text-[#FFD700]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <!-- SOUSA_IA_WIDGET_START -->
+<div id="sousa-ia-chat" style="font-family:system-ui,sans-serif;max-width:460px;background:#0A1642;color:#FFFFFF;border:1px solid #FFD700;border-radius:12px;padding:14px;margin:16px auto;">
+  <div style="font-weight:700;color:#FFD700;margin-bottom:8px;">SOUSA IA • SOUSA Sphere</div>
+  <div id="sousa-ia-log" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;font-size:14px;"></div>
+  <form id="sousa-ia-form" style="display:flex;gap:8px;">
+    <input id="sousa-ia-input" type="text" placeholder="Escreva para a SOUSA IA..." required style="flex:1;padding:8px 10px;border-radius:8px;border:none;font-size:14px;" />
+    <button type="submit" style="background:#FFD700;color:#0A1642;font-weight:700;border:none;border-radius:8px;padding:8px 14px;cursor:pointer;">Enviar</button>
+  </form>
+</div>
+<script>
+(function () {
+  const endpoint = "https://script.google.com/macros/s/AKfycbxmiqTyfYhxNwi9Qj6X_bOdadoPjy0gMrV0sduWFLc54mLg4DOv73zU4JHsG4DmGDnw1w/exec";
+  const form = document.getElementById("sousa-ia-form");
+  const input = document.getElementById("sousa-ia-input");
+  const log = document.getElementById("sousa-ia-log");
+
+  function obterNome() {
+    const g = window.SOUSA_USER || window.currentUser || window.authUser || null;
+    if (g && (g.displayName || g.nome || g.name)) return String(g.displayName || g.nome || g.name).trim();
+    for (const k of ["sousa_user_name", "sousa_sphere_user", "usuarioLogado", "userName"]) {
+      const v = localStorage.getItem(k) || sessionStorage.getItem(k);
+      if (v && v.trim()) {
+        try { const o = JSON.parse(v); if (o && (o.name || o.nome || o.displayName)) return String(o.name || o.nome || o.displayName).trim(); } catch {}
+        return v.trim();
+      }
+    }
+    return "Visitante";
+  }
+
+  function saudacaoTurno(nome) {
+    const h = new Date().getHours();
+    const turno = h < 12 ? "Bom dia" : (h < 18 ? "Boa tarde" : "Boa noite");
+    return `${turno}, ${nome}. É uma honra recebê-lo no SOUSA Sphere. Sinta-se em casa — como posso servi-lo hoje?`;
+  }
+
+  function addMsg(autor, texto) {
+    const el = document.createElement("div");
+    el.style.cssText = "background:rgba(255,255,255,0.1);padding:8px 10px;border-radius:8px;";
+    el.textContent = autor + ": " + texto;
+    log.appendChild(el);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  addMsg("SOUSA IA", saudacaoTurno(obterNome()));
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nome = obterNome();
+    const msg = input.value.trim();
+    if (!msg) return;
+    addMsg(nome, msg);
+    input.value = "";
+    try {
+      const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ message: msg, user: nome }) });
+      const raw = await r.text();
+      if (raw.trim().startsWith("{")) {
+        const d = JSON.parse(raw);
+        addMsg("SOUSA IA", d.reply || d.resposta || d.message || `Ao seu dispor, ${nome}.`);
+      } else { addMsg("SOUSA IA", `Ao seu dispor, ${nome}. Recebi seu recado sobre "${msg}".`); }
+    } catch { addMsg("SOUSA IA", `Ao seu dispor, ${nome}. Recebi seu recado sobre "${msg}".`); }
+  });
+})();
+</script>
+<!-- SOUSA_IA_WIDGET_END -->
+</body>
 </html>
+
+
