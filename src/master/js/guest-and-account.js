@@ -49,13 +49,6 @@
     var banner = document.getElementById("guestModeBanner");
     if (banner) banner.classList.toggle("is-visible", guest);
 
-    var menuGuestBtn = document.getElementById("btnMenuGuestMode");
-    if (menuGuestBtn) {
-      menuGuestBtn.textContent = guest
-        ? "Sair do Modo Visitante (Criar Conta 13+)"
-        : "Navegar como Convidado / Visitante";
-    }
-
     var menuCloseBtn = document.getElementById("btnMenuCloseAccount");
     if (menuCloseBtn) menuCloseBtn.style.display = guest ? "none" : "flex";
 
@@ -111,6 +104,16 @@
     if (!silent && api && typeof api.showToast === "function") {
       api.showToast(goToSignup ? "Complete seu cadastro 13+ para ativar seu perfil completo." : "Modo Visitante encerrado.");
     }
+  }
+
+  function signOutSession() {
+    var dd = document.getElementById("topProfileDropdown");
+    if (dd) dd.classList.remove("is-open");
+    try { window.localStorage.removeItem("sousa_sphere_usuario_atual"); window.localStorage.removeItem(GUEST_KEY); } catch (_e) {}
+    try { window.sessionStorage.removeItem("sousa_sphere_signup_verified_v1"); } catch (_e) {}
+    var api = getApi();
+    if (api && typeof api.postToHost === "function") api.postToHost("sign-out-session", { reason: "user-logout", at: new Date().toISOString() });
+    if (api && typeof api.showToast === "function") api.showToast("Sessão encerrada com segurança.");
   }
 
   function promptGuestToRegister(actionName) {
@@ -270,14 +273,9 @@
       btnEnterGuestFromSignup.addEventListener("click", function () { enterGuestMode(false); });
     }
 
-    var btnMenuGuest = document.getElementById("btnMenuGuestMode");
-    if (btnMenuGuest) {
-      btnMenuGuest.addEventListener("click", function () {
-        var dd = document.getElementById("topProfileDropdown");
-        if (dd) dd.classList.remove("is-open");
-        if (isGuestMode()) exitGuestMode(true, false);
-        else enterGuestMode(false);
-      });
+    var btnMenuLogout = document.getElementById("btnMenuLogoutSession");
+    if (btnMenuLogout) {
+      btnMenuLogout.addEventListener("click", signOutSession);
     }
 
     var btnGuestBannerSignup = document.getElementById("btnGuestBannerSignup");
@@ -333,6 +331,7 @@
       isGuestMode: isGuestMode,
       enterGuestMode: enterGuestMode,
       exitGuestMode: exitGuestMode,
+      signOutSession: signOutSession,
       openCloseAccountModal: openCloseAccountModal,
       closeCloseAccountModal: closeCloseAccountModal,
       exportUserDataJson: exportUserDataJson

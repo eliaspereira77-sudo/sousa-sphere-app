@@ -190,6 +190,14 @@ html[data-theme="dark"] .sc-danger-title { color: #FECACA; }
 .sc-btn-danger:hover { background: #991B1B; }
 .sc-btn-danger:disabled { opacity: 0.45; cursor: not-allowed; }
 
+.sc-dropdown-item-content { display: inline-flex; align-items: center; gap: 8px; }
+.sc-dropdown-icon { flex-shrink: 0; }
+.sc-dropdown-item-logout { color: #0A1642; font-weight: 800; }
+.sc-dropdown-item-logout:hover { background: #EEF3FC; color: #0A1642; box-shadow: inset 0 0 0 1px rgba(255, 215, 0, 0.75); }
+.sc-dropdown-item-logout:focus-visible { outline: 2px solid #FFD700; outline-offset: -2px; }
+html[data-theme="dark"] .sc-dropdown-item-logout { color: #FFD700; }
+html[data-theme="dark"] .sc-dropdown-item-logout:hover { background: rgba(255, 215, 0, 0.14); color: #FFE866; }
+
 .sc-dropdown-item-danger { color: #B91C1C; font-weight: 700; }
 .sc-dropdown-item-danger:hover { background: #FEF2F2; color: #991B1B; }
 html[data-theme="dark"] .sc-dropdown-item-danger { color: #FCA5A5; }

@@ -72,6 +72,7 @@ interface LivePreviewFrameProps {
   onSaveProfileFirestore?: (payload: Record<string, unknown>) => void;
   onRequestProfileHydration?: () => void;
   onCloseUserAccount?: (payload: Record<string, unknown>) => void;
+  onSignOutSession?: (payload: Record<string, unknown>) => void;
   onUserPhotoUpdated?: (photoUrl: string) => void;
   onSessionRoleChange?: (isFounder: boolean) => void;
   onSyncAdsBoostFirestore?: (payload: Record<string, unknown>) => void;
@@ -323,6 +324,7 @@ interface ContentWindowHookOptions {
   onSaveProfileFirestore?: (payload: Record<string, unknown>) => void;
   onRequestProfileHydration?: () => void;
   onCloseUserAccount?: (payload: Record<string, unknown>) => void;
+  onSignOutSession?: (payload: Record<string, unknown>) => void;
   onUserPhotoUpdated?: (photoUrl: string) => void;
   onSessionRoleChange?: (isFounder: boolean) => void;
   onSyncAdsBoostFirestore?: (payload: Record<string, unknown>) => void;
@@ -348,6 +350,7 @@ function useIframeContentWindowLogs({
   onSaveProfileFirestore,
   onRequestProfileHydration,
   onCloseUserAccount,
+  onSignOutSession,
   onUserPhotoUpdated,
   onSessionRoleChange,
   onSyncAdsBoostFirestore,
@@ -546,6 +549,11 @@ function useIframeContentWindowLogs({
         return;
       }
 
+      if (data.type === 'sign-out-session') {
+        onSignOutSession?.((data.payload as Record<string, unknown>) || {});
+        return;
+      }
+
       if (data.type === 'user-photo-updated') {
         const photoUrl = String((data.payload as Record<string, unknown> | undefined)?.photoUrl || '').trim();
         if (photoUrl) onUserPhotoUpdated?.(photoUrl);
@@ -617,6 +625,7 @@ function useIframeContentWindowLogs({
     onSaveProfileFirestore,
     onRequestProfileHydration,
     onCloseUserAccount,
+    onSignOutSession,
     onUserPhotoUpdated,
     onSessionRoleChange,
     onSyncAdsBoostFirestore,
@@ -642,6 +651,7 @@ export const LivePreviewFrame: React.FC<LivePreviewFrameProps> = ({
   onSaveProfileFirestore,
   onRequestProfileHydration,
   onCloseUserAccount,
+  onSignOutSession,
   onUserPhotoUpdated,
   onSessionRoleChange,
   onSyncAdsBoostFirestore,
@@ -733,6 +743,7 @@ export const LivePreviewFrame: React.FC<LivePreviewFrameProps> = ({
     onSaveProfileFirestore,
     onRequestProfileHydration,
     onCloseUserAccount,
+    onSignOutSession,
     onUserPhotoUpdated,
     onSessionRoleChange,
     onSyncAdsBoostFirestore,

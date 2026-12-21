@@ -88,7 +88,7 @@ import {
   type UserProfileRecord,
 } from './lib/auditStore';
 import { syncApprovedBoostToFirestore } from './lib/sousaAdsStore';
-import { safeLocalGet, safeLocalRemove, safeLocalSet } from './lib/safeStorage';
+import { safeLocalGet, safeLocalRemove, safeLocalSet, safeSessionRemove } from './lib/safeStorage';
 
 const VIEW_LABELS: Record<ActiveView, string> = {
   preview: 'SOUSA Sphere (Prévia ao vivo)',
@@ -731,6 +731,26 @@ function AuditorApp() {
     }
   };
 
+  const handleSignOutSession = async () => {
+    try {
+      clearCurrentLocalUser();
+      safeSessionRemove('sousa_sphere_signup_verified_v1');
+      safeLocalRemove('sousa_sphere_guest_mode_v1');
+      setLocalSessionUser(null);
+      pendingAuthSyncRef.current = null;
+      setIframeIsFounder(false);
+      setShowAuditorShell(false);
+      setActiveView('preview');
+      if (authUser) {
+        await signOutUser();
+        setCloudProfile(null);
+        setSavedRuns([]);
+      }
+    } catch (err) {
+      console.error('[SOUSA SPHERE · SignOutSession]', err);
+    }
+  };
+
   const handleCloseUserAccount = async () => {
     try {
       clearCurrentLocalUser();
@@ -895,6 +915,9 @@ function AuditorApp() {
           onRequestProfileHydration={handleRequestProfileHydration}
           onCloseUserAccount={() => {
             void handleCloseUserAccount();
+          }}
+          onSignOutSession={() => {
+            void handleSignOutSession();
           }}
           onUserPhotoUpdated={handleIframePhotoUpdated}
           onSessionRoleChange={setIframeIsFounder}
@@ -1106,6 +1129,9 @@ function AuditorApp() {
               onRequestProfileHydration={handleRequestProfileHydration}
               onCloseUserAccount={() => {
                 void handleCloseUserAccount();
+              }}
+              onSignOutSession={() => {
+                void handleSignOutSession();
               }}
               onUserPhotoUpdated={handleIframePhotoUpdated}
               onSyncAdsBoostFirestore={handleSyncAdsBoostFirestore}

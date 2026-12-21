@@ -1,7 +1,7 @@
 {
   "schema": "SOUSA_SPHERE_CHECKPOINT_MANIFEST_V1",
   "status": "STANDBY_PRIVADO_BLINDADO",
-  "generated_at_utc": "2026-12-21T11:32:23.618561+00:00",
+  "generated_at_utc": "2026-12-21T12:54:09.046723+00:00",
   "founder": "Elias Pereira de Sousa (#001)",
   "total_files": 142,
   "files_sha256": {
@@ -15,7 +15,7 @@
     "firebase-applet-config.json": "479688b36c454ead2a7782aa682be38da0c338c05d44157951e6f533401a3b1c",
     "firebase-blueprint.json": "61584ccb5de94ba33f6684598b13bf1d4148386b6e0e060f498b0cfb805b36ca",
     "firestore.rules.test.ts": "3dfa19733b84b6eeb0073f28417a3f33e8a7d237cf95d2ed2321cb87562e1bd8",
-    "index.html": "a0d1fbaf75ce71b5af7ac5b1d5c5c0f59068c6fc991ed670609fa56629ad05a4",
+    "index.html": "9a3c42662727bc330de5a59226e78f0b372ee4f911d432dc4989b96493a798fc",
     "metadata.json": "756f1f36b046a2cbbd5086889bf3610b43a67e477fda2b8f9a9dd7da489f036f",
     "package.json": "9ff977a46d8fefedbe9c96eb53193e7b7da7059501f06b3ffb81776a5115919a",
     "public/assets/aistudio/index_f8a41377.html": "906a9326bfe7a83dca3cb7e062ca3f090f9f120b09c7bbaa6e928fab65a8286b",
@@ -48,11 +48,11 @@
     "server/sousaAiCarousel.ts": "51e18a53f93123ea22b6dfb97aa00b9a50ca7a100ce87ed51d03bb2d5ddcd06f",
     "server.ts": "549aaca8737a58a8785933425c99a87d3d95ea9b204f99e861bc1636fdfc9369",
     "shared/sousa_hospitality_ssot.js": "50bb2d7f168ab86c4f56361078afaf81cae3d9e11db2edace643df5ed07fbdda",
-    "src/App.tsx": "64de4a99419a15232b833bd85451b88355f9e6e8f289d0a89269ba10979c74ed",
+    "src/App.tsx": "a4b3042a94717c1a61faefb02d3a8f04120dcc15396ff5e56792acba2b8f0c4a",
     "src/components/ErrorBoundary.tsx": "724d5547cc9256afc6a43d79ef1066cfb3ff5c960921342bab39e821f24c19bb",
     "src/components/FindingsList.tsx": "641cc06ee11d12cedbc107139711355e346a9948cd0edd72f0d93bf427aaea05",
     "src/components/GlobalFileSearchBar.tsx": "b8e7495a09b861479baadb11338e4c41b8a66ed7461819fb7a20559c5e5b9805",
-    "src/components/LivePreviewFrame.tsx": "62f1f1907aeee027df39e4811c4208851350397114d5a51432f972111b0c7cf8",
+    "src/components/LivePreviewFrame.tsx": "5e8b0f93ad0b07392ccc816e22746205395ddb739f8ac17d1c47099f8bbc9a57",
     "src/components/LocalBackendMatrix.tsx": "beadb1582dccdeec58aad0c74b2626c92cb664feaabe050fc194a43a1d299846",
     "src/components/PWAInstallModal.tsx": "ad871fe68ba7a4bf1bf2d696a6c5044532f483ebc362046dd286184e8b90df71",
     "src/components/PreCommitChecklist.tsx": "2ea7f885316f3931d214b6adabdfb419b644b1f701a6b4ab75dc7a765dbd3a4b",
@@ -77,7 +77,7 @@
     "src/lib/sousaAdsStore.ts": "397439c97f5e81d3daa58e136adcdbc9b77e9c7dd0a7cd45270075961fcefb51",
     "src/lib/wolverineClient.ts": "20d80a5d8e2ca6524ccdf1ae7abb96a1353efff09aae2c7b41db6d78a42b1f39",
     "src/main.tsx": "79888d8ad5e930c6468b395d6e0648246f5cd87e15487fa6ace0bd710c9f6bfb",
-    "src/master/css/account-lifecycle.css": "8178f61803093bd3191578e5e28b03fa313a3087c00773b058fcd28660aa4af9",
+    "src/master/css/account-lifecycle.css": "8574b5f98e5676adc901ff45c56c5bebc277dd465b661fb19a5810e99e350fbd",
     "src/master/css/ai-agent-api.css": "9e4d7a8eaf3d478f41e57f2cebc48873f65c2dfeadc7edc7c15786512dcfbab5",
     "src/master/css/birthday-reminders.css": "d51fedcf9560d2c595de76e455f1751f2dfc98f0140d51b1b5d1195ffeaa0f72",
     "src/master/css/enciclopedia-viva.css": "80284d0ee076b507a21fadc953caa1a974ce9f80f50f98feef468ca95d8612dc",
@@ -112,7 +112,7 @@
     "src/master/js/enciclopedia-viva.js": "d98b5cf183789ed53cbc3d91bb230ad85d4057731fd5ad599fca992cb85c15a9",
     "src/master/js/family-kinship.js": "b750a3ac3f410aaa39c9844af706ef95bf7f4a977cf85f6f7cbe98542d344372",
     "src/master/js/feed-optimistic.js": "7d365c9ee9362ef68b3ffc401db39530cc59f94be9aef32f149852f7a011e031",
-    "src/master/js/guest-and-account.js": "6188a269abcf83aee9f97c7663bfcfeca063dd599abe3230647e1a43a84a4611",
+    "src/master/js/guest-and-account.js": "42066afac3cba4be586f588e14e9ffcbf353f9b4e83fb5c76301d84bb59dc3a9",
     "src/master/js/kimi-k3-bridge.js": "95c43be42033fc8f88daa16f925b7dc5b5fcd7b304fd2835a2356143f30d1c75",
     "src/master/js/legal-center.js": "8b05fd5a7fb3e245434002f5147b173f36822643d5f376d52bdd98e167c647ef",
     "src/master/js/marketplace-classificados.js": "ef586572e4bdffc92a691460d7eb67cbccebc826c63c422140fe72c8081c9b94",
@@ -143,9 +143,9 @@
     "src/master/js/video-collections.js": "261791abf9990774c3e211dbeadc45c9b3756992d2ebc4fc635e62de6a9ade0c",
     "src/master/js/vitrine-soberana.js": "e83370baddc90a25292b7721a96c3a3ce4034aef613b36777ae94b60102656c2",
     "src/master/js/wolverine-healer.js": "5a4d7e351f80587e60f7f2423165f7aa0e3778fa4ff65a28469a230760c857d9",
-    "src/master/sousa_sphere_v2_1_local.html": "52760cd6c4f65cf09e840608889288b291f75b12ef26ac47105f344a5aa5b106",
+    "src/master/sousa_sphere_v2_1_local.html": "6fadf3fbbb979bbd24f1bb171a8ee871d5d953206ed6a57bc165ca3c3e7936bd",
     "src/types/audit.ts": "ba5333502315bf0a62dfcd076b8fca90ba00cdbb5a764a91352a25677851250f",
     "tsconfig.json": "48341e35c7f7fc4b49c36f7c07bf409a6b11e73d4b297aea258eeec07eaa5a73",
-    "vite.config.ts": "8966ef66b4715b995b03ce041cc6060bd6d6a09d69c4fb69173370b5ba537d66"
+    "vite.config.ts": "9b172ea5325c21f0d1856c1ad2998238a0e6d62dab568da2346b87f570ac1165"
   }
 }
