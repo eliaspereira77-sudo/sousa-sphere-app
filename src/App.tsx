@@ -27,7 +27,14 @@ import { OfflineIndicator, PWAInstallModal } from './components/PWAInstallModal'
 import { SousaEmblem } from './components/SousaEmblem';
 import type { SelectedMapLocation } from './components/SousaMapsModal';
 import type { AuthFormSuccessPayload } from './components/SousaAuthModal';
+import { SousaWelcomeScreen } from './components/SousaWelcomeScreen';
 import { usePWAInstall } from './hooks/usePWAInstall';
+import {
+  clearCurrentLocalUser,
+  readCurrentLocalUser,
+  setCurrentLocalUser,
+  type LocalPublicProfile,
+} from './lib/signupLocalStore';
 
 function isFounderEmail(raw: string | null | undefined): boolean {
   const s = (raw || '').trim().toLowerCase();
@@ -130,6 +137,7 @@ function AuditorApp() {
   const [mapsModalOpen, setMapsModalOpen] = useState(false);
   const [iaModalOpen, setIaModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalInitialTab, setAuthModalInitialTab] = useState<'signup' | 'login'>('signup');
   const [gmpQuotaReached, setGmpQuotaReached] = useState(false);
   const [outboundMessage, setOutboundMessage] = useState<HostOutboundMessage | null>(null);
   const pwa = usePWAInstall();
@@ -140,6 +148,10 @@ function AuditorApp() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [localSessionUser, setLocalSessionUser] = useState<LocalPublicProfile | null>(() =>
+    readCurrentLocalUser()
+  );
+  const pendingAuthSyncRef = useRef<AuthFormSuccessPayload | null>(null);
   const [cloudProfile, setCloudProfile] = useState<UserProfileRecord | null>(null);
   const [savedRuns, setSavedRuns] = useState<SavedAuditRun[]>([]);
   const [savingSnapshot, setSavingSnapshot] = useState(false);
@@ -341,17 +353,9 @@ function AuditorApp() {
     authUser && authUser.emailVerified && isFounderEmail(authUser.email)
   );
   const isFounderHost =
-    iframeIsFounder && (isVerifiedFounderAuth || (!authUser && isLocalPreviewHost));
-
-  useEffect(() => {
-    if (!authReady || isLocalPreviewHost || authUser) return;
-    setIframeIsFounder(false);
-    setOutboundMessage({
-      id: Date.now(),
-      type: 'enter-guest-mode',
-      payload: { source: 'public-production-guard' },
-    });
-  }, [authReady, authUser, isLocalPreviewHost]);
+    iframeIsFounder &&
+    (isVerifiedFounderAuth ||
+      (!authUser && !localSessionUser && isLocalPreviewHost));
 
   useEffect(() => {
     if (!isFounderHost && showAuditorShell) {
@@ -608,10 +612,61 @@ function AuditorApp() {
   };
 
   const handleAuthModalComplete = (payload: AuthFormSuccessPayload) => {
+    const existingLocal = readCurrentLocalUser();
+    const activeLocal: LocalPublicProfile = existingLocal && existingLocal.fullName === payload.name
+      ? existingLocal
+      : {
+          id: existingLocal?.id || `session-${Date.now().toString(36)}`,
+          fullName: payload.name,
+          username: existingLocal?.username || `@${payload.name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 18) || 'membro'}`,
+          email: payload.emailOrPhone.includes('@') ? payload.emailOrPhone.trim().toLowerCase() : existingLocal?.email || '',
+          recoveryEmail: payload.recoveryEmail || existingLocal?.recoveryEmail || '',
+          phone: !payload.emailOrPhone.includes('@') ? payload.emailOrPhone.trim() : existingLocal?.phone || '',
+          whatsapp: existingLocal?.whatsapp || '',
+          sameWhatsapp: existingLocal?.sameWhatsapp ?? true,
+          birthDateIso: payload.birthDateIso || existingLocal?.birthDateIso || '',
+          age: existingLocal?.age || 0,
+          gender: existingLocal?.gender || '',
+          city: payload.city || existingLocal?.city || 'Comunidade Global',
+          profileMode: payload.profileMode,
+          termos_aceitos: true,
+          versao_termos: payload.versao_termos,
+          data_aceite_utc: payload.data_aceite_utc,
+          createdAt: existingLocal?.createdAt || payload.data_aceite_utc,
+          updatedAt: new Date().toISOString(),
+          source: 'localStorage',
+        };
+    setCurrentLocalUser(activeLocal);
+    setLocalSessionUser(activeLocal);
+    setAuthModalOpen(false);
+    pendingAuthSyncRef.current = payload;
     dispatchToIframe('auth-profile-synced', { ...payload });
   };
 
   const handleRequestProfileHydration = () => {
+    if (pendingAuthSyncRef.current) {
+      const pending = pendingAuthSyncRef.current;
+      pendingAuthSyncRef.current = null;
+      dispatchToIframe('auth-profile-synced', { ...pending });
+      return;
+    }
+    if (localSessionUser && !authUser) {
+      dispatchToIframe('auth-profile-synced', {
+        name: localSessionUser.fullName,
+        emailOrPhone: localSessionUser.email || localSessionUser.phone,
+        recoveryEmail: localSessionUser.recoveryEmail || undefined,
+        city: localSessionUser.city || 'Comunidade Global',
+        profileMode: localSessionUser.profileMode,
+        provider: 'Conta Local',
+        termos_aceitos: true,
+        versao_termos: localSessionUser.versao_termos,
+        data_aceite_utc: localSessionUser.data_aceite_utc,
+        termos_versao: localSessionUser.versao_termos,
+        termos_aceito_em: localSessionUser.data_aceite_utc,
+        birthDateIso: localSessionUser.birthDateIso || undefined,
+      });
+      return;
+    }
     if (!authUser && !isLocalPreviewHost) {
       dispatchToIframe('enter-guest-mode', { source: 'public-production-guard' });
       return;
@@ -677,12 +732,11 @@ function AuditorApp() {
     }
   };
 
-  const handleContinueAsGuest = () => {
-    dispatchToIframe('enter-guest-mode', { source: 'auth-modal' });
-  };
-
   const handleCloseUserAccount = async () => {
     try {
+      clearCurrentLocalUser();
+      setLocalSessionUser(null);
+      pendingAuthSyncRef.current = null;
       if (authUser) {
         if (authUser.emailVerified) {
           await deleteUserProfileFromFirestore(authUser).catch((err) => {
@@ -757,16 +811,34 @@ function AuditorApp() {
         {authModalOpen && (
           <SousaAuthModal
             open={authModalOpen}
+            initialTab={authModalInitialTab}
             onClose={() => setAuthModalOpen(false)}
             authUser={authUser}
             onAuthComplete={handleAuthModalComplete}
-            onContinueAsGuest={handleContinueAsGuest}
           />
         )}
       </Suspense>
       <OfflineIndicator />
     </>
   );
+
+  const isAuthenticated = Boolean(authUser) || Boolean(localSessionUser);
+
+  if (!showAuditorShell && activeView === 'preview' && !isAuthenticated) {
+    return (
+      <div className="flex min-h-screen w-screen flex-col overflow-x-hidden bg-[#F2F5FA]">
+        {gmpQuotaBanner}
+        <SousaWelcomeScreen
+          onLoginSuccess={handleAuthModalComplete}
+          onOpenSignup={() => {
+            setAuthModalInitialTab('signup');
+            setAuthModalOpen(true);
+          }}
+        />
+        {sharedModals}
+      </div>
+    );
+  }
 
   if (!showAuditorShell && activeView === 'preview' && activeHtmlFile) {
     return (
@@ -814,7 +886,10 @@ function AuditorApp() {
           onRequestInstall={handleRequestInstall}
           onOpenMaps={() => setMapsModalOpen(true)}
           onOpenSousaIA={() => setIaModalOpen(true)}
-          onOpenAuth={() => setAuthModalOpen(true)}
+          onOpenAuth={(tab) => {
+            setAuthModalInitialTab(tab === 'login' ? 'login' : 'signup');
+            setAuthModalOpen(true);
+          }}
           onSaveProfileFirestore={(payload) => {
             void handleSaveProfileFirestore(payload);
           }}
@@ -1022,7 +1097,10 @@ function AuditorApp() {
               onRequestInstall={handleRequestInstall}
               onOpenMaps={() => setMapsModalOpen(true)}
               onOpenSousaIA={() => setIaModalOpen(true)}
-              onOpenAuth={() => setAuthModalOpen(true)}
+              onOpenAuth={(tab) => {
+                setAuthModalInitialTab(tab === 'login' ? 'login' : 'signup');
+                setAuthModalOpen(true);
+              }}
               onSaveProfileFirestore={(payload) => {
                 void handleSaveProfileFirestore(payload);
               }}

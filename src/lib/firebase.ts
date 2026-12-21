@@ -8,6 +8,7 @@ import {
   OAuthProvider,
   onAuthStateChanged,
   RecaptchaVerifier,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPhoneNumber,
   signInWithPopup,
@@ -189,6 +190,10 @@ export async function registerWithEmailForm(params: {
 export async function signInWithEmailForm(email: string, password: string): Promise<User> {
   const credential = await signInWithEmailAndPassword(requireAuth(), email, password);
   return credential.user;
+}
+
+export async function sendPasswordReset(email: string): Promise<void> {
+  await sendPasswordResetEmail(requireAuth(), email.trim());
 }
 
 export async function signOutUser(): Promise<void> {

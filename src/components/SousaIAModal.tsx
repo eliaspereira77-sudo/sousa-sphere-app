@@ -364,9 +364,22 @@ export const SousaIAModal: React.FC<SousaIAModalProps> = ({
         .filter((m) => m.id !== 'welcome-ia' && m.text.trim().length > 0)
         .slice(-6)
         .map((m) => ({ role: m.role, text: m.text.trim() }));
-      const res = await wolverineFetch('/api/sousa-ia/chat', {
+      const envCloudUrl = String(import.meta.env.VITE_SOUSA_IA_CLOUD_URL || '').trim();
+      let iaEndpoint = '/api/sousa-ia/chat';
+      if (envCloudUrl && /^https:\/\//i.test(envCloudUrl)) {
+        try {
+          const parsed = new URL(envCloudUrl);
+          if (!/^(?:localhost|127\.0\.0\.1|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/i.test(parsed.hostname)) {
+            iaEndpoint = parsed.toString();
+          }
+        } catch {
+          iaEndpoint = '/api/sousa-ia/chat';
+        }
+      }
+      const isGas = /^https:\/\/script\.google\.com\//i.test(iaEndpoint);
+      const res = await wolverineFetch(iaEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': isGas ? 'text/plain;charset=utf-8' : 'application/json' },
         timeoutMs: 18_000,
         retries: 2,
         body: JSON.stringify({
@@ -379,11 +392,18 @@ export const SousaIAModal: React.FC<SousaIAModalProps> = ({
           history: sanitizedHistory,
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as {
-        reply?: string;
-        is_publishable?: boolean;
-        error?: string;
-      };
+      const rawText = await res.text();
+      let data: { reply?: string; resposta?: string; text?: string; message?: string; output?: string; is_publishable?: boolean; error?: string } = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        if (rawText.trim() && !/^<!doctype html|^<html/i.test(rawText.trim())) {
+          data = { reply: rawText.trim().slice(0, 4000), is_publishable: false };
+        }
+      }
+      if (!data.reply) {
+        data.reply = data.resposta || data.text || data.message || data.output;
+      }
 
       const cleanFirst = (userName || '').trim().split(/\s+/)[0] || '';
       const validFirst = cleanFirst && !/^visitante$/i.test(cleanFirst) ? cleanFirst : '';

@@ -7,10 +7,10 @@
   "fundador": "Elias Pereira de Sousa",
   "usuario_fundador_id": "#001",
   "grafia_obrigatoria": "SOUSA",
-  "status_operacional": "AUTHORIZED_EXPORT",
+  "status_operacional": "ARMED_STANDBY",
   "standby_local_0800": true,
-  "external_deploy_allowed": true,
-  "deploy_bloqueado_motivo": "AUTHORIZED_EXPORT: Exportacao e publicacao autorizadas pelo Fundador Elias Pereira de Sousa.",
+  "external_deploy_allowed": false,
+  "deploy_bloqueado_motivo": "ARMED_STANDBY: Aguardando autorizacao explicita do Fundador Elias Pereira de Sousa para publicacao publica.",
   "governanca": {
     "lei_ssot": true,
     "edicao_in_place": true,

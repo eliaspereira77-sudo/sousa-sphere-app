@@ -3409,7 +3409,7 @@
               </div>
               <label class="sc-su-wa-toggle" for="signupSameWhatsapp">
                 <input id="signupSameWhatsapp" type="checkbox" checked />
-                <span>Este número também é WhatsApp (canal prioritário para confirmação)</span>
+                <span>Mesmo número do telefone (WhatsApp prioritário para confirmação)</span>
               </label>
               <div id="signupWhatsappCustomWrap" class="sc-su-wa-custom" style="display:none;">
                 <div class="sc-su-phone-row">
@@ -3438,19 +3438,11 @@
               </div>
             </div>
 
-            <!-- CAMPO 5: DATA DE NASCIMENTO COM CALENDÁRIO INTERATIVO CUSTOMIZADO -->
+            <!-- CAMPO 5: NOVA SENHA COM OLHO EXIBIR/OCULTAR + INDICADOR DE FORÇA -->
             <div class="sc-field">
               <div class="sc-su-label-row">
-                <label><span class="sc-su-step-badge">5</span>Data de Nascimento (Calendário Interativo)</label>
-                <span id="signupAgeBadge" class="sc-age-pill is-ok">Idade válida (13+)</span>
-              </div>
-              <div id="signupDobMount"></div>
-            </div>
-
-            <!-- CAMPO 6: SENHA COM BOTÃO OLHO EXIBIR/OCULTAR -->
-            <div class="sc-field">
-              <div class="sc-su-label-row">
-                <label for="signupPassword"><span class="sc-su-step-badge">6</span>Senha</label>
+                <label for="signupPassword"><span class="sc-su-step-badge">5</span>Nova senha</label>
+                <span id="signupPassStrengthLbl" class="sc-su-strength-lbl">Força: —</span>
               </div>
               <div class="sc-su-pass-wrap">
                 <input id="signupPassword" class="sc-input" type="password" maxlength="80" placeholder="Mínimo 8 caracteres com letra e número" autocomplete="new-password" required />
@@ -3461,8 +3453,39 @@
                   </svg>
                 </button>
               </div>
+              <div id="signupPassStrength" class="sc-su-strength-bars" aria-label="Indicador de força da senha" data-level="0">
+                <span></span><span></span><span></span><span></span>
+              </div>
               <div id="signupPassHint" class="sc-su-field-hint">Mínimo 8 caracteres, contendo letra e número.</div>
             </div>
+
+            <!-- CAMPO 6: DATA DE NASCIMENTO COM CALENDÁRIO INTERATIVO CUSTOMIZADO -->
+            <div class="sc-field">
+              <div class="sc-su-label-row">
+                <label><span class="sc-su-step-badge">6</span>Data de nascimento (Dia · Mês · Ano)</label>
+                <span id="signupAgeBadge" class="sc-age-pill is-ok">Idade válida (13+)</span>
+              </div>
+              <div id="signupDobMount"></div>
+            </div>
+
+            <!-- GÊNERO (OPCIONAL — 3 CARTÕES SELECIONÁVEIS) -->
+            <fieldset class="sc-field sc-su-gender-fieldset">
+              <legend class="sc-su-gender-legend">Gênero <span>(opcional)</span></legend>
+              <div class="sc-su-gender-grid" role="radiogroup" aria-label="Gênero (opcional)">
+                <label class="sc-su-gender-card">
+                  <input type="radio" name="signupGender" value="feminino" />
+                  <span>Feminino</span>
+                </label>
+                <label class="sc-su-gender-card">
+                  <input type="radio" name="signupGender" value="masculino" />
+                  <span>Masculino</span>
+                </label>
+                <label class="sc-su-gender-card">
+                  <input type="radio" name="signupGender" value="personalizado" />
+                  <span>Personalizado / Prefiro não informar</span>
+                </label>
+              </div>
+            </fieldset>
 
             <!-- RECUPERAÇÃO E CONTATO ADICIONAL: E-MAIL DE SEGURANÇA & TELEGRAM -->
             <div class="sc-fb-row-2">
@@ -3507,9 +3530,12 @@
 
             <div id="signupFeedback" class="sc-alert" role="status" aria-live="polite"></div>
 
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <button id="btnCompleteSignup" type="submit" class="sc-btn-primary" disabled>Concluir Cadastro e Verificar Conta</button>
-              <span id="signupGateHint" style="font-size:0.76rem;color:var(--muted);font-weight:600;">Preencha os 6 campos obrigatórios e aceite os Termos (1.0-US-BR-2026).</span>
+            <div class="sc-su-cta-stack">
+              <button id="btnCompleteSignup" type="submit" class="sc-su-submit-btn" disabled>Cadastre-se</button>
+              <span id="signupGateHint" class="sc-su-gate-hint">Preencha os 6 campos obrigatórios e aceite os Termos (1.0-US-BR-2026).</span>
+              <div class="sc-su-login-row">
+                <button id="btnSignupGoLogin" type="button" class="sc-su-login-link">Já tem uma conta? <strong>Entrar</strong></button>
+              </div>
             </div>
 
             <div class="sc-field" style="margin-top:6px;">
@@ -5663,97 +5689,18 @@
         },
         registeredAccounts: [],
         heroLiked: false,
-        heroLikes: 24,
+        heroLikes: 0,
         heroDisliked: false,
         heroDislikes: 0,
         mediaStats: {
-          optimizedCount: 3,
-          savedBytes: 2480 * 1024
+          optimizedCount: 0,
+          savedBytes: 0
         },
         following: {
-          "elias-sousa": true,
-          "sousa-sphere-ia": true
+          "elias-sousa": true
         },
-        stories: [
-          {
-            id: "story-1",
-            author: "Elias Pereira de Sousa",
-            mode: "hybrid",
-            time: "há 1h",
-            caption: "Praça digital SOUSA SPHERE no ar em Itinga do Pará - PA com operação Híbrida Humana/IA e mídia ultraleve!",
-            mediaKind: "card",
-            accent: "#0B1F3A",
-            optSummary: "Cartão vetorial · 1,2 KB"
-          },
-          {
-            id: "story-3",
-            author: "@SOUSASphere · SOUSA IA",
-            mode: "ai",
-            time: "há 3h",
-            caption: "Olá! Sou a SOUSA IA, assistente oficial da SOUSA SPHERE. Opero em face pública isolada sob a Regra 0800.",
-            mediaKind: "card",
-            accent: "#060E2B",
-            optSummary: "Regra 0800 · IA Oficial"
-          }
-        ],
-        founderSeedsVersion: "2026-founder-v1",
-        posts: [
-          {
-            id: "post-founder-welcome-1",
-            publishedAtMs: Date.now() - 1800000,
-            pinned: true,
-            pinnedLabel: "Fixado no topo",
-            author: "Elias Pereira de Sousa",
-            authorRole: "Fundador",
-            authorMode: "hybrid",
-            topic: "Comunidade & Cidade",
-            createdAt: "Fixado no topo",
-            content:
-              "Bem-vindos à SOUSA Sphere! 🌐 A gente cansou de redes cheias de barulho e algoritmo decidindo o que você pode ver. A SOUSA Sphere nasce para ser um espaço limpo, direto e feito para conexões reais, troca de ideias e projetos que saem do papel. Se você chegou agora, faz parte do grupo de fundadores. Conta aqui nos comentários: de qual cidade você está falando e o que te traz por aqui?",
-            likes: 24,
-            liked: false,
-            dislikes: 0,
-            disliked: false,
-            comments: [],
-            media: null
-          },
-          {
-            id: "post-founder-nostalgia-2",
-            publishedAtMs: Date.now() - 3600000,
-            pinned: false,
-            author: "Elias Pereira de Sousa",
-            authorRole: "Fundador · SOUSA Sphere",
-            authorMode: "hybrid",
-            topic: "Cultura",
-            createdAt: "há 1h",
-            content:
-              "Desafio rápido para quem estava na internet lá atrás: se você pudesse trazer um único recurso das redes antigas (tipo as comunidades do Orkut, o ritmo mais calmo ou zero anúncio a cada segundo) para a SOUSA Sphere, qual seria o primeiro? Manda sua resposta aqui embaixo — a gente está construindo essa casa junto com vocês. 👇",
-            likes: 17,
-            liked: false,
-            dislikes: 0,
-            disliked: false,
-            comments: [],
-            media: null
-          },
-          {
-            id: "post-founder-daily-3",
-            publishedAtMs: Date.now() - 5400000,
-            pinned: false,
-            author: "Elias Pereira de Sousa",
-            authorRole: "Fundador · SOUSA Sphere",
-            authorMode: "hybrid",
-            topic: "Tecnologia",
-            createdAt: "há 1h30",
-            content:
-              "Café pronto e sistema no ar! ☕ A ideia aqui é simples: compartilhar o que funciona na prática — desde dicas de tecnologia e organização até histórias reais de quem constrói algo todo dia, passo a passo. Qual assunto ou projeto você está tocando nesta semana? Deixa uma linha aqui embaixo pra gente se conhecer melhor e fortalecer essa rede logo na largada.",
-            likes: 14,
-            liked: false,
-            dislikes: 0,
-            disliked: false,
-            comments: [],
-            media: null
-          }
-        ],
+        stories: [],
+        posts: [],
         activeThreadId: "sousa-ia",
         messengerThreads: [
           {
@@ -5762,27 +5709,11 @@
             sub: "Fixado · Assistente & Conhecimento Mundial",
             pinned: true,
             unread: 0,
-            messages: [
-              { author: "SOUSA IA & Enciclopédia Viva", time: "Agora", text: "Olá! Sou a SOUSA IA & Enciclopédia Viva. Envie sua pergunta ou use @Saber / @Enciclopedia para fontes verificadas!", isAi: true }
-            ]
-          },
-          {
-            id: "praca-pa",
-            name: "Praça Comunitária PA",
-            sub: "Itinga do Pará & Dom Eliseu",
-            unread: 0,
-            messages: [
-              { author: "Coordenação Local", time: "08:30", text: "Bem-vindos ao canal oficial de Itinga do Pará - PA e Dom Eliseu - PA." }
-            ]
+            messages: []
           }
         ],
-        messages: [
-          { author: "@SOUSASphere (SOUSA IA · Regra 0800)", time: "Agora", text: "Olá! Sou a SOUSA IA. Como posso ajudar agora?", isAi: true }
-        ],
-        notifications: [
-          { title: "Operação Híbrida Humana/IA ativa", detail: "Seu perfil em Itinga do Pará - PA exibe o selo transparente Regra 0800 no topo e nas publicações.", time: "Agora" },
-          { title: "Termos de Uso & LGPD (v1.0) ativos", detail: "Trava obrigatória de aceite, e-mail de recuperação e verificação 13+ habilitados no cadastro.", time: "Hoje" }
-        ]
+        messages: [],
+        notifications: []
       };
 
       var SUGGESTED_PEOPLE = [
@@ -5846,8 +5777,8 @@
           if (!parsed.activeUser.termos_versao) parsed.activeUser.termos_versao = parsed.activeUser.versao_termos || TERMS_VERSION;
           if (typeof parsed.activeUser.termos_aceito_em !== "string") parsed.activeUser.termos_aceito_em = parsed.activeUser.data_aceite_utc || "";
           if (!Array.isArray(parsed.registeredAccounts)) parsed.registeredAccounts = [];
-          if (!parsed.mediaStats) parsed.mediaStats = { optimizedCount: 3, savedBytes: 2480 * 1024 };
-          if (!Array.isArray(parsed.stories)) parsed.stories = defaultState.stories.slice();
+          if (!parsed.mediaStats) parsed.mediaStats = { optimizedCount: 0, savedBytes: 0 };
+          if (!Array.isArray(parsed.stories)) parsed.stories = [];
           var beforeStories = parsed.stories.length;
           parsed.stories = parsed.stories.filter(function (s) { return s && !FICTITIOUS_PROFILES_RE.test(String(s.author || "").trim()); });
           if (parsed.stories.length !== beforeStories) migrated = true;
@@ -5887,7 +5818,7 @@
           }
           if (!Array.isArray(parsed.messages)) parsed.messages = defaultState.messages.slice();
           if (!Array.isArray(parsed.notifications)) parsed.notifications = defaultState.notifications.slice();
-          if (ensureFounderSeedPosts(parsed)) migrated = true;
+          if (scrubSeededVirtualData(parsed)) migrated = true;
           if (migrated) {
             safeStorageSet(STORAGE_KEY, JSON.stringify(parsed));
           }
@@ -5897,23 +5828,26 @@
         }
       }
 
-      function ensureFounderSeedPosts(targetState) {
-        if (!targetState || !Array.isArray(targetState.posts)) return false;
-        if (targetState.founderSeedsVersion === "2026-founder-v1") return false;
-        targetState.posts = targetState.posts.filter(function (p) {
-          return p && p.id !== "post-seed-1" && p.id !== "post-seed-2";
-        });
-        var existingIds = {};
-        targetState.posts.forEach(function (p) {
-          if (p && p.id) existingIds[p.id] = true;
-        });
-        var seeds = JSON.parse(JSON.stringify(defaultState.posts));
-        for (var i = seeds.length - 1; i >= 0; i--) {
-          if (!existingIds[seeds[i].id]) {
-            targetState.posts.unshift(seeds[i]);
-          }
+      function scrubSeededVirtualData(targetState) {
+        if (!targetState || typeof targetState !== "object") return false;
+        if (targetState.cleanLaunchVersion === "2026-clean-v1") return false;
+        var SEED_POST_RE = /^(?:post-seed-|post-founder-)/i;
+        var SEED_STORY_RE = /^(?:story-1|story-3|st-seed-)/i;
+        if (Array.isArray(targetState.posts)) {
+          targetState.posts = targetState.posts.filter(function (p) { return p && !SEED_POST_RE.test(String(p.id || "")); });
         }
-        targetState.founderSeedsVersion = "2026-founder-v1";
+        if (Array.isArray(targetState.stories)) {
+          targetState.stories = targetState.stories.filter(function (s) { return s && !SEED_STORY_RE.test(String(s.id || "")); });
+        }
+        if (Array.isArray(targetState.messengerThreads)) {
+          targetState.messengerThreads = targetState.messengerThreads.filter(function (t) { return t && t.id !== "praca-pa"; });
+          if (targetState.messengerThreads.length === 0) targetState.messengerThreads = JSON.parse(JSON.stringify(defaultState.messengerThreads));
+        }
+        targetState.heroLikes = 0; targetState.heroViews = 0; targetState.heroReach = 0; targetState.heroShares = 0; targetState.heroSaves = 0;
+        targetState.messages = []; targetState.notifications = [];
+        targetState.mediaStats = { optimizedCount: 0, savedBytes: 0 };
+        delete targetState.founderSeedsVersion;
+        targetState.cleanLaunchVersion = "2026-clean-v1";
         return true;
       }
 
@@ -6113,10 +6047,6 @@
         if (!list) return;
         while (list.firstChild) list.removeChild(list.firstChild);
 
-        if (state && state.founderSeedsVersion !== "2026-founder-v1") {
-          ensureFounderSeedPosts(state);
-        }
-
         var meritActive = Boolean(window.SousaDossieAcademy && typeof window.SousaDossieAcademy.isMeritSortActive === "function" && window.SousaDossieAcademy.isMeritSortActive());
         if (!meritActive && Array.isArray(state.posts)) {
           state.posts.sort(function (a, b) {
@@ -6134,6 +6064,26 @@
             String(post.author || "").toLowerCase().indexOf(q) !== -1
           );
         });
+
+        if (filtered.length === 0) {
+          var emptyCard = document.createElement("div");
+          emptyCard.className = "sc-card";
+          emptyCard.style.cssText = "padding:24px;text-align:center;color:#0A1642;border:1px solid #CBD5E1;";
+          var emptyTitle = document.createElement("strong");
+          emptyTitle.style.cssText = "display:block;font-size:0.95rem;margin-bottom:6px;";
+          emptyTitle.textContent = searchTerm ? "Nenhuma publicação encontrada para esta busca." : "Nenhuma publicação ainda. Seja o primeiro a publicar!";
+          var emptySub = document.createElement("span");
+          emptySub.style.cssText = "font-size:0.82rem;color:#475569;";
+          emptySub.textContent = searchTerm ? "Tente outro termo ou limpe a pesquisa acima." : "O feed está limpo e pronto para os primeiros membros reais da SOUSA Sphere.";
+          emptyCard.appendChild(emptyTitle);
+          emptyCard.appendChild(emptySub);
+          list.appendChild(emptyCard);
+          var lmEmpty = document.getElementById("btnLoadMorePosts");
+          if (lmEmpty) lmEmpty.style.display = "none";
+          renderRecentPostsWidget();
+          document.dispatchEvent(new CustomEvent("sousa:feed-rendered"));
+          return;
+        }
 
         var slice = filtered.slice(0, visiblePostLimit);
         var feedFrag = document.createDocumentFragment();
@@ -6899,10 +6849,10 @@
         toggleSousaIaDrawer();
       }
 
-      function openAuthModalBridge(providerName) {
-        if (!postToHost("open-auth-modal", { provider: providerName || "" })) {
+      function openAuthModalBridge(providerName, tab) {
+        if (!postToHost("open-auth-modal", { provider: providerName || "", tab: tab || "signup" })) {
           switchView("cadastro");
-          showToast("Conclua o cadastro abaixo após validar 13+ e aceitar os Termos.");
+          showToast(tab === "login" ? "Use sua conta SOUSA Sphere ou crie uma abaixo." : "Conclua o cadastro abaixo após validar 13+ e aceitar os Termos.");
         }
       }
 
@@ -7683,7 +7633,7 @@
         var ageOk = age >= 13;
         var cb = document.getElementById("signupTermsCheck");
         var termsOk = Boolean(cb && cb.checked);
-        var recEl = document.getElementById("signupEmailInput") || document.getElementById("signupRecoveryEmail");
+        var recEl = document.getElementById("signupRecoveryEmail");
         var recoveryEmail = recEl ? String(recEl.value || "").trim() : "";
         var recoveryOk = !recoveryEmail || isValidRecoveryEmail(recoveryEmail);
         return {
@@ -7952,13 +7902,26 @@
         });
       });
 
-      /* ===== SOUSA IA: CASCATA LOCAL 0800 (FREELMMAPI 31415 -> OLLAMA 11434 -> MODO OFFLINE JS) ===== */
-      var SOUSA_IA_FREELMM_URL = "http://127.0.0.1:31415/v1/chat/completions";
-      var SOUSA_IA_OLLAMA_URL = "http://127.0.0.1:11434/v1/chat/completions";
-      var SOUSA_IA_OLLAMA_MODELS = ["llama3.2", "qwen2.5"];
-      var SOUSA_IA_TIMEOUT_MS = 8000;
-      var SOUSA_IA_SYSTEM_PROMPT =
-        "Você é a SOUSA IA da SOUSA Sphere e Sousa Messenger. Converse com naturalidade, em poucas palavras, sem textões e responda estritamente dentro do assunto pedido pelo usuário, sem propaganda ou desvios. Sempre grafe SOUSA com S.";
+      /* ===== SOUSA IA: ENDPOINT CLOUD HTTPS (ZERO LOCALHOST · ZERO CHAVES NO FRONTEND) ===== */
+      var SOUSA_IA_DEFAULT_ENDPOINT = "/api/sousa-ia/chat";
+      var SOUSA_IA_TIMEOUT_MS = 15000;
+      var SOUSA_IA_LOCAL_HOST_RE = /^(?:localhost|127\.0\.0\.1|\[?::1\]?|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)$/i;
+      function resolveSousaIaCloudEndpoint() {
+        var candidate = "";
+        try {
+          if (typeof window.__SOUSA_IA_CLOUD_ENDPOINT__ === "string") candidate = window.__SOUSA_IA_CLOUD_ENDPOINT__.trim();
+          if (!candidate) {
+            var meta = document.querySelector('meta[name="sousa-ia-endpoint"]');
+            if (meta && meta.content) candidate = meta.content.trim();
+          }
+          if (candidate && /^https:\/\//i.test(candidate)) {
+            var parsed = new URL(candidate);
+            if (!SOUSA_IA_LOCAL_HOST_RE.test(parsed.hostname)) return parsed.toString();
+          }
+        } catch (_e) {}
+        return SOUSA_IA_DEFAULT_ENDPOINT;
+      }
+      window.__SOUSA_IA_RESOLVE_ENDPOINT__ = resolveSousaIaCloudEndpoint;
 
       var sousaIaOpen = false;
       var sousaIaBusy = false;
@@ -8262,58 +8225,36 @@
         }
       };
 
-      function fetchOpenAiCompat(url, payload, timeoutMs) {
-        return new Promise(function (resolve, reject) {
-          var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-          var timer = window.setTimeout(function () {
-            if (controller) controller.abort();
-            reject(new Error("timeout"));
-          }, timeoutMs || SOUSA_IA_TIMEOUT_MS);
-
-          var opts = {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          };
-          if (controller) opts.signal = controller.signal;
-
-          window.fetch(url, opts)
-            .then(function (res) {
-              window.clearTimeout(timer);
-              if (!res.ok) throw new Error("HTTP " + res.status);
-              return res.json();
-            })
-            .then(function (data) {
-              var content =
-                data &&
-                data.choices &&
-                data.choices[0] &&
-                data.choices[0].message &&
-                typeof data.choices[0].message.content === "string"
-                  ? data.choices[0].message.content.trim()
-                  : "";
-              if (!content) throw new Error("empty");
-              resolve(content);
-            })
-            .catch(function (err) {
-              window.clearTimeout(timer);
-              reject(err);
+      function fetchSousaIaCloud(endpoint, payload, timeoutMs) {
+        var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timer = window.setTimeout(function () { if (controller) controller.abort(); }, timeoutMs || SOUSA_IA_TIMEOUT_MS);
+        var isGas = /^https:\/\/script\.google\.com\//i.test(String(endpoint || ""));
+        var opts = {
+          method: "POST",
+          headers: { "Content-Type": isGas ? "text/plain;charset=utf-8" : "application/json" },
+          body: JSON.stringify(payload)
+        };
+        if (controller) opts.signal = controller.signal;
+        return window.fetch(endpoint, opts)
+          .then(function (res) {
+            window.clearTimeout(timer);
+            return res.text().then(function (raw) {
+              var data = null;
+              try { data = JSON.parse(raw); } catch (_e) { data = null; }
+              if (!res.ok) throw new Error((data && data.error) || ("HTTP " + res.status));
+              if (data && typeof data === "object") {
+                var replyTxt = data.reply || data.resposta || data.text || data.message || data.output || "";
+                if (typeof replyTxt === "string" && replyTxt.trim()) {
+                  return Object.assign({}, data, { reply: replyTxt.trim() });
+                }
+                if (data.error) throw new Error(String(data.error));
+              }
+              var plain = String(raw || "").trim();
+              if (!plain || /^<!doctype html|^<html/i.test(plain)) throw new Error("Resposta inválida");
+              return { reply: plain.slice(0, 4000), is_publishable: false, engine: isGas ? "SOUSA IA Cloud (GAS)" : "SOUSA IA" };
             });
-        });
-      }
-
-      function tryOllamaCascade(messages) {
-        return fetchOpenAiCompat(
-          SOUSA_IA_OLLAMA_URL,
-          { model: SOUSA_IA_OLLAMA_MODELS[0], messages: messages, temperature: 0.7 },
-          SOUSA_IA_TIMEOUT_MS
-        ).catch(function () {
-          return fetchOpenAiCompat(
-            SOUSA_IA_OLLAMA_URL,
-            { model: SOUSA_IA_OLLAMA_MODELS[1], messages: messages, temperature: 0.7 },
-            SOUSA_IA_TIMEOUT_MS
-          );
-        });
+          })
+          .catch(function (err) { window.clearTimeout(timer); throw err; });
       }
 
       function getSousaDemandRouterOpts() {
@@ -8360,10 +8301,9 @@
             return { role: m.role === "assistant" ? "assistant" : "user", text: m.text.trim() };
           });
 
-        return window.fetch("/api/sousa-ia/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+        return fetchSousaIaCloud(
+          resolveSousaIaCloudEndpoint(),
+          {
             prompt: cleanText,
             history: chatHistory,
             userName: opts.userName,
@@ -8373,93 +8313,24 @@
             persona: opts.persona,
             lang: opts.lang,
             hour: opts.hour
-          })
-        })
-          .then(function (res) {
-            return res.json().catch(function () { return {}; }).then(function (data) {
-              if (!res.ok) {
-                throw new Error((data && data.error) || ("HTTP " + res.status));
-              }
-              return data;
-            });
-          })
+          },
+          SOUSA_IA_TIMEOUT_MS
+        )
           .then(function (data) {
             if (!data || !data.reply) throw new Error("Resposta vazia");
             return {
               text: String(data.reply),
               is_publishable: data.is_publishable === true,
-              engine: "SOUSA IA"
+              engine: String(data.engine || "SOUSA IA")
             };
           })
           .catch(function () {
-            var allowLocalLlm = false;
-            try {
-              var orig = window.location.origin || "";
-              allowLocalLlm = window.__SOUSA_LOCAL_LLM_ENABLED === true && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(orig);
-            } catch (_e) {}
-
-            if (!allowLocalLlm) {
-              var offRes = generateOfflineSousaIaReply(cleanText);
-              return {
-                text: offRes.reply,
-                is_publishable: offRes.is_publishable === true,
-                engine: "SOUSA IA"
-              };
-            }
-
-            try {
-              var demandInfo = window.SousaDemandRouter
-                ? window.SousaDemandRouter.classifyDemand(cleanText)
-                : { level: 2, is_publishable: false };
-              var directive = window.SousaDemandRouter
-                ? window.SousaDemandRouter.getProportionalSystemDirective(demandInfo, opts)
-                : "";
-              var apiMessages = [{ role: "system", content: SOUSA_IA_SYSTEM_PROMPT + (directive ? "\n" + directive : "") }];
-              sousaIaHistory.slice(-6).forEach(function (m) {
-                if (m && typeof m.text === "string" && m.text.trim()) {
-                  apiMessages.push({
-                    role: m.role === "assistant" ? "assistant" : "user",
-                    content: m.text
-                  });
-                }
-              });
-
-              return fetchOpenAiCompat(
-                SOUSA_IA_FREELMM_URL,
-                { model: "auto", messages: apiMessages, temperature: 0.7 },
-                SOUSA_IA_TIMEOUT_MS
-              )
-                .then(function (reply) {
-                  var ev = window.SousaDemandRouter
-                    ? window.SousaDemandRouter.evaluateOnlineResponse(cleanText, reply, opts)
-                    : { reply: reply, is_publishable: demandInfo.is_publishable === true };
-                  return { text: ev.reply, is_publishable: ev.is_publishable === true, engine: "SOUSA IA" };
-                })
-                .catch(function () {
-                  return tryOllamaCascade(apiMessages)
-                    .then(function (reply) {
-                      var ev = window.SousaDemandRouter
-                        ? window.SousaDemandRouter.evaluateOnlineResponse(cleanText, reply, opts)
-                        : { reply: reply, is_publishable: demandInfo.is_publishable === true };
-                      return { text: ev.reply, is_publishable: ev.is_publishable === true, engine: "SOUSA IA" };
-                    })
-                    .catch(function () {
-                      var offRes = generateOfflineSousaIaReply(cleanText);
-                      return {
-                        text: offRes.reply,
-                        is_publishable: offRes.is_publishable === true,
-                        engine: "Modo Offline (Autocura Wolverine)"
-                      };
-                    });
-                });
-            } catch (_localErr) {
-              var fallbackRes = generateOfflineSousaIaReply(cleanText);
-              return {
-                text: fallbackRes.reply,
-                is_publishable: fallbackRes.is_publishable === true,
-                engine: "SOUSA IA"
-              };
-            }
+            var offRes = generateOfflineSousaIaReply(cleanText);
+            return {
+              text: offRes.reply,
+              is_publishable: offRes.is_publishable === true,
+              engine: "SOUSA IA (Offline)"
+            };
           });
       }
 
@@ -8685,6 +8556,7 @@
   <script defer src="./js/sphere-sync-agent.js"></script>
   <script defer src="./js/enciclopedia-viva.js"></script>
   <script defer src="./js/signup-dob-calendar.js"></script>
+  <script defer src="./js/signup-local-store.js"></script>
   <script defer src="./js/signup-multichannel.js"></script>
   <script defer src="./js/vitrine-soberana.js"></script>
   <script defer src="./js/session-role-filter.js"></script>

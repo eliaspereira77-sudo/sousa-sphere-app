@@ -14,7 +14,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
-const FOUNDER_EMAIL = 'eliaspereira77@gmail.com';
+const FOUNDER_EMAIL = (process.env.SOUSA_FOUNDER_EMAIL || '').trim().toLowerCase();
 const FOUNDER_HANDLE = '@eliassousa';
 const FOUNDER_NAME_RE = /^elias\s+pereira\s+de\s+sousa$/i;
 
@@ -33,7 +33,7 @@ export function isProtectedUser01(record) {
   return (
     id === '#001' ||
     id === 'user-001' ||
-    email === FOUNDER_EMAIL ||
+    (Boolean(FOUNDER_EMAIL) && email === FOUNDER_EMAIL) ||
     handle === FOUNDER_HANDLE ||
     FOUNDER_NAME_RE.test(name)
   );
@@ -124,7 +124,7 @@ export function runGoLiveCleanup({ rootDir = process.cwd(), apply = false } = {}
     user01Protected: {
       name: 'Elias Pereira de Sousa',
       handle: FOUNDER_HANDLE,
-      email: FOUNDER_EMAIL,
+      emailConfigured: Boolean(FOUNDER_EMAIL),
       preserved: true,
     },
     filesScanned: 0,

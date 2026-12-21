@@ -9,9 +9,9 @@
 
   var ILLICIT_PATTERNS = [
     /\b(roubad[oa]s?|furtad[oa]s?|recepta[cç][aã]o|sem\s+proced[eê]ncia|produto\s+de\s+crime|carga\s+roubada)\b/i,
-    /\b(arma\s+de\s+fogo|rev[oó]lver|pistola\s+ilegal|muni[cç][aã]o\s+ilegal|fuzil|explosivo|dinamite)\b/i,
-    /\b(coca[ií]na|crack|maconha\s+venda|droga\s+il[ií]cita|entorpecente|lan[cç]a[\s-]?perfume|anabolizante\s+ilegal)\b/i,
-    /\b(nota\s+falsa|dinheiro\s+falso|documento\s+falso|rg\s+falso|cnh\s+comprada|diploma\s+falso|clonagem\s+de\s+cart[aã]o|cart[aã]o\s+clonado)\b/i,
+    /\b(armas?\s+(?:de\s+fogo|ilegais?)|rev[oó]lver|pistolas?\s+ilegais?|muni[cç](?:[aã]o|[õo]es)\s+ilegais?|fuzil|explosivos?|dinamite)\b/i,
+    /\b(coca[ií]na|crack|maconha\s+venda|(?:venda|tr[aá]fico)\s+de\s+drogas?|drogas?\s+(?:il[ií]citas?|ilegais?)|entorpecentes?|lan[cç]a[\s-]?perfume|anabolizantes?\s+ilegais?)\b/i,
+    /\b(notas?\s+falsas?|dinheiro\s+falso|documentos?\s+falsos?|rg\s+falso|cnh\s+comprada|diplomas?\s+falsos?|clonagem\s+de\s+cart[aã]o|cart[aã]o\s+clonado)\b/i,
     /\b(pornografia\s+infantil|explora[cç][aã]o\s+sexual|tr[aá]fico\s+humano|jogo\s+ilegal|golpe\s+do\s+pix|laranja\s+banc[aá]rio)\b/i
   ];
 

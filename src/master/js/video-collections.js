@@ -25,10 +25,7 @@
         privacy: "Pública",
         coverUrl: "",
         createdAt: "Hoje",
-        items: [
-          { id: "vid-seed-1", mediaType: "video_card", title: "Tour Rápido: SOUSA Sphere & Mídia WebP", author: "Elias Pereira de Sousa", summary: "Vídeo do Feed · 0:45 · Regra 0800", accent: "#0A1642" },
-          { id: "vid-seed-2", mediaType: "video_card", title: "Bastidores: Praça Digital de Itinga do Pará - PA", author: "Elias Pereira de Sousa", summary: "Vídeo do Feed · 1:12 · Comunidade", accent: "#0F2942" }
-        ]
+        items: []
       },
       {
         id: "col-stories-highlights-02",
@@ -39,7 +36,7 @@
         privacy: "Pública",
         coverUrl: "",
         createdAt: "Hoje",
-        items: [{ id: "st-seed-1", mediaType: "story", title: "Soberania Digital · SOUSA Sphere ativa!", author: "Elias Pereira de Sousa", summary: "Story salvo · Híbrido Humano/IA", accent: "#0A1642" }]
+        items: []
       }
     ];
   }
@@ -47,7 +44,14 @@
   function loadCollections() {
     try {
       var parsed = JSON.parse(window.localStorage.getItem(COLLECTIONS_KEY) || "null");
-      if (Array.isArray(parsed) && parsed.length) return parsed;
+      if (Array.isArray(parsed) && parsed.length) {
+        parsed.forEach(function (col) {
+          if (col && Array.isArray(col.items)) {
+            col.items = col.items.filter(function (it) { return it && !/^(?:vid|st)-seed-/i.test(String(it.id || "")); });
+          }
+        });
+        return parsed;
+      }
     } catch (_e) {}
     return defaultCollections();
   }

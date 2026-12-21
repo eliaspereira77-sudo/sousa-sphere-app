@@ -232,11 +232,20 @@ export function registerSousaAdsWebhookRoutes(app: express.Express): void {
   });
 
   app.post('/api/sousa-ads/config', (req, res) => {
+    const adminToken = (process.env.SOUSA_ADMIN_TOKEN || '').trim();
+    if (adminToken) {
+      const authHdr = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+      const a = Buffer.from(authHdr, 'utf8'), b = Buffer.from(adminToken, 'utf8');
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        res.status(401).json({ ok: false, error: 'Token administrativo inválido.' });
+        return;
+      }
+    }
     const origin = String(req.headers.origin || '').trim();
     const reqHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
-    let originAllowed = !origin || origin === 'null';
-    if (!originAllowed) {
-      try { originAllowed = !reqHost || new URL(origin).host.toLowerCase() === reqHost; } catch { originAllowed = false; }
+    let originAllowed = origin === 'null';
+    if (origin && !originAllowed) {
+      try { originAllowed = Boolean(reqHost) && new URL(origin).host.toLowerCase() === reqHost; } catch { originAllowed = false; }
     }
     if (req.headers['x-sousa-client'] !== 'sousa-sphere-web' || !originAllowed) {
       res.status(403).json({ ok: false, error: 'Alteração restrita ao painel do Fundador #001.' });

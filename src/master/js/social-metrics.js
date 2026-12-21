@@ -26,32 +26,29 @@
     return (Math.max(0, Number(rate) || 0)).toFixed(1).replace(".", ",") + "%";
   }
 
-  function ensurePostMetrics(post, idx) {
+  function ensurePostMetrics(post) {
     if (!post || typeof post !== "object") return;
     if (typeof post.likes !== "number") post.likes = 0;
     if (typeof post.dislikes !== "number") post.dislikes = 0;
-    if (typeof post.shares !== "number") post.shares = idx === 0 ? 4 : (idx === 1 ? 2 : 0);
-    if (typeof post.saves !== "number") post.saves = idx === 0 ? 6 : (idx === 1 ? 3 : 0);
-    if (typeof post.views !== "number") {
-      var base = Math.max(12, (post.likes * 9) + ((post.comments ? post.comments.length : 0) * 14) + 28);
-      post.views = idx < 2 ? base : 1;
-    }
-    if (typeof post.reach !== "number") post.reach = Math.max(1, Math.round(post.views * 0.78));
+    if (typeof post.shares !== "number") post.shares = 0;
+    if (typeof post.saves !== "number") post.saves = 0;
+    if (typeof post.views !== "number") post.views = 0;
+    if (typeof post.reach !== "number") post.reach = 0;
   }
 
   function ensureStateMetrics(api) {
     if (!api || !api.state) return;
     var st = api.state, u = st.activeUser || {};
     if (typeof u.followersCount !== "number") u.followersCount = 0;
-    if (typeof u.followingCount !== "number") u.followingCount = 12;
-    if (typeof u.profileViews !== "number") u.profileViews = 48;
-    if (typeof st.heroViews !== "number") st.heroViews = 342;
-    if (typeof st.heroReach !== "number") st.heroReach = 274;
-    if (typeof st.heroShares !== "number") st.heroShares = 9;
-    if (typeof st.heroSaves !== "number") st.heroSaves = 14;
+    if (typeof u.followingCount !== "number") u.followingCount = 0;
+    if (typeof u.profileViews !== "number") u.profileViews = 0;
+    if (typeof st.heroViews !== "number") st.heroViews = 0;
+    if (typeof st.heroReach !== "number") st.heroReach = 0;
+    if (typeof st.heroShares !== "number") st.heroShares = 0;
+    if (typeof st.heroSaves !== "number") st.heroSaves = 0;
     if (typeof st.heroDislikes !== "number") st.heroDislikes = 0;
     if (Array.isArray(st.posts)) {
-      for (var i = 0; i < st.posts.length; i++) ensurePostMetrics(st.posts[i], i);
+      for (var i = 0; i < st.posts.length; i++) ensurePostMetrics(st.posts[i]);
     }
   }
 
@@ -102,7 +99,7 @@
 
     injectStrip(document.querySelector("#view-inicio > article.sc-post"), {
       views: st.heroViews, reach: st.heroReach, likes: st.heroLikes || 0,
-      dislikes: st.heroDislikes || 0, comments: 3, shares: st.heroShares || 0, saves: st.heroSaves || 0
+      dislikes: st.heroDislikes || 0, comments: 0, shares: st.heroShares || 0, saves: st.heroSaves || 0
     }, "hero-welcome");
 
     var feedList = document.getElementById("feedList");
@@ -161,7 +158,7 @@
     var st = api.state, u = st.activeUser || {}, posts = Array.isArray(st.posts) ? st.posts : [];
     var m = {
       views: st.heroViews || 0, reach: st.heroReach || 0, likes: st.heroLikes || 0,
-      dislikes: st.heroDislikes || 0, comments: 3, shares: st.heroShares || 0, saves: st.heroSaves || 0
+      dislikes: st.heroDislikes || 0, comments: 0, shares: st.heroShares || 0, saves: st.heroSaves || 0
     };
     for (var i = 0; i < posts.length; i++) {
       var p = posts[i];

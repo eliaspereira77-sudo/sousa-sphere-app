@@ -141,7 +141,7 @@
         advertiserName: activeTarget.advertiserName || "Anunciante"
       })
     })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, data: d }; }); })
       .then(function (res) {
         if (!res.ok || !res.data || !res.data.intent) {
           statusBox.className = "sc-alert is-error";
@@ -200,7 +200,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ intentId: currentIntent.intentId, payerName: inpName.value.trim(), txRef: inpRef.value.trim() })
       })
-        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, data: d }; }); })
         .then(function (res) {
           if (!res.ok) {
             statusBox.className = "sc-alert is-error";

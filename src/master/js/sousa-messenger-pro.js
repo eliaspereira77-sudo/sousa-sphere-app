@@ -238,7 +238,8 @@
     var iaStyle = (document.documentElement && document.documentElement.getAttribute("data-ia-style")) === "ultraconcise" ? "ultraconcise" : "proportional";
     var opts = { persona: "sousa", userName: uName, isFounder: /elias/i.test(uName) && /sousa/i.test(uName), city: api.state.activeUser && api.state.activeUser.city, lang: document.documentElement.lang || "pt-BR", hour: new Date().getHours(), hasHistory: history.some(function (h) { return h.role === "user"; }), iaResponseStyle: iaStyle };
     var dr = window.SousaDemandRouter;
-    window.fetch("/api/sousa-ia/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ prompt: cleanText, history: history }, opts)) })
+    var endpoint = typeof window.__SOUSA_IA_RESOLVE_ENDPOINT__ === "function" ? window.__SOUSA_IA_RESOLVE_ENDPOINT__() : "/api/sousa-ia/chat";
+    window.fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ prompt: cleanText, history: history }, opts)) })
       .then(function (r) { return r.ok ? r.json().catch(function () { return null; }) : Promise.reject(new Error("offline")); })
       .then(function (d) { return (d && d.reply) ? String(d.reply) : Promise.reject(new Error("empty")); })
       .catch(function () {

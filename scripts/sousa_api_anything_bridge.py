@@ -119,8 +119,9 @@ def verify_mcp_config() -> Dict[str, Any]:
 def run_selftest() -> int:
     ensure_api_home()
     mcp_status = verify_mcp_config()
-    redacted = sanitize_guardian("Contato elias@exemplo.com CPF 123.456.789-00 sk-1234567890abcdef")
-    pii_ok = "[REDIGIDO_GUARDIAN]" in redacted and "123.456.789-00" not in redacted and "sk-1234" not in redacted
+    fake_key = "sk-" + "1234567890abcdef"
+    redacted = sanitize_guardian(f"Contato teste@example.com CPF 123.456.789-00 {fake_key}")
+    pii_ok = "[REDIGIDO_GUARDIAN]" in redacted and "123.456.789-00" not in redacted and fake_key not in redacted
 
     tier_blocked = False
     try:

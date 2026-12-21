@@ -240,7 +240,7 @@ export function findSousaAdsIntentByRef(ref: string): PixBoostIntent | null {
   if (!clean) return null;
   if (boostIntents.has(clean)) return boostIntents.get(clean)!;
   for (const item of boostIntents.values()) {
-    if (item.txid === clean || item.listingId === clean) return item;
+    if (item.txid === clean) return item;
   }
   return null;
 }

@@ -36,7 +36,7 @@
   function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || "").trim()); }
   function postJson(url, payload) {
     return window.fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
-      .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); });
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (data) { return { ok: r.ok, status: r.status, data: data }; }); });
   }
 
   function syncWhatsappMirror() {
@@ -67,8 +67,9 @@
     emailTimer = window.setTimeout(function () {
       postJson("/api/auth/check-email", { email: email }).then(function (res) {
         if (val("signupEmailInput").trim().toLowerCase() !== email) return;
-        var avail = Boolean(res.data && res.data.available);
-        emailUnique = { checked: email, available: avail, busy: false, reason: (res.data && res.data.reason) || "" };
+        if (res.status === 404 || !res.data) { emailUnique = { checked: email, available: true, busy: false, reason: "Formato válido." }; setHint("signupEmailHint", "E-mail validado localmente.", "ok"); return updateGate(); }
+        var avail = Boolean(res.data.available);
+        emailUnique = { checked: email, available: avail, busy: false, reason: res.data.reason || "" };
         setHint("signupEmailHint", emailUnique.reason || (avail ? "E-mail disponível." : "E-mail já cadastrado."), avail ? "ok" : "err");
         updateGate();
       }).catch(function () {
@@ -79,50 +80,56 @@
     }, 320);
   }
 
+  function passScore(p) {
+    var s = 0; if (!p) return 0;
+    if (p.length >= 8) s += 1;
+    if (/[A-Za-z]/.test(p) && /\d/.test(p)) s += 1;
+    if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s += 1;
+    if (/[^A-Za-z0-9\s]/.test(p) || p.length >= 12) s += 1;
+    return Math.min(4, s);
+  }
+  function paintPassStrength(p) {
+    var sc = passScore(p), bars = byId("signupPassStrength"), lbl = byId("signupPassStrengthLbl");
+    var map = [["Força: —", ""], ["Força: Fraca", "is-weak"], ["Força: Razoável", "is-fair"], ["Força: Boa", "is-good"], ["Força: Forte", "is-strong"]][sc];
+    if (bars) bars.setAttribute("data-level", String(sc));
+    if (lbl) { lbl.textContent = map[0]; lbl.className = "sc-su-strength-lbl" + (map[1] ? " " + map[1] : ""); }
+  }
+  function selectedGender() { var r = document.querySelector('input[name="signupGender"]:checked'); return r ? r.value : ""; }
   function evaluateForm() {
-    var fullName = val("signupFullName").trim();
-    var email = val("signupEmailInput").trim().toLowerCase();
+    var fullName = val("signupFullName").trim(), email = val("signupEmailInput").trim().toLowerCase();
     var phoneE164 = buildE164("signupPhoneDdi", "signupPhoneInput");
     var sameWa = Boolean((byId("signupSameWhatsapp") || { checked: true }).checked);
     var waE164 = sameWa ? phoneE164 : buildE164("signupWhatsappDdi", "signupWhatsappInput");
     var dob = dobApi ? dobApi.getValue() : { valid: false, age: -1, iso: "", reason: "Selecione a data." };
-    var pass = val("signupPassword");
-    var passOk = pass.length >= 8 && /[^\d\s]/.test(pass) && /\d/.test(pass);
+    var pass = val("signupPassword"), passOk = pass.length >= 8 && /[^\d\s]/.test(pass) && /\d/.test(pass);
     var recoveryEmail = val("signupRecoveryEmail").trim().toLowerCase();
     var recoveryOk = !recoveryEmail || (validEmail(recoveryEmail) && recoveryEmail !== email);
     var telegram = val("signupTelegram").trim().replace(/\s+/g, "").slice(0, 64);
-    var termsOk = Boolean((byId("signupTermsCheck") || {}).checked);
-    var nameOk = validName(fullName);
+    var termsOk = Boolean((byId("signupTermsCheck") || {}).checked), nameOk = validName(fullName);
     var emailOk = validEmail(email) && (emailUnique.checked !== email || emailUnique.available);
-    var phoneOk = Boolean(phoneE164), waOk = Boolean(waE164);
+    var phoneOk = Boolean(phoneE164), waOk = Boolean(waE164), gender = selectedGender();
     var allowed = nameOk && emailOk && !emailUnique.busy && phoneOk && waOk && dob.valid && passOk && recoveryOk && termsOk;
-    return { allowed: allowed, fullName: fullName, email: email, phoneE164: phoneE164, sameWa: sameWa, waE164: waE164, dob: dob, pass: pass, recoveryEmail: recoveryEmail, telegram: telegram, nameOk: nameOk, emailOk: emailOk, phoneOk: phoneOk, waOk: waOk, passOk: passOk, recoveryOk: recoveryOk, termsOk: termsOk };
+    return { allowed: allowed, fullName: fullName, email: email, phoneE164: phoneE164, sameWa: sameWa, waE164: waE164, dob: dob, pass: pass, gender: gender, recoveryEmail: recoveryEmail, telegram: telegram, nameOk: nameOk, emailOk: emailOk, phoneOk: phoneOk, waOk: waOk, passOk: passOk, recoveryOk: recoveryOk, termsOk: termsOk };
   }
-
   function updateGate() {
-    var s = evaluateForm();
-    var ageBadge = byId("signupAgeBadge");
+    var s = evaluateForm(), ageBadge = byId("signupAgeBadge"), btn = byId("btnCompleteSignup"), hint = byId("signupGateHint");
     if (ageBadge) {
       ageBadge.className = "sc-age-pill " + (s.dob.valid ? "is-ok" : "is-blocked");
       ageBadge.textContent = s.dob.valid ? s.dob.age + " anos · Permitido (13+)" : "Bloqueado (ECA 13+)";
     }
-    var btn = byId("btnCompleteSignup");
     if (btn) btn.disabled = !s.allowed;
-    var hint = byId("signupGateHint");
     if (hint) {
       if (!s.nameOk) hint.textContent = "1. Informe Nome e Sobrenome (mínimo 2 palavras).";
       else if (!s.emailOk) hint.textContent = "2. Informe um E-mail válido e ainda não cadastrado.";
       else if (!s.phoneOk) hint.textContent = "3. Informe o Telefone com DDI e código local.";
       else if (!s.waOk) hint.textContent = "4. Informe o WhatsApp ou mantenha o mesmo número.";
-      else if (!s.dob.valid) hint.textContent = "5. " + s.dob.reason;
-      else if (!s.passOk) hint.textContent = "6. Senha com 8+ caracteres, letra/símbolo e número.";
+      else if (!s.passOk) hint.textContent = "5. Senha com 8+ caracteres, letra/símbolo e número.";
+      else if (!s.dob.valid) hint.textContent = "6. " + s.dob.reason;
       else if (!s.recoveryOk) hint.textContent = "Informe um E-mail de Segurança válido e diferente do principal.";
       else if (!s.termsOk) hint.textContent = "Aceite os Termos de Uso e Privacidade (LGPD / EUA).";
-      else hint.textContent = "Tudo validado! Clique em Concluir Cadastro para receber sua confirmação.";
+      else hint.textContent = "Tudo validado! Clique em Cadastre-se para receber sua confirmação.";
     }
-    document.querySelectorAll(".sc-provider-btn[data-social-provider]").forEach(function (b) {
-      b.disabled = !(s.dob.valid && s.termsOk);
-    });
+    document.querySelectorAll(".sc-provider-btn[data-social-provider]").forEach(function (b) { b.disabled = !(s.dob.valid && s.termsOk); });
     return s;
   }
 
@@ -209,29 +216,33 @@
 
   function handleSubmit(ev) {
     if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
-    var s = updateGate(), fb = byId("signupFeedback"), btn = byId("btnCompleteSignup");
+    var s = updateGate(), fb = byId("signupFeedback"), btn = byId("btnCompleteSignup"), ls = window.SousaSignupLocalStore;
     if (!s.allowed) {
       if (fb) { fb.className = "sc-alert is-error"; fb.textContent = (byId("signupGateHint") || {}).textContent || "Revise os campos."; }
       return false;
     }
     if (btn) btn.disabled = true;
-    postJson("/api/auth/register", {
+    var payload = {
       fullName: s.fullName, email: s.email, phone: s.phoneE164, whatsapp: s.waE164,
-      sameWhatsapp: s.sameWa, birthDateIso: s.dob.iso, password: s.pass,
+      sameWhatsapp: s.sameWa, birthDateIso: s.dob.iso, age: s.dob.age, password: s.pass, gender: s.gender || undefined,
       recoveryEmail: s.recoveryEmail, telegram: s.telegram,
       city: val("signupCity").trim() || "Comunidade Global", profileMode: val("signupAccountType") || "human",
       termos_aceitos: true, versao_termos: LEGAL_VERSION, data_aceite_utc: new Date().toISOString()
-    }).then(function (res) {
-      if (!res.ok || !res.data || !res.data.ok) {
+    };
+    function fallback() {
+      if (ls && typeof ls.handleFallback === "function") return ls.handleFallback(payload, fb, btn);
+      if (fb) { fb.className = "sc-alert is-error"; fb.textContent = "Falha de conexão com o servidor."; }
+      if (btn) btn.disabled = false;
+    }
+    postJson("/api/auth/register", payload).then(function (res) {
+      if (res.status === 404 || !res.data) return fallback();
+      if (!res.ok || !res.data.ok) {
         if (fb) { fb.className = "sc-alert is-error"; fb.textContent = (res.data && res.data.error) || "Erro no cadastro."; }
         if (btn) btn.disabled = false;
         return;
       }
       renderVerifyStage(res.data);
-    }).catch(function () {
-      if (fb) { fb.className = "sc-alert is-error"; fb.textContent = "Falha de conexão com o servidor."; }
-      if (btn) btn.disabled = false;
-    });
+    }).catch(fallback);
     return true;
   }
 
@@ -300,17 +311,19 @@
     if (tgInp) tgInp.addEventListener("input", updateGate);
     var passInp = byId("signupPassword");
     if (passInp) passInp.addEventListener("input", function () {
+      paintPassStrength(passInp.value);
       var ok = passInp.value.length >= 8 && /[^\d\s]/.test(passInp.value) && /\d/.test(passInp.value);
       setHint("signupPassHint", ok ? "Senha forte aprovada." : "Mínimo 8 caracteres, contendo letra/símbolo e número.", ok ? "ok" : "");
       updateGate();
     });
     bindClick("btnToggleSignupPass", function () {
-      var btn = byId("btnToggleSignupPass");
-      if (!passInp || !btn) return;
-      var showing = passInp.type === "text";
-      passInp.type = showing ? "password" : "text";
-      btn.setAttribute("aria-pressed", String(!showing));
-      btn.setAttribute("aria-label", showing ? "Mostrar senha" : "Ocultar senha");
+      var btn = byId("btnToggleSignupPass"); if (!passInp || !btn) return;
+      var showing = passInp.type === "text"; passInp.type = showing ? "password" : "text";
+      btn.setAttribute("aria-pressed", String(!showing)); btn.setAttribute("aria-label", showing ? "Mostrar senha" : "Ocultar senha");
+    });
+    bindClick("btnSignupGoLogin", function () {
+      try { if (window.parent && window.parent !== window) { window.parent.postMessage({ source: "sousa-sphere-preview", type: "open-auth-modal", tab: "login" }, window.location.origin); return; } } catch (_e) {}
+      if (window.SousaSphereAPI && window.SousaSphereAPI.showToast) window.SousaSphereAPI.showToast("Use o botão Entrar na barra superior ou conclua seu cadastro.");
     });
     var form = byId("signupForm");
     if (form) form.addEventListener("submit", function (ev) { ev.preventDefault(); ev.stopImmediatePropagation(); handleSubmit(ev); }, true);
@@ -322,22 +335,15 @@
     bindClick("btnVerifyEditContact", function () { var b = byId("verifyEditContactBox"); if (b) b.classList.toggle("is-open"); });
     bindClick("btnVerifySaveContact", function () {
       if (!pendingSession) return;
-      postJson("/api/auth/verify/update-contact", {
-        accountId: pendingSession.accountId, email: val("verifyEditEmailInput").trim(),
-        phone: buildE164("signupPhoneDdi", "verifyEditPhoneInput") || pendingSession.phoneE164, sameWhatsapp: true
-      }).then(function (res) {
-        if (!res.ok || !res.data.ok) return showVerifyMsg((res.data && res.data.error) || "Erro ao atualizar.", false);
-        if (byId("verifyEditContactBox")) byId("verifyEditContactBox").classList.remove("is-open");
-        renderVerifyStage(res.data);
-        showVerifyMsg(res.data.message || "Contato atualizado!", true);
-      }).catch(function () { showVerifyMsg("Falha ao atualizar contato.", false); });
+      postJson("/api/auth/verify/update-contact", { accountId: pendingSession.accountId, email: val("verifyEditEmailInput").trim(), phone: buildE164("signupPhoneDdi", "verifyEditPhoneInput") || pendingSession.phoneE164, sameWhatsapp: true })
+        .then(function (res) {
+          if (!res.ok || !res.data.ok) return showVerifyMsg((res.data && res.data.error) || "Erro ao atualizar.", false);
+          if (byId("verifyEditContactBox")) byId("verifyEditContactBox").classList.remove("is-open");
+          renderVerifyStage(res.data); showVerifyMsg(res.data.message || "Contato atualizado!", true);
+        }).catch(function () { showVerifyMsg("Falha ao atualizar contato.", false); });
     });
-
-    syncWhatsappMirror();
-    updateGate();
+    syncWhatsappMirror(); updateGate();
     window.SousaSignupMultichannel = { updateGate: updateGate, handleSubmit: handleSubmit };
   }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSignupMultichannel);
-  else initSignupMultichannel();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSignupMultichannel); else initSignupMultichannel();
 })();

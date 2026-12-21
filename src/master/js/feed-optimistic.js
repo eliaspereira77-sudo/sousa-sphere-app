@@ -240,14 +240,24 @@
     var api = getApi(), popList = document.getElementById("notifPopoverList");
     if (!api || !popList) return;
     clearNode(popList);
-    var totalLikes = (api.state.heroLikes || 24) + api.state.posts.reduce(function (s, p) { return s + (p.likes || 0); }, 0);
-    var grouped = [
-      { title: totalLikes + " curtidas nas suas publicações", meta: "Comunidade verificada de Itinga do Pará - PA e Dom Eliseu - PA · Agora", view: "inicio" },
-      { title: "2 novas mensagens no Sousa Messenger", meta: "Conversas ativas com WebP leve e WebRTC · Hoje", view: "mensagens" }
-    ];
+    var totalLikes = (api.state.heroLikes || 0) + api.state.posts.reduce(function (s, p) { return s + (p.likes || 0); }, 0);
+    var unreadMsgs = (api.state.messengerThreads || []).reduce(function (s, t) { return s + (Number(t && t.unread) || 0); }, 0);
+    var grouped = [];
+    if (totalLikes > 0) {
+      grouped.push({ title: totalLikes + " curtidas nas suas publicações", meta: "Interações reais registradas", view: "inicio" });
+    }
+    if (unreadMsgs > 0) {
+      grouped.push({ title: unreadMsgs + " mensagem(ns) não lida(s) no Sousa Messenger", meta: "Abra para responder", view: "mensagens" });
+    }
     (api.state.notifications || []).slice(0, 3).forEach(function (n) {
       grouped.push({ title: n.title, meta: n.detail + " · " + n.time, view: "notificacoes" });
     });
+    if (grouped.length === 0) {
+      var emptyRow = document.createElement("div"); emptyRow.className = "sc-notif-group-row";
+      var et = document.createElement("div"); et.className = "sc-notif-group-title"; et.textContent = "Nenhuma notificação nova no momento.";
+      emptyRow.appendChild(et); popList.appendChild(emptyRow);
+      return;
+    }
     grouped.forEach(function (g) {
       var row = document.createElement("div"); row.className = "sc-notif-group-row";
       var t = document.createElement("div"); t.className = "sc-notif-group-title"; t.textContent = g.title;

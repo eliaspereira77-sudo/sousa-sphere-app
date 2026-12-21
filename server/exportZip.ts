@@ -14,12 +14,18 @@ const SKIP_DIRS = new Set([
   '.api-anything',
 ]);
 
-const SKIP_EXTS = new Set(['.key', '.pem', '.keystore', '.jks']);
+const SKIP_EXTS = new Set(['.key', '.pem', '.p12', '.pfx', '.keystore', '.jks', '.tfstate']);
 
 const CHANGED_FILES = [
+  '.env.example',
+  '.gitignore',
   'DIRETRIZ_SSOT_SOUSA_SPHERE.json',
   'MANIFEST_SHA256_SOUSA_SPHERE.json',
+  'scripts/pre-commit-hook.sh',
+  'scripts/pre-push-hook.sh',
+  'scripts/sousa_api_anything_bridge.py',
   'scripts/sousa_defensive_gate.py',
+  'scripts/sousa_golive_cleanup.mjs',
   'scripts/backup_e_publicar_sousa_sphere.sh',
   'scripts/skills/sousa-sphere-backup-publish/SKILL.md',
   'server.ts',
@@ -58,6 +64,7 @@ function crc32(buf: Buffer): number {
 function isSafeExportFile(name: string): boolean {
   const lower = name.toLowerCase();
   if (lower.startsWith('.env') && lower !== '.env.example') return false;
+  if (lower === '.npmrc' || lower.startsWith('id_rsa') || lower.startsWith('id_ed25519')) return false;
   if (lower.includes('secret') || lower.includes('credentials')) return false;
   for (const ext of SKIP_EXTS) {
     if (lower.endsWith(ext)) return false;

@@ -68,7 +68,7 @@ interface LivePreviewFrameProps {
   onRequestInstall?: () => void;
   onOpenMaps?: () => void;
   onOpenSousaIA?: () => void;
-  onOpenAuth?: () => void;
+  onOpenAuth?: (tab?: 'signup' | 'login') => void;
   onSaveProfileFirestore?: (payload: Record<string, unknown>) => void;
   onRequestProfileHydration?: () => void;
   onCloseUserAccount?: (payload: Record<string, unknown>) => void;
@@ -318,7 +318,7 @@ interface ContentWindowHookOptions {
   onRequestInstall?: () => void;
   onOpenMaps?: () => void;
   onOpenSousaIA?: () => void;
-  onOpenAuth?: () => void;
+  onOpenAuth?: (tab?: 'signup' | 'login') => void;
   onOpenAudit?: () => void;
   onSaveProfileFirestore?: (payload: Record<string, unknown>) => void;
   onRequestProfileHydration?: () => void;
@@ -521,7 +521,8 @@ function useIframeContentWindowLogs({
       }
 
       if (data.type === 'open-auth-modal') {
-        onOpenAuth?.();
+        const requestedTab = data.tab === 'login' ? 'login' : 'signup';
+        onOpenAuth?.(requestedTab);
         return;
       }
 

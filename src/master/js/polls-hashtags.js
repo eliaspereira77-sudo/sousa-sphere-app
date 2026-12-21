@@ -294,10 +294,6 @@
   function initPollsAndHashtags() {
     var api = getApi();
     if (!api) return;
-    var p0 = api.state.posts[0];
-    if (p0 && !p0.pinned && String(p0.id || "").indexOf("post-founder-") !== 0 && String(p0.content || "").indexOf("#") === -1) {
-      p0.content += " #SOUSASphere #ItingaDoPará #SoberaniaDigital";
-    }
     ["pollThemeSelect", "hashtagThemeSelect"].forEach(function (id) {
       var sel = document.getElementById(id);
       if (!sel || sel.options.length > 0) return;

@@ -7,6 +7,11 @@ import {
   type SocialAuthProviderKey,
 } from '../lib/firebase';
 import { safeSessionSet } from '../lib/safeStorage';
+import {
+  saveSignupProfileLocally,
+  SOUSA_CURRENT_USER_KEY,
+  SOUSA_PROFILES_KEY,
+} from '../lib/signupLocalStore';
 import { evaluateDob, SousaDobCalendar, type SousaDobValue } from './SousaDobCalendar';
 import { SousaEmblem } from './SousaEmblem';
 import {
@@ -35,6 +40,7 @@ interface SousaAuthModalProps {
   open: boolean;
   onClose: () => void;
   authUser: User | null;
+  initialTab?: 'signup' | 'login';
   onAuthComplete?: (payload: AuthFormSuccessPayload) => void;
   onContinueAsGuest?: () => void;
 }
@@ -83,12 +89,14 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
   open,
   onClose,
   authUser,
+  initialTab = 'signup',
   onAuthComplete,
   onContinueAsGuest,
 }) => {
-  const [tab, setTab] = useState<'signup' | 'login'>('signup');
+  const [tab, setTab] = useState<'signup' | 'login'>(initialTab);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [recoveryEmail, setRecoveryEmail] = useState('');
   const [emailCheck, setEmailCheck] = useState<{
     checked: string;
     available: boolean;
@@ -103,6 +111,9 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
   const [dob, setDob] = useState<SousaDobValue>(() => evaluateDob(15, 5, 1995));
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [gender, setGender] = useState<'' | 'feminino' | 'masculino' | 'personalizado'>('');
   const [profileMode, setProfileMode] = useState<'hybrid' | 'human' | 'ai'>('hybrid');
   const [city, setCity] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -114,7 +125,16 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const normalizedEmail = email.trim().toLowerCase();
+  const normalizedRecoveryEmail = recoveryEmail.trim().toLowerCase();
   const isEmailFormatValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizedEmail);
+  const isRecoveryEmailValid =
+    !normalizedRecoveryEmail ||
+    (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizedRecoveryEmail) &&
+      normalizedRecoveryEmail !== normalizedEmail);
+
+  useEffect(() => {
+    if (open) setTab(initialTab);
+  }, [open, initialTab]);
 
   useEffect(() => {
     if (!open || tab !== 'signup') return;
@@ -144,7 +164,16 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: normalizedEmail }),
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => null);
+        if (res.status === 404 || !data || typeof data.available !== 'boolean') {
+          setEmailCheck({
+            checked: normalizedEmail,
+            available: true,
+            busy: false,
+            reason: 'E-mail validado localmente.',
+          });
+          return;
+        }
         setEmailCheck({
           checked: normalizedEmail,
           available: Boolean(data.available),
@@ -156,7 +185,7 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
           checked: normalizedEmail,
           available: true,
           busy: false,
-          reason: 'Formato validado.',
+          reason: 'E-mail validado localmente.',
         });
       }
     }, 320);
@@ -167,6 +196,19 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
   const waDigits = (sameWhatsapp ? phone : whatsapp).replace(/\D/g, '');
   const isPasswordValid =
     password.length >= 8 && /[^\d\s]/.test(password) && /\d/.test(password);
+  const passwordStrength = useMemo(() => {
+    let score = 0;
+    if (password.length >= 8) score += 1;
+    if (/[A-Za-z]/.test(password) && /\d/.test(password)) score += 1;
+    if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score += 1;
+    if (/[^A-Za-z0-9\s]/.test(password) || password.length >= 12) score += 1;
+    const labels = ['—', 'Fraca', 'Razoável', 'Boa', 'Forte'];
+    const colors = ['bg-slate-200', 'bg-red-600', 'bg-amber-500', 'bg-blue-600', 'bg-emerald-600'];
+    const textColors = ['text-slate-500', 'text-red-700', 'text-amber-700', 'text-blue-700', 'text-emerald-700'];
+    return { score, label: labels[score], barColor: colors[score], textColor: textColors[score] };
+  }, [password]);
+
+  const isPasswordMatch = confirmPassword.length > 0 && confirmPassword === password;
 
   const canSubmitSignup = useMemo(() => {
     const emailOk =
@@ -176,13 +218,15 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
     return (
       isFullNameValid(fullName) &&
       emailOk &&
+      isRecoveryEmailValid &&
       phoneDigits.length >= minPhone &&
       waDigits.length >= minWa &&
       dob.valid &&
       isPasswordValid &&
+      isPasswordMatch &&
       termsAccepted
     );
-  }, [fullName, isEmailFormatValid, emailCheck, normalizedEmail, phoneDdi, waDdi, sameWhatsapp, phoneDigits, waDigits, dob.valid, isPasswordValid, termsAccepted]);
+  }, [fullName, isEmailFormatValid, isRecoveryEmailValid, emailCheck, normalizedEmail, phoneDdi, waDdi, sameWhatsapp, phoneDigits, waDigits, dob.valid, isPasswordValid, isPasswordMatch, termsAccepted]);
 
   if (!open) return null;
 
@@ -243,21 +287,63 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
       return;
     }
     setBusy(true);
+    const acceptedAt = new Date().toISOString();
+    const phoneE164 = `${phoneDdi}${phoneDigits}`;
+    const waE164 = sameWhatsapp ? phoneE164 : `${waDdi}${waDigits}`;
+    const saveLocallyFallback = async () => {
+      const saved = await saveSignupProfileLocally({
+        fullName: fullName.trim(),
+        email: normalizedEmail,
+        recoveryEmail: normalizedRecoveryEmail || undefined,
+        phone: phoneE164,
+        whatsapp: waE164,
+        sameWhatsapp,
+        birthDateIso: dob.iso,
+        age: dob.age,
+        password,
+        gender: gender || undefined,
+        city: city.trim() || 'Comunidade Global',
+        profileMode,
+        versao_termos: SOUSA_TERMS_VERSION,
+        data_aceite_utc: acceptedAt,
+      });
+      if (!saved.ok) {
+        setErrorMsg(saved.error);
+        return;
+      }
+      persistSignupSession(acceptedAt);
+      setSuccessMsg(
+        `Cadastro salvo localmente com sucesso (${saved.profile.username}) em "${SOUSA_PROFILES_KEY}" e "${SOUSA_CURRENT_USER_KEY}"!`
+      );
+      onAuthComplete?.({
+        name: saved.profile.fullName,
+        emailOrPhone: saved.profile.email,
+        recoveryEmail: saved.profile.recoveryEmail || undefined,
+        city: saved.profile.city,
+        profileMode: saved.profile.profileMode,
+        provider: 'Cadastro Local (localStorage)',
+        termos_aceitos: true,
+        versao_termos: SOUSA_TERMS_VERSION,
+        data_aceite_utc: acceptedAt,
+        termos_versao: SOUSA_TERMS_VERSION,
+        termos_aceito_em: acceptedAt,
+        birthDateIso: dob.iso,
+      });
+    };
     try {
-      const acceptedAt = new Date().toISOString();
-      const phoneE164 = `${phoneDdi}${phoneDigits}`;
-      const waE164 = sameWhatsapp ? phoneE164 : `${waDdi}${waDigits}`;
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           fullName: fullName.trim(),
           email: normalizedEmail,
+          recoveryEmail: normalizedRecoveryEmail || undefined,
           phone: phoneE164,
           whatsapp: waE164,
           sameWhatsapp,
           birthDateIso: dob.iso,
           password,
+          gender: gender || undefined,
           city: city.trim() || 'Comunidade Global',
           profileMode,
           termos_aceitos: true,
@@ -265,14 +351,18 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
           data_aceite_utc: acceptedAt,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+      if (res.status === 404 || !data) {
+        await saveLocallyFallback();
+        return;
+      }
       if (!res.ok || !data.ok) {
         setErrorMsg(data.error || 'Não foi possível criar sua conta.');
         return;
       }
       setVerifySession(data);
     } catch {
-      setErrorMsg('Falha de conexão com o servidor de cadastro.');
+      await saveLocallyFallback();
     } finally {
       setBusy(false);
     }
@@ -529,7 +619,7 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
                         onChange={(e) => setSameWhatsapp(e.target.checked)}
                         className="h-4 w-4 accent-[#0A1642]"
                       />
-                      <span>Este número também é WhatsApp (canal prioritário)</span>
+                      <span>Mesmo número do telefone (WhatsApp prioritário)</span>
                     </label>
                     {!sameWhatsapp && (
                       <div className="mt-2 flex gap-2">
@@ -562,30 +652,19 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
                     )}
                   </div>
 
-                  {/* CAMPO 5: DATA DE NASCIMENTO COM CALENDÁRIO INTERATIVO */}
+                  {/* CAMPO 5: NOVA SENHA COM OLHO + INDICADOR DE FORÇA */}
                   <div>
-                    <label className="mb-1 flex items-center gap-1.5 text-xs font-extrabold text-[#0A1642]">
-                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#0A1642] text-[10px] text-[#FFD700]">
-                        5
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <label className="flex items-center gap-1.5 text-xs font-extrabold text-[#0A1642]">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#0A1642] text-[10px] text-[#FFD700]">
+                          5
+                        </span>
+                        Nova senha
+                      </label>
+                      <span className={`text-[11px] font-extrabold ${passwordStrength.textColor}`}>
+                        Força: {passwordStrength.label}
                       </span>
-                      Data de Nascimento (Calendário Interativo)
-                    </label>
-                    <SousaDobCalendar
-                      day={dob.day}
-                      month={dob.month}
-                      year={dob.year}
-                      onChange={setDob}
-                    />
-                  </div>
-
-                  {/* CAMPO 6: SENHA COM OLHO EXIBIR/OCULTAR */}
-                  <div>
-                    <label className="mb-1 flex items-center gap-1.5 text-xs font-extrabold text-[#0A1642]">
-                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#0A1642] text-[10px] text-[#FFD700]">
-                        6
-                      </span>
-                      Senha
-                    </label>
+                    </div>
                     <div className="relative">
                       <input
                         type={showPassword ? 'text' : 'password'}
@@ -605,6 +684,16 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
+                    <div className="mt-1.5 grid grid-cols-4 gap-1.5" aria-label="Indicador de força da senha">
+                      {[1, 2, 3, 4].map((lvl) => (
+                        <span
+                          key={lvl}
+                          className={`h-1.5 rounded-full transition-colors ${
+                            passwordStrength.score >= lvl ? passwordStrength.barColor : 'bg-slate-200'
+                          }`}
+                        />
+                      ))}
+                    </div>
                     <p
                       className={`mt-1 text-[11px] font-semibold ${
                         password && isPasswordValid ? 'text-emerald-700' : 'text-slate-500'
@@ -613,6 +702,133 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
                       {password && isPasswordValid
                         ? 'Senha forte aprovada.'
                         : 'Requisitos mínimos: 8 caracteres, contendo letra e número.'}
+                    </p>
+                  </div>
+
+                  {/* CONFIRMAÇÃO DE SENHA */}
+                  <div>
+                    <label
+                      htmlFor="modalConfirmPassword"
+                      className="mb-1 block text-xs font-extrabold text-[#0A1642]"
+                    >
+                      Confirmação de senha
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="modalConfirmPassword"
+                        type={showConfirmPassword ? 'text' : 'password'}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Repita sua senha exatamente igual"
+                        autoComplete="new-password"
+                        required
+                        className="h-11 w-full rounded-lg border border-slate-300 bg-white pr-12 pl-3 text-sm text-[#0A1642] focus:border-[#0A1642] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword((v) => !v)}
+                        aria-label={showConfirmPassword ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'}
+                        className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[#0A1642] hover:bg-slate-100"
+                      >
+                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                    {confirmPassword.length > 0 && (
+                      <p
+                        className={`mt-1 text-[11px] font-semibold ${
+                          isPasswordMatch ? 'text-emerald-700' : 'text-red-700'
+                        }`}
+                      >
+                        {isPasswordMatch ? 'As senhas coincidem.' : 'As senhas não coincidem.'}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* CAMPO 6: DATA DE NASCIMENTO COM CALENDÁRIO INTERATIVO */}
+                  <div>
+                    <label className="mb-1 flex items-center gap-1.5 text-xs font-extrabold text-[#0A1642]">
+                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#0A1642] text-[10px] text-[#FFD700]">
+                        6
+                      </span>
+                      Data de nascimento (Dia · Mês · Ano)
+                    </label>
+                    <SousaDobCalendar
+                      day={dob.day}
+                      month={dob.month}
+                      year={dob.year}
+                      onChange={setDob}
+                    />
+                  </div>
+
+                  {/* GÊNERO (OPCIONAL — 3 CARTÕES) */}
+                  <fieldset>
+                    <legend className="mb-1.5 text-xs font-extrabold text-[#0A1642]">
+                      Gênero <span className="font-semibold text-slate-500">(opcional)</span>
+                    </legend>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                      {(
+                        [
+                          ['feminino', 'Feminino'],
+                          ['masculino', 'Masculino'],
+                          ['personalizado', 'Personalizado / Prefiro não informar'],
+                        ] as const
+                      ).map(([val, lbl]) => {
+                        const checked = gender === val;
+                        return (
+                          <label
+                            key={val}
+                            className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-bold transition ${
+                              checked
+                                ? 'border-[#0A1642] bg-[#FFFDF2] text-[#0A1642] ring-1 ring-[#FFD700]'
+                                : 'border-slate-300 bg-white text-[#0A1642] hover:bg-slate-50'
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name="modalGender"
+                              value={val}
+                              checked={checked}
+                              onChange={() => setGender(val)}
+                              className="h-4 w-4 shrink-0 accent-[#0A1642]"
+                            />
+                            <span className="leading-tight">{lbl}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+
+                  {/* E-MAIL DE RECUPERAÇÃO (OPCIONAL) */}
+                  <div>
+                    <label
+                      htmlFor="modalRecoveryEmail"
+                      className="mb-1 block text-xs font-extrabold text-[#0A1642]"
+                    >
+                      E-mail de recuperação <span className="font-semibold text-slate-500">(opcional)</span>
+                    </label>
+                    <input
+                      id="modalRecoveryEmail"
+                      type="email"
+                      value={recoveryEmail}
+                      onChange={(e) => setRecoveryEmail(e.target.value)}
+                      placeholder="reserva@seudominio.com"
+                      autoComplete="email"
+                      className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-[#0A1642] focus:border-[#0A1642] focus:outline-none"
+                    />
+                    <p
+                      className={`mt-1 text-[11px] font-semibold ${
+                        !normalizedRecoveryEmail
+                          ? 'text-slate-500'
+                          : isRecoveryEmailValid
+                            ? 'text-emerald-700'
+                            : 'text-red-700'
+                      }`}
+                    >
+                      {!normalizedRecoveryEmail
+                        ? 'Usado apenas para recuperação segura da conta.'
+                        : isRecoveryEmailValid
+                          ? 'E-mail de recuperação validado.'
+                          : 'Informe um e-mail válido e diferente do principal.'}
                     </p>
                   </div>
 
@@ -698,10 +914,23 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
                   <button
                     type="submit"
                     disabled={busy || !canSubmitSignup}
-                    className="h-12 w-full rounded-xl bg-gradient-to-r from-[#0E3399] to-[#1D58DB] text-sm font-extrabold text-white shadow-sm hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
+                    className="h-12 w-full rounded-xl border-2 border-[#FFD700] bg-[#0A1642] text-sm font-black tracking-wide text-[#FFD700] shadow-md hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
                   >
-                    {busy ? 'Enviando confirmação...' : 'Concluir Cadastro e Verificar Conta'}
+                    {busy ? 'Enviando confirmação...' : 'Cadastre-se'}
                   </button>
+
+                  <div className="text-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTab('login');
+                        setErrorMsg(null);
+                      }}
+                      className="rounded-lg px-2 py-1 text-xs font-semibold text-[#0A1642] underline hover:bg-slate-100"
+                    >
+                      Já tem uma conta? <strong>Entrar</strong>
+                    </button>
+                  </div>
 
                   <div className="pt-1">
                     <div className="mb-2 text-[11px] font-bold text-slate-600">

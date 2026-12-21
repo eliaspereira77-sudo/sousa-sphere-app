@@ -53,6 +53,7 @@ import jsSpherePulse from '../master/js/sphere-pulse.js?raw';
 import jsSphereSyncAgent from '../master/js/sphere-sync-agent.js?raw';
 import jsEnciclopediaViva from '../master/js/enciclopedia-viva.js?raw';
 import jsSignupDobCalendar from '../master/js/signup-dob-calendar.js?raw';
+import jsSignupLocalStore from '../master/js/signup-local-store.js?raw';
 import jsSignupMultichannel from '../master/js/signup-multichannel.js?raw';
 import jsVitrineSoberana from '../master/js/vitrine-soberana.js?raw';
 import jsSessionRoleFilter from '../master/js/session-role-filter.js?raw';
@@ -201,6 +202,7 @@ const MODULAR_ASSETS: Array<{ name: string; content: string }> = [
   { name: 'sphere-sync-agent.js', content: jsSphereSyncAgent },
   { name: 'enciclopedia-viva.js', content: jsEnciclopediaViva },
   { name: 'signup-dob-calendar.js', content: jsSignupDobCalendar },
+  { name: 'signup-local-store.js', content: jsSignupLocalStore },
   { name: 'signup-multichannel.js', content: jsSignupMultichannel },
   { name: 'vitrine-soberana.js', content: jsVitrineSoberana },
   { name: 'session-role-filter.js', content: jsSessionRoleFilter },

@@ -133,10 +133,11 @@ export function registerAuthSignupRoutes(app: express.Express, onVerifiedSync?: 
         { order: 2, key: 'email', label: 'E-mail', rule: 'email_format_and_unique' },
         { order: 3, key: 'phone', label: 'Telefone', rule: 'ddi_ddd_e164_mask' },
         { order: 4, key: 'whatsapp', label: 'WhatsApp', rule: 'default_same_as_phone_switch' },
-        { order: 5, key: 'birthDateIso', label: 'Data de Nascimento', rule: 'custom_calendar_day_month_year_arrows_eca_lgpd_13_120' },
-        { order: 6, key: 'password', label: 'Senha', rule: 'min_8_chars_letter_digit_eye_toggle' },
-        { order: 7, key: 'recoveryEmail', label: 'E-mail de Segurança', rule: 'optional_valid_email_distinct' },
-        { order: 8, key: 'telegram', label: 'Telegram', rule: 'optional_handle_or_phone' },
+        { order: 5, key: 'password', label: 'Nova senha', rule: 'min_8_chars_letter_digit_eye_toggle_strength_meter' },
+        { order: 6, key: 'birthDateIso', label: 'Data de Nascimento', rule: 'custom_calendar_day_month_year_arrows_eca_lgpd_13_120' },
+        { order: 7, key: 'gender', label: 'Gênero', rule: 'optional_feminino_masculino_personalizado' },
+        { order: 8, key: 'recoveryEmail', label: 'E-mail de Segurança', rule: 'optional_valid_email_distinct' },
+        { order: 9, key: 'telegram', label: 'Telegram', rule: 'optional_handle_or_phone' },
       ],
       endpoints: {
         checkEmail: 'POST /api/auth/check-email',
@@ -176,6 +177,9 @@ export function registerAuthSignupRoutes(app: express.Express, onVerifiedSync?: 
     const city = String(body.city || 'Comunidade Global').replace(/[<>]/g, '').trim().slice(0, 90) || 'Comunidade Global';
     const rawMode = String(body.profileMode || 'human');
     const profileMode: 'hybrid' | 'human' | 'ai' = rawMode === 'hybrid' || rawMode === 'ai' ? rawMode : 'human';
+    const rawGender = String(body.gender || '').toLowerCase();
+    const gender: PendingAccountRecord['gender'] =
+      rawGender === 'feminino' || rawGender === 'masculino' || rawGender === 'personalizado' ? rawGender : undefined;
 
     if (!isValidFullName(fullName)) { res.status(400).json({ ok: false, field: 'fullName', error: 'Informe Nome e Sobrenome (mínimo 2 palavras em qualquer idioma).' }); return; }
     if (!isValidEmail(email)) { res.status(400).json({ ok: false, field: 'email', error: 'Informe um endereço de e-mail válido.' }); return; }
@@ -196,7 +200,7 @@ export function registerAuthSignupRoutes(app: express.Express, onVerifiedSync?: 
       id: `usr_${crypto.randomBytes(10).toString('hex')}`,
       fullName, email, phoneE164, whatsappE164, sameWhatsapp, birthDateIso,
       ageAtSignup: birthCheck.age, passwordSalt, passwordHash, city,
-      recoveryEmail: recoveryEmail || undefined, telegram: telegram || undefined, profileMode,
+      recoveryEmail: recoveryEmail || undefined, telegram: telegram || undefined, gender, profileMode,
       termosAceitos: true, versaoTermos: SOUSA_LEGAL_VERSION,
       dataAceiteUtc: String(body.data_aceite_utc || nowIso),
       verified: false, verifiedAtUtc: null, verifiedChannel: null,

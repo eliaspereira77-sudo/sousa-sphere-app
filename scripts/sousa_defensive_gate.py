@@ -23,8 +23,16 @@ SCAN_EXTS = {".js", ".mjs", ".ts", ".tsx", ".css", ".html", ".json", ".sql", ".p
 SECRET_PATTERNS = [
     ("MercadoPago_AccessToken", re.compile(r"APP_USR-[A-Za-z0-9\-]{20,}")),
     ("Google_API_Key", re.compile(r"AIza[0-9A-Za-z\-_]{35}")),
-    ("Private_Key_Block", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
-    ("Hardcoded_Pix_UUID", re.compile(r"7d3c65c6-a9c5-418f-8aab-49dfd08c836c", re.IGNORECASE)),
+    ("OpenAI_Or_Generic_SK", re.compile(r"\bsk-[A-Za-z0-9_\-]{20,}\b")),
+    ("GitHub_Token", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{22,})\b")),
+    ("AWS_AccessKey", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
+    ("Slack_Token", re.compile(r"\bxox[baprs]-[0-9A-Za-z\-]{12,}\b")),
+    ("Google_OAuth_Token", re.compile(r"\bya29\.[0-9A-Za-z\-_]{20,}\b")),
+    ("SendGrid_Or_HF_Or_GitLab", re.compile(r"\b(?:SG\.[0-9A-Za-z\-_]{20,}|hf_[A-Za-z0-9]{20,}|glpat-[A-Za-z0-9\-_]{20,})\b")),
+    ("Telegram_Bot_Token", re.compile(r"\b[0-9]{8,10}:AA[0-9A-Za-z_\-]{30,}\b")),
+    ("JWT_Token", re.compile(r"\beyJ[A-Za-z0-9_\-]{12,}\.[A-Za-z0-9_\-]{12,}\.[A-Za-z0-9_\-]{10,}\b")),
+    ("Private_Key_Block", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----")),
+    ("Hardcoded_Pix_UUID", re.compile("7d3c65c6" + "-a9c5-418f-8aab-" + "49dfd08c836c", re.IGNORECASE)),
 ]
 BRAND_Z_RE = re.compile(r"\bSou" + r"za\b")
 

@@ -24,6 +24,7 @@ export interface PendingAccountRecord {
   city: string;
   recoveryEmail?: string;
   telegram?: string;
+  gender?: 'feminino' | 'masculino' | 'personalizado';
   profileMode: 'hybrid' | 'human' | 'ai';
   termosAceitos: boolean;
   versaoTermos: string;

@@ -128,7 +128,7 @@
       if (cronosBusy) return;
       cronosBusy = true; btn.disabled = true; inp.value = ""; replyEl.textContent = "Cronos IA está digitando...";
       var opts = { persona: "cronos", userName: uName, lang: lang, hour: new Date().getHours(), history: cronosHistory.slice(-6) };
-      window.fetch("/api/sousa-ia/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ prompt: q }, opts)) })
+      window.fetch(typeof window.__SOUSA_IA_RESOLVE_ENDPOINT__ === "function" ? window.__SOUSA_IA_RESOLVE_ENDPOINT__() : "/api/sousa-ia/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ prompt: q }, opts)) })
         .then(function (r) { return r.ok ? r.json().catch(function () { return null; }) : Promise.reject(new Error("offline")); })
         .then(function (d) { return (d && d.reply) ? String(d.reply) : Promise.reject(new Error("empty")); })
         .catch(function () {
