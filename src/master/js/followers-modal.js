@@ -97,14 +97,25 @@
     return { followers: Object.keys(b.followers).length, following: Object.keys(b.following).length };
   }
 
+  function applyCountLabels(followers, following) {
+    var label = "Seguidores (" + followers + ") · Seguindo (" + following + ")";
+    var menuCount = document.getElementById("menuFollowersCount");
+    if (menuCount) menuCount.textContent = label;
+    var topText = document.getElementById("topProfileFollowersText");
+    if (topText) topText.textContent = label;
+    else {
+      var topBtn = document.getElementById("topProfileFollowersCounter");
+      if (topBtn) topBtn.textContent = label;
+    }
+  }
+
   function pushCountsToStateAndUi(store) {
     var activeKind = getActiveUserKind(), c = getCounts(store, activeKind), api = getApi();
     if (api && api.state && api.state.activeUser) {
       api.state.activeUser.followersCount = c.followers;
       api.state.activeUser.followingCount = c.following;
     }
-    var menuCount = document.getElementById("menuFollowersCount");
-    if (menuCount) menuCount.textContent = "Seguidores (" + c.followers + ") · Seguindo (" + c.following + ")";
+    applyCountLabels(c.followers, c.following);
     renderConnectionsTab(store, activeKind);
     document.dispatchEvent(new CustomEvent("sousa:follow-counts-synced", { detail: { profileKind: activeKind, followers: c.followers, following: c.following } }));
   }
@@ -278,9 +289,15 @@
     syncLegacyFollowing(store); pushCountsToStateAndUi(store);
     var btnMenu = document.getElementById("btnMenuFollowers");
     if (btnMenu) btnMenu.addEventListener("click", function () { openModal("followers", getActiveUserKind()); });
+    var btnTop = document.getElementById("topProfileFollowersCounter");
+    if (btnTop) btnTop.addEventListener("click", function () { window.SousaFollowers.open("followers", getActiveUserKind()); });
     window.addEventListener("message", function (event) {
       var d = event && event.data;
       if (d && d.source === "sousa-sphere-host" && d.type === "social-connections-hydrated") hydrateFromHost(d.payload && d.payload.records);
+    });
+    document.addEventListener("sousa:follow-counts-synced", function (ev) {
+      var d = (ev && ev.detail) || {};
+      if (typeof d.followers === "number" && typeof d.following === "number") applyCountLabels(d.followers, d.following);
     });
     document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && modalEl && modalEl.classList.contains("is-open")) closeModal(); });
     document.addEventListener("sousa:profile-updated", function () { pushCountsToStateAndUi(readStore()); });
