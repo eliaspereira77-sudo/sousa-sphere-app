@@ -1,4 +1,4 @@
-import tailwindcss from '@tailwindcss/vite';
+﻿import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
@@ -22,8 +22,8 @@ function walkFiles(dir: string, out: string[] = []): string[] {
 }
 
 /**
- * Plugin SSOT Regra 0800 (zero dependências externas):
- * Pré-comprime artefatos de produção em Brotli (qualidade máxima 11) + fallback Gzip (nível 9).
+ * Plugin SSOT Regra 0800 (zero dependÃªncias externas):
+ * PrÃ©-comprime artefatos de produÃ§Ã£o em Brotli (qualidade mÃ¡xima 11) + fallback Gzip (nÃ­vel 9).
  */
 function sousaRegra0800BrotliPlugin(): Plugin {
   return {
@@ -60,7 +60,7 @@ function sousaRegra0800BrotliPlugin(): Plugin {
 }
 
 /**
- * Minificação leve do index.html em build de produção (remove comentários e espaços entre tags).
+ * MinificaÃ§Ã£o leve do index.html em build de produÃ§Ã£o (remove comentÃ¡rios e espaÃ§os entre tags).
  */
 function sousaMinifyIndexHtmlPlugin(): Plugin {
   return {
@@ -77,6 +77,7 @@ function sousaMinifyIndexHtmlPlugin(): Plugin {
 
 export default defineConfig(() => {
   return {
+    base: '/sousa-sphere-app/',
     plugins: [
       react(),
       tailwindcss(),
@@ -92,10 +93,10 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'SOUSA Sphere — Os 10 Mundos em Uma Esfera Soberana',
+          name: 'SOUSA Sphere â€” Os 10 Mundos em Uma Esfera Soberana',
           short_name: 'SOUSA Sphere',
           description:
-            'Rede social soberana do ecossistema SOUSA 2.0 (sousasphere.com · Regra 0800), consolidada na Filosofia Grega, no Direito Romano e na Tradição Judaico-Cristã.',
+            'Rede social soberana do ecossistema SOUSA 2.0 (sousasphere.com Â· Regra 0800), consolidada na Filosofia Grega, no Direito Romano e na TradiÃ§Ã£o Judaico-CristÃ£.',
           theme_color: '#0A1642',
           background_color: '#FFFFFF',
           display: 'standalone',
@@ -180,7 +181,7 @@ export default defineConfig(() => {
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
+      // Do not modifyâ€”file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
