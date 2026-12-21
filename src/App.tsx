@@ -668,7 +668,6 @@ function AuditorApp() {
       return;
     }
     if (!authUser && !isLocalPreviewHost) {
-      dispatchToIframe('enter-guest-mode', { source: 'public-production-guard' });
       return;
     }
     const bestPhoto = (cloudProfile?.photoUrl || localUserPhoto || authUser?.photoURL || '').trim();

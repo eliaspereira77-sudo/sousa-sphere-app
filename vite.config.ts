@@ -1,4 +1,4 @@
-﻿import tailwindcss from '@tailwindcss/vite';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
@@ -92,7 +92,7 @@ export default defineConfig(() => {
           'pwa-maskable-512x512.png',
         ],
         manifest: {
-          id: '/',
+          id: '/sousa-sphere-app/',
           name: 'SOUSA Sphere â€” Os 10 Mundos em Uma Esfera Soberana',
           short_name: 'SOUSA Sphere',
           description:
@@ -100,12 +100,12 @@ export default defineConfig(() => {
           theme_color: '#0A1642',
           background_color: '#FFFFFF',
           display: 'standalone',
-          start_url: '/',
-          scope: '/',
+          start_url: '/sousa-sphere-app/',
+          scope: '/sousa-sphere-app/',
           icons: [
-            {src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any'},
-            {src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any'},
-            {src: '/pwa-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'},
+            {src: './pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any'},
+            {src: './pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any'},
+            {src: './pwa-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'},
           ],
         },
         workbox: {
