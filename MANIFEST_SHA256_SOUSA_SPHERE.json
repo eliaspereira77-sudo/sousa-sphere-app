@@ -1,7 +1,7 @@
 {
   "schema": "SOUSA_SPHERE_CHECKPOINT_MANIFEST_V1",
   "status": "STANDBY_PRIVADO_BLINDADO",
-  "generated_at_utc": "2026-12-21T14:08:22.168761+00:00",
+  "generated_at_utc": "2026-12-21T14:20:31.200710+00:00",
   "founder": "Elias Pereira de Sousa (#001)",
   "total_files": 144,
   "files_sha256": {
@@ -48,7 +48,7 @@
     "server/sousaAiCarousel.ts": "51e18a53f93123ea22b6dfb97aa00b9a50ca7a100ce87ed51d03bb2d5ddcd06f",
     "server.ts": "549aaca8737a58a8785933425c99a87d3d95ea9b204f99e861bc1636fdfc9369",
     "shared/sousa_hospitality_ssot.js": "50bb2d7f168ab86c4f56361078afaf81cae3d9e11db2edace643df5ed07fbdda",
-    "src/App.tsx": "900a5ad7c39256e96a8136a9f55448632f5a9c75472122f87c5712d0dee4c621",
+    "src/App.tsx": "bf8dc041ee53e02c702bf619347536b134171ed0328779a0412857f38faad7ce",
     "src/components/ErrorBoundary.tsx": "724d5547cc9256afc6a43d79ef1066cfb3ff5c960921342bab39e821f24c19bb",
     "src/components/FindingsList.tsx": "641cc06ee11d12cedbc107139711355e346a9948cd0edd72f0d93bf427aaea05",
     "src/components/GlobalFileSearchBar.tsx": "b8e7495a09b861479baadb11338e4c41b8a66ed7461819fb7a20559c5e5b9805",

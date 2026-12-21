@@ -672,6 +672,13 @@ function AuditorApp() {
       const pending = pendingAuthSyncRef.current;
       pendingAuthSyncRef.current = null;
       dispatchToIframe('auth-profile-synced', { ...pending });
+      if (authUser && authUser.emailVerified) {
+        void fetchUserSocialConnections(authUser.uid)
+          .then((records) => {
+            dispatchToIframe('social-connections-hydrated', { records });
+          })
+          .catch(() => {});
+      }
       return;
     }
     if (localSessionUser && !authUser) {
