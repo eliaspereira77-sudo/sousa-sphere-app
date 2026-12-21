@@ -19,7 +19,7 @@ import {
   type ConfirmationResult,
   type User,
 } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore, type Firestore } from 'firebase/firestore';
+import { doc, getDocFromServer, getFirestore, serverTimestamp, setDoc, type Firestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 let appInstance: FirebaseApp | null = null;
@@ -174,15 +174,35 @@ export async function registerWithEmailForm(params: {
   lastName: string;
   email: string;
   password: string;
+  city?: string;
+  profileMode?: 'hybrid' | 'human' | 'ai';
 }): Promise<User> {
   const credential = await createUserWithEmailAndPassword(
     requireAuth(),
-    params.email,
+    params.email.trim().toLowerCase(),
     params.password
   );
   const displayName = `${params.firstName.trim()} ${params.lastName.trim()}`.trim();
   if (displayName) {
     await updateProfile(credential.user, { displayName });
+  }
+  // Arquivo de contas na nuvem: perfil no Firestore (users/{uid}).
+  // A senha nunca é gravada aqui — quem guarda a credencial, com hash, é o Firebase Auth.
+  if (db) {
+    try {
+      await setDoc(doc(db, 'users', credential.user.uid), {
+        uid: credential.user.uid,
+        displayName: displayName || credential.user.email || 'Membro SOUSA Sphere',
+        email: credential.user.email || params.email.trim().toLowerCase(),
+        city: params.city?.trim() || 'Comunidade Global',
+        profileMode: params.profileMode || 'hybrid',
+        accountKind: 'personal',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } catch (err) {
+      console.warn('[SOUSA SPHERE] Conta criada no Auth; perfil no Firestore pendente:', err);
+    }
   }
   return credential.user;
 }

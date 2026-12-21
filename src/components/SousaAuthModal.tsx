@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { CheckCircle2, Eye, EyeOff, FileText, Lock, Shield, X } from 'lucide-react';
 import {
+  registerWithEmailForm,
   signInWithEmailForm,
   signInWithProvider,
   type SocialAuthProviderKey,
@@ -288,40 +289,28 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
     }
     setBusy(true);
     const acceptedAt = new Date().toISOString();
-    const phoneE164 = `${phoneDdi}${phoneDigits}`;
-    const waE164 = sameWhatsapp ? phoneE164 : `${waDdi}${waDigits}`;
-    const saveLocallyFallback = async () => {
-      const saved = await saveSignupProfileLocally({
-        fullName: fullName.trim(),
+    try {
+      // Fonte única de contas: Firebase Auth (nuvem) + perfil no Firestore.
+      // A senha é guardada pelo Firebase Auth com hash — nunca em texto puro,
+      // nunca só no localStorage deste navegador.
+      const parts = fullName.trim().split(/\s+/);
+      const user = await registerWithEmailForm({
+        firstName: parts[0] || '',
+        lastName: parts.slice(1).join(' '),
         email: normalizedEmail,
-        recoveryEmail: normalizedRecoveryEmail || undefined,
-        phone: phoneE164,
-        whatsapp: waE164,
-        sameWhatsapp,
-        birthDateIso: dob.iso,
-        age: dob.age,
         password,
-        gender: gender || undefined,
         city: city.trim() || 'Comunidade Global',
         profileMode,
-        versao_termos: SOUSA_TERMS_VERSION,
-        data_aceite_utc: acceptedAt,
       });
-      if (!saved.ok) {
-        setErrorMsg(saved.error);
-        return;
-      }
       persistSignupSession(acceptedAt);
-      setSuccessMsg(
-        `Cadastro salvo localmente com sucesso (${saved.profile.username}) em "${SOUSA_PROFILES_KEY}" e "${SOUSA_CURRENT_USER_KEY}"!`
-      );
+      setSuccessMsg(`Conta criada na nuvem com sucesso: ${user.email || normalizedEmail}.`);
       onAuthComplete?.({
-        name: saved.profile.fullName,
-        emailOrPhone: saved.profile.email,
-        recoveryEmail: saved.profile.recoveryEmail || undefined,
-        city: saved.profile.city,
-        profileMode: saved.profile.profileMode,
-        provider: 'Cadastro Local (localStorage)',
+        name: user.displayName || fullName.trim(),
+        emailOrPhone: user.email || normalizedEmail,
+        recoveryEmail: normalizedRecoveryEmail || undefined,
+        city: city.trim() || 'Comunidade Global',
+        profileMode,
+        provider: 'Cadastro Firebase (nuvem)',
         termos_aceitos: true,
         versao_termos: SOUSA_TERMS_VERSION,
         data_aceite_utc: acceptedAt,
@@ -329,40 +318,21 @@ export const SousaAuthModal: React.FC<SousaAuthModalProps> = ({
         termos_aceito_em: acceptedAt,
         birthDateIso: dob.iso,
       });
-    };
-    try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName: fullName.trim(),
-          email: normalizedEmail,
-          recoveryEmail: normalizedRecoveryEmail || undefined,
-          phone: phoneE164,
-          whatsapp: waE164,
-          sameWhatsapp,
-          birthDateIso: dob.iso,
-          password,
-          gender: gender || undefined,
-          city: city.trim() || 'Comunidade Global',
-          profileMode,
-          termos_aceitos: true,
-          versao_termos: SOUSA_TERMS_VERSION,
-          data_aceite_utc: acceptedAt,
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      if (res.status === 404 || !data) {
-        await saveLocallyFallback();
-        return;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err ?? '');
+      if (/email-already-in-use/i.test(msg)) {
+        setErrorMsg('Este e-mail já tem conta na SOUSA Sphere. Toque em "Já tem uma conta? Entrar" e entre com sua senha, ou use "Esqueci minha senha".');
+      } else if (/weak-password/i.test(msg)) {
+        setErrorMsg('Senha fraca: use no mínimo 8 caracteres, com letra e número.');
+      } else if (/invalid-email/i.test(msg)) {
+        setErrorMsg('E-mail inválido. Confira o endereço digitado.');
+      } else if (/operation-not-allowed|configuration-not-found/i.test(msg)) {
+        setErrorMsg('O cadastro por e-mail/senha precisa estar habilitado no Firebase Console (Authentication > Sign-in method).');
+      } else if (/network-request-failed/i.test(msg)) {
+        setErrorMsg('Sem conexão com o arquivo de contas agora. Confira sua internet e tente de novo.');
+      } else {
+        setErrorMsg(`Não foi possível criar sua conta agora: ${msg}`);
       }
-      if (!res.ok || !data.ok) {
-        setErrorMsg(data.error || 'Não foi possível criar sua conta.');
-        return;
-      }
-      setVerifySession(data);
-    } catch {
-      await saveLocallyFallback();
     } finally {
       setBusy(false);
     }

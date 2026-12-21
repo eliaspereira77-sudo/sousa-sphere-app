@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
-import { sendPasswordReset, signInWithEmailForm } from '../lib/firebase';
+import { sendPasswordReset, signInWithEmailForm, signInWithProvider } from '../lib/firebase';
 import { verifyLocalSignupLogin } from '../lib/signupLocalStore';
 import { SOUSA_TERMS_VERSION, type AuthFormSuccessPayload } from './SousaAuthModal';
 import { SousaEmblem } from './SousaEmblem';
@@ -86,7 +86,42 @@ export const SousaWelcomeScreen: React.FC<SousaWelcomeScreenProps> = ({
     }
   };
 
-  const handlePasswordReset = async (e: React.FormEvent) => {
+  const handleGoogleSignIn = async () => {
+  setErrorMsg(null);
+  setInfoMsg(null);
+  setBusy(true);
+  try {
+    const user = await signInWithProvider('google');
+    const acceptedAt = new Date().toISOString();
+    onLoginSuccess({
+      name: user.displayName || user.email || 'Membro SOUSA Sphere',
+      emailOrPhone: user.email || '',
+      city: 'Comunidade Global',
+      profileMode: 'hybrid',
+      provider: 'Google',
+      termos_aceitos: true,
+      versao_termos: SOUSA_TERMS_VERSION,
+      data_aceite_utc: acceptedAt,
+      termos_versao: SOUSA_TERMS_VERSION,
+      termos_aceito_em: acceptedAt,
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err ?? '');
+    if (/operation-not-allowed|configuration-not-found/i.test(msg)) {
+      setErrorMsg('O login com o Google precisa estar habilitado no Firebase Console (Authentication > Sign-in method).');
+    } else if (/popup-closed-by-user/i.test(msg)) {
+      setErrorMsg('A janela de login do Google foi fechada antes de concluir. Tente de novo.');
+    } else if (/unauthorized-domain/i.test(msg)) {
+      setErrorMsg('Este domínio precisa estar autorizado no Firebase Console (Authentication > Settings > Authorized domains).');
+    } else {
+      setErrorMsg(`Não foi possível entrar com o Google agora: ${msg}`);
+    }
+  } finally {
+    setBusy(false);
+  }
+};
+
+const handlePasswordReset = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     setInfoMsg(null);
@@ -219,7 +254,14 @@ export const SousaWelcomeScreen: React.FC<SousaWelcomeScreenProps> = ({
                       {busy ? 'Entrando...' : 'Entrar'}
                     </button>
                   </form>
-
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void handleGoogleSignIn()}
+                    className="mt-3 h-12 w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-[15px] font-extrabold text-[#0A1642] shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    Continuar com o Google
+                  </button>
                   <div className="mt-3.5 text-center">
                     <button
                       type="button"
