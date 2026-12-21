@@ -58,6 +58,7 @@ import jsSignupMultichannel from '../master/js/signup-multichannel.js?raw';
 import jsVitrineSoberana from '../master/js/vitrine-soberana.js?raw';
 import jsSessionRoleFilter from '../master/js/session-role-filter.js?raw';
 import jsSocialMetrics from '../master/js/social-metrics.js?raw';
+import jsFollowersModal from '../master/js/followers-modal.js?raw';
 import jsUniversalShare from '../master/js/universal-share.js?raw';
 import jsHospitalitySsot from '../../shared/sousa_hospitality_ssot.js?raw';
 import jsAnuncianteMetricas from '../master/js/anunciante-metricas.js?raw';
@@ -207,6 +208,7 @@ const MODULAR_ASSETS: Array<{ name: string; content: string }> = [
   { name: 'vitrine-soberana.js', content: jsVitrineSoberana },
   { name: 'session-role-filter.js', content: jsSessionRoleFilter },
   { name: 'social-metrics.js', content: jsSocialMetrics },
+  { name: 'followers-modal.js', content: jsFollowersModal },
   { name: 'universal-share.js', content: jsUniversalShare },
   { name: 'sousa_hospitality_ssot.js', content: jsHospitalitySsot },
   { name: 'anunciante-metricas.js', content: jsAnuncianteMetricas },

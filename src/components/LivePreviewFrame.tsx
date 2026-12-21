@@ -52,6 +52,7 @@ export interface HostOutboundMessage {
     | 'account-closed-cloud'
     | 'ia-photo-updated'
     | 'sync-agent-remote-update'
+    | 'social-connections-hydrated'
     | 'guia-mostrar-na-tela';
   payload: Record<string, unknown>;
 }
@@ -76,6 +77,7 @@ interface LivePreviewFrameProps {
   onUserPhotoUpdated?: (photoUrl: string) => void;
   onSessionRoleChange?: (isFounder: boolean) => void;
   onSyncAdsBoostFirestore?: (payload: Record<string, unknown>) => void;
+  onSyncSocialConnection?: (payload: Record<string, unknown>) => void;
 }
 
 const SANDBOX_POLICY = 'allow-scripts allow-same-origin allow-forms';
@@ -328,6 +330,7 @@ interface ContentWindowHookOptions {
   onUserPhotoUpdated?: (photoUrl: string) => void;
   onSessionRoleChange?: (isFounder: boolean) => void;
   onSyncAdsBoostFirestore?: (payload: Record<string, unknown>) => void;
+  onSyncSocialConnection?: (payload: Record<string, unknown>) => void;
 }
 
 /**
@@ -354,6 +357,7 @@ function useIframeContentWindowLogs({
   onUserPhotoUpdated,
   onSessionRoleChange,
   onSyncAdsBoostFirestore,
+  onSyncSocialConnection,
 }: ContentWindowHookOptions) {
   const cleanupDirectHookRef = useRef<(() => void) | null>(null);
 
@@ -571,6 +575,11 @@ function useIframeContentWindowLogs({
         return;
       }
 
+      if (data.type === 'sync-social-connection') {
+        onSyncSocialConnection?.((data.payload as Record<string, unknown>) || {});
+        return;
+      }
+
       if (data.channelId !== channelId) {
         return;
       }
@@ -629,6 +638,7 @@ function useIframeContentWindowLogs({
     onUserPhotoUpdated,
     onSessionRoleChange,
     onSyncAdsBoostFirestore,
+    onSyncSocialConnection,
     detachDirectHook,
   ]);
 
@@ -655,6 +665,7 @@ export const LivePreviewFrame: React.FC<LivePreviewFrameProps> = ({
   onUserPhotoUpdated,
   onSessionRoleChange,
   onSyncAdsBoostFirestore,
+  onSyncSocialConnection,
 }) => {
   const [previewKey, setPreviewKey] = useState(0);
   const [logs, setLogs] = useState<PreviewLogEntry[]>([]);
@@ -747,6 +758,7 @@ export const LivePreviewFrame: React.FC<LivePreviewFrameProps> = ({
     onUserPhotoUpdated,
     onSessionRoleChange,
     onSyncAdsBoostFirestore,
+    onSyncSocialConnection,
   });
 
   useEffect(() => {

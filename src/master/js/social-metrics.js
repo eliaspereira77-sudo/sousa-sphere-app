@@ -189,13 +189,22 @@
     if (strip) {
       clearNode(strip);
       [
-        { v: fmtNum(agg.followers), l: "Seguidores" },
-        { v: fmtNum(agg.following), l: "Seguindo" },
-        { v: fmtNum(agg.postsCount), l: "Publicações" },
-        { v: fmtNum(agg.totalViews), l: "Visualizações" },
-        { v: fmtPct(agg.engagementRate), l: "Engajamento" }
+        { v: fmtNum(agg.followers), l: "Seguidores", tab: "followers" },
+        { v: fmtNum(agg.following), l: "Seguindo", tab: "following" },
+        { v: fmtNum(agg.postsCount), l: "Publicações", tab: "" },
+        { v: fmtNum(agg.totalViews), l: "Visualizações", tab: "" },
+        { v: fmtPct(agg.engagementRate), l: "Engajamento", tab: "" }
       ].forEach(function (q) {
-        var pill = mk("div", "sc-profile-metric-pill");
+        var pill = q.tab ? mk("button", "sc-profile-metric-pill sc-profile-metric-btn") : mk("div", "sc-profile-metric-pill");
+        if (q.tab) {
+          pill.type = "button";
+          pill.setAttribute("data-open-follow-tab", q.tab);
+          pill.addEventListener("click", function () {
+            if (window.SousaFollowers && typeof window.SousaFollowers.open === "function") {
+              window.SousaFollowers.open(q.tab);
+            }
+          });
+        }
         pill.appendChild(mk("div", "sc-profile-metric-val", q.v));
         pill.appendChild(mk("div", "sc-profile-metric-lbl", q.l));
         strip.appendChild(pill);
@@ -320,6 +329,7 @@
       document.addEventListener("sousa:comment-added", refreshAll);
       document.addEventListener("sousa:saved-updated", refreshAll);
       document.addEventListener("sousa:profile-updated", renderProfileMetrics);
+      document.addEventListener("sousa:follow-counts-synced", renderProfileMetrics);
       window.SousaSocialMetrics = { refresh: refreshAll, getSummary: function () { var api = getApi(); return api ? aggregateMetrics(api) : null; } };
     } catch (_e) {}
   }

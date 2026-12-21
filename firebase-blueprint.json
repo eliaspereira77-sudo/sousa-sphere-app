@@ -301,12 +301,92 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "SocialConnection": {
+      "title": "SocialConnection",
+      "description": "Per-profile follower or following relationship owned by an authenticated user (personal or commercial page, zero PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "profileKind": {
+          "type": "string",
+          "enum": ["personal", "page"],
+          "description": "Owner profile context (personal or commercial page)."
+        },
+        "relation": {
+          "type": "string",
+          "enum": ["follower", "following"],
+          "description": "Relationship direction relative to the owner profile."
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9._\\-]+$",
+          "description": "Sanitized identifier of the linked profile."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name of the linked profile."
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^@[a-zA-Z0-9._\\-]+$",
+          "description": "Sanitized @handle of the linked profile."
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Short bio or role subtitle of the linked profile."
+        },
+        "accountKind": {
+          "type": "string",
+          "enum": ["personal", "page"],
+          "description": "Linked profile type (personal or commercial page)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "profileKind",
+        "relation",
+        "targetId",
+        "displayName",
+        "handle",
+        "subtitle",
+        "accountKind",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
       "description": "Private user profiles strictly restricted to the owning authenticated user."
+    },
+    "/users/{userId}/socialConnections/{connId}": {
+      "schema": { "$ref": "#/entities/SocialConnection" },
+      "description": "Per-profile follower and following edges owned by the authenticated user (personal and commercial page)."
     },
     "/auditRuns/{runId}": {
       "schema": { "$ref": "#/entities/AuditRun" },

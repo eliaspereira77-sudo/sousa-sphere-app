@@ -88,6 +88,11 @@ import {
   type UserProfileRecord,
 } from './lib/auditStore';
 import { syncApprovedBoostToFirestore } from './lib/sousaAdsStore';
+import {
+  applySocialConnectionMutation,
+  fetchUserSocialConnections,
+  type SocialConnectionMutation,
+} from './lib/followStore';
 import { safeLocalGet, safeLocalRemove, safeLocalSet, safeSessionRemove } from './lib/safeStorage';
 
 const VIEW_LABELS: Record<ActiveView, string> = {
@@ -558,6 +563,25 @@ function AuditorApp() {
     });
   };
 
+  const handleSyncSocialConnection = (payload: Record<string, unknown>) => {
+    if (!authUser || !authUser.emailVerified) return;
+    const targetId = String(payload.targetId || '').trim();
+    if (!targetId) return;
+    const mutation: SocialConnectionMutation = {
+      action: payload.action === 'delete' ? 'delete' : 'upsert',
+      profileKind: payload.profileKind === 'page' ? 'page' : 'personal',
+      relation: payload.relation === 'follower' ? 'follower' : 'following',
+      targetId,
+      displayName: String(payload.displayName || targetId),
+      handle: String(payload.handle || ''),
+      subtitle: String(payload.subtitle || ''),
+      accountKind: payload.accountKind === 'page' ? 'page' : 'personal',
+    };
+    void applySocialConnectionMutation(authUser, mutation).catch((err) => {
+      console.error('[SOUSA SPHERE · SocialConnectionSync]', err);
+    });
+  };
+
   const handleUpdateUserPhoto = (photoUrl: string) => {
     const clean = photoUrl.trim();
     if (!clean || /elias_sousa_ia_avatar\.(?:webp|jpg|png)/i.test(clean)) return;
@@ -689,6 +713,13 @@ function AuditorApp() {
       });
     } else if (bestPhoto) {
       dispatchToIframe('ia-photo-updated', { photoUrl: bestPhoto });
+    }
+    if (authUser && authUser.emailVerified) {
+      void fetchUserSocialConnections(authUser.uid)
+        .then((records) => {
+          dispatchToIframe('social-connections-hydrated', { records });
+        })
+        .catch(() => {});
     }
   };
 
@@ -922,6 +953,7 @@ function AuditorApp() {
           onUserPhotoUpdated={handleIframePhotoUpdated}
           onSessionRoleChange={setIframeIsFounder}
           onSyncAdsBoostFirestore={handleSyncAdsBoostFirestore}
+          onSyncSocialConnection={handleSyncSocialConnection}
           onOpenAudit={() => {
             if (!isFounderHost) return;
             setShowAuditorShell(true);
@@ -1135,6 +1167,7 @@ function AuditorApp() {
               }}
               onUserPhotoUpdated={handleIframePhotoUpdated}
               onSyncAdsBoostFirestore={handleSyncAdsBoostFirestore}
+              onSyncSocialConnection={handleSyncSocialConnection}
               onOpenAudit={() => setActiveView('overview')}
             />
           ) : (

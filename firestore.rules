@@ -251,6 +251,59 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    // Validation Blueprint: SocialConnection (zero PII, multi-profile personal/page)
+    function isValidSocialConnection(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'profileKind',
+          'relation',
+          'targetId',
+          'displayName',
+          'handle',
+          'subtitle',
+          'accountKind',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'profileKind',
+          'relation',
+          'targetId',
+          'displayName',
+          'handle',
+          'subtitle',
+          'accountKind',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.profileKind is string
+        && data.profileKind in ['personal', 'page']
+        && data.relation is string
+        && data.relation in ['follower', 'following']
+        && data.targetId is string
+        && data.targetId.size() >= 1
+        && data.targetId.size() <= 64
+        && data.targetId.matches('^[a-zA-Z0-9._\\-]+$')
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && data.handle is string
+        && data.handle.size() >= 2
+        && data.handle.size() <= 40
+        && data.handle.matches('^@[a-zA-Z0-9._\\-]+$')
+        && data.subtitle is string
+        && data.subtitle.size() <= 120
+        && data.accountKind is string
+        && data.accountKind in ['personal', 'page']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // Collection: Private User Profiles (PII Isolated - Owner Only, No List)
     match /users/{userId} {
       allow get: if isSignedIn() && isValidId(userId) && isOwner(userId);
@@ -288,6 +341,52 @@ service cloud.firestore {
       allow delete: if isVerifiedUser()
         && isValidId(userId)
         && isOwner(userId);
+
+      // Subcollection: Social Connections (Followers / Following per personal or commercial profile)
+      match /socialConnections/{connId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(connId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isSignedIn()
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(connId)
+          && isOwner(userId)
+          && isValidSocialConnection(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(connId)
+          && isOwner(userId)
+          && isValidSocialConnection(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().profileKind == existing().profileKind
+          && incoming().relation == existing().relation
+          && incoming().targetId == existing().targetId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'handle',
+            'subtitle',
+            'accountKind',
+            'updatedAt'
+          ]);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(connId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
     }
 
     // Collection: Saved Audit Runs (Owner Scoped + Terminal State Locked)

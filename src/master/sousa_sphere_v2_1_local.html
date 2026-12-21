@@ -2457,6 +2457,18 @@
             <button id="btnMenuOpenAuth" type="button" class="sc-dropdown-item" role="menuitem">
               <span>Entrar / Cadastrar (Google, X, GitHub, E-mail)</span>
             </button>
+            <button id="btnMenuFollowers" type="button" class="sc-dropdown-item sc-dropdown-item-followers" role="menuitem">
+              <span class="sc-dropdown-item-content">
+                <svg class="sc-dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>Seguidores e Seguindo</span>
+              </span>
+              <span id="menuFollowersCount" class="sc-dropdown-count">Seguidores (0) · Seguindo (0)</span>
+            </button>
             <div class="sc-dropdown-sep"></div>
             <button id="btnMenuSwitchHybrid" type="button" class="sc-dropdown-item" role="menuitem">
               <span>Modo: Híbrido Humano/IA</span>
@@ -6618,6 +6630,9 @@
             btn.addEventListener("click", function () {
               state.following[person.id] = !state.following[person.id];
               persistState();
+              document.dispatchEvent(new CustomEvent("sousa:right-follow-toggled", {
+                detail: { personId: person.id, active: Boolean(state.following[person.id]) }
+              }));
               renderRightWidgets();
             });
 
@@ -8569,6 +8584,7 @@
   <script defer src="./js/vitrine-soberana.js"></script>
   <script defer src="./js/session-role-filter.js"></script>
   <script defer src="./js/social-metrics.js"></script>
+  <script defer src="./js/followers-modal.js"></script>
   <script defer src="./js/universal-share.js"></script>
   <script defer src="../../shared/sousa_hospitality_ssot.js"></script>
   <script defer src="./js/anunciante-metricas.js"></script>
