@@ -90,7 +90,7 @@ import {
 import { syncApprovedBoostToFirestore } from './lib/sousaAdsStore';
 import {
   applySocialConnectionMutation,
-  fetchUserSocialConnections,
+  fetchUserSocialConnections, registerPublicProfile, syncFollowNotification, subscribeFollowNotifications, markFollowNotificationsRead,
   type SocialConnectionMutation,
 } from './lib/followStore';
 import { safeLocalGet, safeLocalRemove, safeLocalSet, safeSessionRemove } from './lib/safeStorage';
