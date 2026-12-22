@@ -319,7 +319,7 @@
 
 (function () {
   "use strict";
-  var STORE_KEY = "sousa_sphere_social_connections_v1";
+  (function () { var STORE_KEY = "sousa_sphere_social_connections_v1";
   function slug(v) { return String(v || "").trim().replace(/^@+/, "").toLowerCase().replace(/[^a-z0-9._-]/g, ""); }
   function ownHandle() {
     try { var u = (window.SousaSphereAPI && window.SousaSphereAPI.state && window.SousaSphereAPI.state.activeUser) || {}; var h = u.handle || u.username || ""; if (h) return slug(h); } catch (e) {}
