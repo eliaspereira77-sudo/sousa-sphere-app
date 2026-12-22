@@ -200,7 +200,7 @@ export async function markFollowNotificationsRead(uid: string, ids: string[]): P
 export interface PublicProfile { uid: string; displayName: string; handle: string; photoURL: string; subtitle: string; official?: boolean; }
 export const OFFICIAL_PUBLIC_PROFILES: PublicProfile[] = [
   { uid: 'elias-sousa', displayName: 'Elias Pereira de Sousa', handle: '@eliaspereira77', photoURL: '', subtitle: 'Fundador da SOUSA Sphere · Itinga do Pará - PA', official: true },
-  { uid: 'sousa-ia', displayName: 'SOUSA Sphere IA', handle: '@sousasphere.ia', photoURL: '', subtitle: 'Assistente oficial da SOUSA Sphere', official: true },
+  { uid: 'sousa-sphere-ia', displayName: 'SOUSA Sphere IA', handle: '@sousasphere', photoURL: '', subtitle: 'Assistente oficial da SOUSA Sphere', official: true },
 ];
 export function normalizeHandleSlug(value: string): string {
   return String(value || '').trim().replace(/^@+/, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._-]/g, '');
@@ -259,10 +259,10 @@ export async function searchPublicProfiles(term: string): Promise<PublicProfile[
 }
 const SOCIAL_STORE_KEY = 'sousa_sphere_social_connections_v1';
 function readLocalFollowing(): any[] {
-  try { const s = JSON.parse(localStorage.getItem(SOCIAL_STORE_KEY) || '{}'); return Array.isArray(s?.personal?.following) ? s.personal.following : []; } catch { return []; }
+  try { const s = JSON.parse(localStorage.getItem(SOCIAL_STORE_KEY) || '{}'); const f = s?.personal?.following; return Array.isArray(f) ? f : Object.values(f || {}); } catch { return []; }
 }
 function writeLocalFollowing(list: any[]): void {
-  try { const s = JSON.parse(localStorage.getItem(SOCIAL_STORE_KEY) || '{}'); s.personal = s.personal || { followers: [], following: [] }; s.personal.following = list; localStorage.setItem(SOCIAL_STORE_KEY, JSON.stringify(s)); } catch {}
+  try { const s = JSON.parse(localStorage.getItem(SOCIAL_STORE_KEY) || '{}'); s.personal = s.personal || { followers: {}, following: {} }; s.personal.following = Object.fromEntries(list.map((p: any) => [p.id, p])); localStorage.setItem(SOCIAL_STORE_KEY, JSON.stringify(s)); } catch {}
 }
 export async function openPublicProfileOverlay(opts: { handle: string; actor: PublicActor | null; onFollowMutation: (m: SocialConnectionMutation) => void }): Promise<void> {
   document.getElementById('sousa-public-profile-overlay')?.remove();
