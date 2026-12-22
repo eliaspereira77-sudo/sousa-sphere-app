@@ -788,7 +788,7 @@ export const LivePreviewFrame: React.FC<LivePreviewFrameProps> = ({
       immersiveMode
     );
     return {
-      srcDoc: injectSandboxBridge(preparedHtml, channelId),
+      srcDoc: injectSandboxBridge(preparedHtml.replace(/<head([^>]*)>/i, '<head$1><base href="' + import.meta.env.BASE_URL + '">'), channelId),
       issues,
     };
   }, [activeHtmlFile, allFiles, channelId, immersiveMode]);
