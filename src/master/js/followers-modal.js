@@ -336,7 +336,7 @@
   function injectShareButton() {
     if (document.getElementById("btnShareMyProfile")) return;
     var btns = document.querySelectorAll("button"); var edit = null;
-    for (var i = 0; i < btns.length; i++) { if ((btns[i].textContent || "").indexOf("Editar Perfil") >= 0 && btns[i].offsetParent !== null) { edit = btns[i]; } }
+    for (var i = 0; i < btns.length; i++) { if ((btns[i].textContent || "").indexOf("Editar Perfil") >= 0) { edit = btns[i]; } }
     if (!edit || !edit.parentNode) return;
     var b = document.createElement("button");
     b.id = "btnShareMyProfile"; b.type = "button"; b.textContent = "🔗 Compartilhar meu perfil";
