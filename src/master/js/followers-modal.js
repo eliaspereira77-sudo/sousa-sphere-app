@@ -322,7 +322,7 @@
   var STORE_KEY = "sousa_sphere_social_connections_v1";
   function slug(v) { return String(v || "").trim().replace(/^@+/, "").toLowerCase().replace(/[^a-z0-9._-]/g, ""); }
   function ownHandle() {
-    try { var u = (window.SousaSphere && window.SousaSphere.state && window.SousaSphere.state.activeUser) || {}; var h = u.handle || u.username || ""; if (h) return slug(h); } catch (e) {}
+    try { var u = (window.SousaSphereAPI && window.SousaSphereAPI.state && window.SousaSphere.state.activeUser) || {}; var h = u.handle || u.username || ""; if (h) return slug(h); } catch (e) {}
     var els = document.querySelectorAll("p,span,div");
     for (var i = 0; i < els.length; i++) { var t = (els[i].textContent || "").trim(); if (/^@[a-z0-9._-]+$/i.test(t)) return slug(t); }
     return "";
@@ -332,7 +332,7 @@
     try { if (window.parent && window.parent.location && window.parent.location.origin) base = window.parent.location.origin + window.parent.location.pathname; } catch (e) {}
     return base + "?u=" + encodeURIComponent(ownHandle() || "eliaspereira77");
   }
-  function toast(msg) { try { if (window.SousaSphere && window.SousaSphere.toast) { window.SousaSphere.toast(msg); return; } } catch (e) {} alert(msg); }
+  function toast(msg) { try { if (window.SousaSphereAPI && window.SousaSphereAPI.showToast) { window.SousaSphereAPI.showToast(msg); return; } } catch (e) {} alert(msg); }
   function injectShareButton() {
     if (document.getElementById("btnShareMyProfile")) return;
     var btns = document.querySelectorAll("button"); var edit = null;
@@ -385,7 +385,7 @@
         if (was) delete s.personal.following[p.uid]; else s.personal.following[p.uid] = entry;
         try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {}
         following = s.personal.following; paint();
-        try { var api = window.SousaSphere; if (api && api.postToHost) api.postToHost("sync-social-connection", { action: was ? "delete" : "upsert", profileKind: "personal", relation: "following", targetId: p.uid, displayName: entry.name, handle: entry.handle, subtitle: entry.sub, accountKind: "personal" }); } catch (e) {}
+        try { var api = window.SousaSphereAPI; if (api && api.postToHost) api.postToHost("sync-social-connection", { action: was ? "delete" : "upsert", profileKind: "personal", relation: "following", targetId: p.uid, displayName: entry.name, handle: entry.handle, subtitle: entry.sub, accountKind: "personal" }); } catch (e) {}
         toast(was ? "Você deixou de seguir " + p.handle : "Agora você segue " + p.handle + " ✓");
       });
       row.appendChild(info); row.appendChild(btn); list.appendChild(row);
