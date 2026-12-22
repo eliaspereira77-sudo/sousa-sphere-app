@@ -162,3 +162,35 @@ export async function applySocialConnectionMutation(
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
+
+export interface PublicActor { uid: string; displayName: string; handle: string; photoURL?: string; }
+export async function registerPublicProfile(actor: PublicActor, alias?: string): Promise<void> {
+  if (!db || !actor.uid) return;
+  const data = { uid: actor.uid, displayName: actor.displayName, handle: actor.handle, photoURL: actor.photoURL || '', updatedAt: serverTimestamp() };
+  try { await setDoc(doc(db, 'public_profiles', actor.uid), data, { merge: true }); if (alias && alias !== actor.uid) await setDoc(doc(db, 'public_profiles', alias), data, { merge: true }); } catch {}
+}
+export async function syncFollowNotification(targetId: string, actor: PublicActor, following: boolean): Promise<void> {
+  if (!db || !targetId || !actor.uid) return;
+  try {
+    const snap = await getDoc(doc(db, 'public_profiles', targetId));
+    const targetUid = snap.exists() ? String((snap.data() as any).uid || '') : '';
+    if (!targetUid || targetUid === actor.uid) return;
+    const mirror = doc(db, 'users', targetUid, 'socialConnections', 'follower_' + actor.uid);
+    if (!following) { await deleteDoc(mirror); return; }
+    await setDoc(mirror, { ownerId: targetUid, profileKind: 'personal', relation: 'follower', targetId: actor.uid, displayName: actor.displayName, handle: actor.handle, subtitle: 'Seguidor', accountKind: 'personal', createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    await setDoc(doc(db, 'users', targetUid, 'notifications', 'follow_' + actor.uid), { type: 'follow', actorUid: actor.uid, actorName: actor.displayName, actorHandle: actor.handle, actorPhoto: actor.photoURL || '', targetId, read: false, createdAt: serverTimestamp() });
+  } catch {}
+}
+export interface FollowNotification { id: string; actorName: string; actorHandle: string; actorPhoto: string; read: boolean; createdAtMs: number; }
+export function subscribeFollowNotifications(uid: string, cb: (items: FollowNotification[]) => void): () => void {
+  if (!db || !uid) return () => {};
+  return onSnapshot(collection(db, 'users', uid, 'notifications'), (snap) => {
+    const items: FollowNotification[] = [];
+    snap.forEach((d) => { const v: any = d.data(); if (v.type !== 'follow') return; items.push({ id: d.id, actorName: String(v.actorName || 'Alguem'), actorHandle: String(v.actorHandle || ''), actorPhoto: String(v.actorPhoto || ''), read: !!v.read, createdAtMs: v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : Date.now() }); });
+    items.sort((a, b) => b.createdAtMs - a.createdAtMs); cb(items);
+  }, () => {});
+}
+export async function markFollowNotificationsRead(uid: string, ids: string[]): Promise<void> {
+  if (!db || !uid || !ids.length) return;
+  try { await Promise.all(ids.map((id) => updateDoc(doc(db, 'users', uid, 'notifications', id), { read: true }))); } catch {}
+}
