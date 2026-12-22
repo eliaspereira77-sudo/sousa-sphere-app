@@ -577,7 +577,7 @@ function AuditorApp() {
       subtitle: String(payload.subtitle || ''),
       accountKind: payload.accountKind === 'page' ? 'page' : 'personal',
     };
-    void applySocialConnectionMutation(authUser, mutation).catch((err) => {
+    void applySocialConnectionMutation(authUser, mutation).then(async () => { if (mutation.relation === 'following') { const local: any = localSessionUser || {}; await syncFollowNotification(mutation.targetId, { uid: authUser.uid, displayName: local.fullName || local.name || authUser.displayName || 'Membro SOUSA Sphere', handle: isFounderEmail(authUser.email) ? '@eliaspereira77' : (local.handle || local.username || ''), photoURL: authUser.photoURL || '', email: authUser.email || '' }, mutation.action === 'upsert'); } }).catch((err) => {
       console.error('[SOUSA SPHERE · SocialConnectionSync]', err);
     });
   };
