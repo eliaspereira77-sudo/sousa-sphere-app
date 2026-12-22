@@ -168,7 +168,7 @@ export interface PublicActor { uid: string; displayName: string; handle: string;
 export async function registerPublicProfile(actor: PublicActor, alias?: string): Promise<void> {
   if (!db || !actor.uid) return;
   const data = { uid: actor.uid, displayName: actor.displayName, handle: actor.handle, photoURL: actor.photoURL || '', updatedAt: serverTimestamp() };
-  try { await setDoc(doc(db, 'public_profiles', actor.uid), data, { merge: true }); if (alias && alias !== actor.uid) await setDoc(doc(db, 'public_profiles', alias), data, { merge: true }); } catch {}
+  try { await setDoc(doc(db, 'public_profiles', actor.uid), data, { merge: true }); const slug = normalizeHandleSlug(handle); for (const id of [slug, alias, slug === 'eliaspereira77' ? 'elias-sousa' : '']) { if (!id || id === actor.uid) continue; try { const ex = await getDoc(doc(db, 'public_profiles', id)); if (!ex.exists() || ex.data()?.uid === actor.uid) await setDoc(doc(db, 'public_profiles', id), data, { merge: true }); } catch {} } } catch {}
 }
 export async function syncFollowNotification(targetId: string, actor: PublicActor, following: boolean): Promise<void> {
   if (!db || !targetId || !actor.uid) return;
@@ -194,4 +194,117 @@ export function subscribeFollowNotifications(uid: string, cb: (items: FollowNoti
 export async function markFollowNotificationsRead(uid: string, ids: string[]): Promise<void> {
   if (!db || !uid || !ids.length) return;
   try { await Promise.all(ids.map((id) => updateDoc(doc(db, 'users', uid, 'notifications', id), { read: true }))); } catch {}
+}
+
+
+export interface PublicProfile { uid: string; displayName: string; handle: string; photoURL: string; subtitle: string; official?: boolean; }
+export const OFFICIAL_PUBLIC_PROFILES: PublicProfile[] = [
+  { uid: 'elias-sousa', displayName: 'Elias Pereira de Sousa', handle: '@eliaspereira77', photoURL: '', subtitle: 'Fundador da SOUSA Sphere · Itinga do Pará - PA', official: true },
+  { uid: 'sousa-ia', displayName: 'SOUSA Sphere IA', handle: '@sousasphere.ia', photoURL: '', subtitle: 'Assistente oficial da SOUSA Sphere', official: true },
+];
+export function normalizeHandleSlug(value: string): string {
+  return String(value || '').trim().replace(/^@+/, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._-]/g, '');
+}
+function canonicalHandleSlug(value: string): string {
+  const slug = normalizeHandleSlug(value);
+  if (slug === 'eliassousa' || slug === 'elias-sousa' || slug === 'eliaspereira') return 'eliaspereira77';
+  return slug;
+}
+export function buildProfileLink(handle: string): string {
+  const slug = canonicalHandleSlug(handle);
+  return window.location.origin + window.location.pathname + '?u=' + encodeURIComponent(slug);
+}
+export function readPendingProfileHandle(): string {
+  try {
+    const fromUrl = new URLSearchParams(window.location.search).get('u') || '';
+    const slug = canonicalHandleSlug(fromUrl);
+    if (slug) { sessionStorage.setItem('sousa_pending_profile', slug); return slug; }
+    return canonicalHandleSlug(sessionStorage.getItem('sousa_pending_profile') || '');
+  } catch { return ''; }
+}
+export function clearPendingProfileHandle(): void { try { sessionStorage.removeItem('sousa_pending_profile'); } catch {} }
+function toPublicProfile(id: string, v: any): PublicProfile {
+  const handle = String(v?.handle || '');
+  return { uid: String(v?.uid || id), displayName: String(v?.displayName || v?.name || 'Membro SOUSA Sphere'), handle: handle.startsWith('@') ? handle : '@' + normalizeHandleSlug(handle || id), photoURL: String(v?.photoURL || v?.photo || ''), subtitle: String(v?.subtitle || v?.bio || 'Membro da SOUSA Sphere') };
+}
+export async function findPublicProfileByHandle(rawHandle: string): Promise<PublicProfile | null> {
+  const slug = canonicalHandleSlug(rawHandle);
+  if (!slug) return null;
+  const official = OFFICIAL_PUBLIC_PROFILES.find((p) => canonicalHandleSlug(p.handle) === slug) || null;
+  if (db) {
+    const ids = slug === 'eliaspereira77' ? [slug, 'elias-sousa'] : [slug];
+    for (const id of ids) {
+      try { const snap = await getDoc(doc(db, 'public_profiles', id)); if (snap.exists()) { const p = toPublicProfile(snap.id, snap.data()); return official ? { ...official, ...p, handle: official.handle, official: true } : p; } } catch {}
+    }
+    try {
+      const snap = await getDocs(query(collection(db, 'public_profiles'), where('handle', '==', '@' + slug), limit(1)));
+      if (!snap.empty) { const d = snap.docs[0]; const p = toPublicProfile(d.id, d.data()); return official ? { ...official, ...p, handle: official.handle, official: true } : p; }
+    } catch {}
+  }
+  return official;
+}
+export async function searchPublicProfiles(term: string): Promise<PublicProfile[]> {
+  const q = String(term || '').trim().toLowerCase();
+  const found = new Map<string, PublicProfile>();
+  OFFICIAL_PUBLIC_PROFILES.forEach((p) => { if (!q || p.displayName.toLowerCase().includes(q) || p.handle.toLowerCase().includes(q)) found.set(p.handle, p); });
+  if (db && q) {
+    try {
+      const snap = await getDocs(query(collection(db, 'public_profiles'), limit(50)));
+      snap.forEach((d) => { const p = toPublicProfile(d.id, d.data()); if (p.displayName.toLowerCase().includes(q) || p.handle.toLowerCase().includes(q)) found.set(p.handle, p); });
+    } catch {}
+    const exact = await findPublicProfileByHandle(q);
+    if (exact) found.set(exact.handle, exact);
+  }
+  return Array.from(found.values()).slice(0, 20);
+}
+const SOCIAL_STORE_KEY = 'sousa_sphere_social_connections_v1';
+function readLocalFollowing(): any[] {
+  try { const s = JSON.parse(localStorage.getItem(SOCIAL_STORE_KEY) || '{}'); return Array.isArray(s?.personal?.following) ? s.personal.following : []; } catch { return []; }
+}
+function writeLocalFollowing(list: any[]): void {
+  try { const s = JSON.parse(localStorage.getItem(SOCIAL_STORE_KEY) || '{}'); s.personal = s.personal || { followers: [], following: [] }; s.personal.following = list; localStorage.setItem(SOCIAL_STORE_KEY, JSON.stringify(s)); } catch {}
+}
+export async function openPublicProfileOverlay(opts: { handle: string; actor: PublicActor | null; onFollowMutation: (m: SocialConnectionMutation) => void }): Promise<void> {
+  document.getElementById('sousa-public-profile-overlay')?.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'sousa-public-profile-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(3,10,30,.72);display:flex;align-items:center;justify-content:center;padding:16px';
+  const card = document.createElement('div');
+  card.style.cssText = 'background:#fff;color:#0b1e4b;max-width:420px;width:100%;border-radius:20px;padding:28px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);font-family:system-ui,sans-serif';
+  card.innerHTML = '<p style="margin:0">Carregando perfil…</p>';
+  overlay.appendChild(card); document.body.appendChild(overlay);
+  const close = () => overlay.remove();
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  const profile = await findPublicProfileByHandle(opts.handle);
+  if (!profile) { card.innerHTML = '<h2 style="margin:0 0 8px">Perfil não encontrado</h2><p>Confira o link e tente de novo.</p>'; const b = document.createElement('button'); b.textContent = 'Fechar'; b.onclick = close; card.appendChild(b); return; }
+  const isSelf = Boolean(opts.actor && (opts.actor.uid === profile.uid || canonicalHandleSlug(opts.actor.handle) === canonicalHandleSlug(profile.handle)));
+  const followingNow = () => readLocalFollowing().some((p: any) => p && (p.id === profile.uid || canonicalHandleSlug(p.handle || '') === canonicalHandleSlug(profile.handle)));
+  const title = document.createElement('h2'); title.textContent = profile.displayName; title.style.cssText = 'margin:10px 0 2px;font-size:24px';
+  const handleEl = document.createElement('p'); handleEl.textContent = profile.handle + (profile.official ? ' · Perfil oficial' : ''); handleEl.style.cssText = 'margin:0;color:#345;font-weight:700';
+  const sub = document.createElement('p'); sub.textContent = profile.subtitle; sub.style.cssText = 'color:#456';
+  card.innerHTML = '';
+  if (profile.photoURL) { const img = document.createElement('img'); img.src = profile.photoURL; img.alt = profile.displayName; img.style.cssText = 'width:96px;height:96px;border-radius:50%;object-fit:cover'; card.appendChild(img); }
+  card.append(title, handleEl, sub);
+  const status = document.createElement('p'); status.style.cssText = 'min-height:20px;color:#0a6b2d;font-weight:700';
+  const followBtn = document.createElement('button');
+  followBtn.style.cssText = 'background:#0b3fa8;color:#fff;border:0;border-radius:999px;padding:12px 34px;font-size:16px;font-weight:800;cursor:pointer;margin:6px';
+  const paint = () => { followBtn.textContent = isSelf ? 'Este é o seu perfil' : (followingNow() ? 'Seguindo ✓' : 'Seguir'); followBtn.disabled = isSelf; };
+  paint();
+  followBtn.onclick = () => {
+    const was = followingNow();
+    const list = readLocalFollowing().filter((p: any) => p && p.id !== profile.uid && canonicalHandleSlug(p.handle || '') !== canonicalHandleSlug(profile.handle));
+    if (!was) list.push({ id: profile.uid, name: profile.displayName, handle: profile.handle, sub: profile.subtitle, accountKind: 'personal' });
+    writeLocalFollowing(list);
+    opts.onFollowMutation({ action: was ? 'delete' : 'upsert', profileKind: 'personal', relation: 'following', targetId: profile.uid, displayName: profile.displayName, handle: profile.handle, subtitle: profile.subtitle, accountKind: 'personal' });
+    status.textContent = was ? 'Você deixou de seguir ' + profile.handle : 'Agora você segue ' + profile.handle + ' ✓';
+    paint();
+  };
+  const shareBtn = document.createElement('button'); shareBtn.textContent = 'Compartilhar perfil';
+  shareBtn.style.cssText = 'background:#eef3ff;color:#0b3fa8;border:1px solid #b9ccff;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;margin:6px';
+  shareBtn.onclick = async () => { const url = buildProfileLink(profile.handle); try { if (navigator.share) await navigator.share({ title: profile.displayName + ' na SOUSA Sphere', url }); else { await navigator.clipboard.writeText(url); status.textContent = 'Link copiado: ' + url; } } catch {} };
+  const closeBtn = document.createElement('button'); closeBtn.textContent = 'Fechar';
+  closeBtn.style.cssText = 'background:transparent;border:0;color:#456;font-weight:700;cursor:pointer;margin:6px;padding:12px';
+  closeBtn.onclick = close;
+  card.append(followBtn, shareBtn, closeBtn, status);
 }
