@@ -104,7 +104,7 @@ const FALLBACK_AI_DISCLOSURE_STYLE = `<style data-ai-disclosure-style="regra-080
  * Garante que o HTML mestre carregado mantenha a tag de aviso visualmente clara
  * e não ambígua para conteúdo gerado por IA (Regra 0800), sem duplicar o arquivo SSOT.
  */
-export function ensureAiDisclosureMarkup(rawHtml: string): string {
+export function ensureAiDisclosureMarkup(rawHtml: string): string { rawHtml = rawHtml.replace(/<head([^>]*)>/i, '<head$1><base href="' + import.meta.env.BASE_URL + '">');
   const hasDisclosureAttr =
     rawHtml.includes(AI_CONTENT_DISCLOSURE_RULE_0800.dataAttribute) ||
     /setAttribute\(\s*["']data-ai-disclosure["']\s*,\s*["']regra-0800["']\s*\)/.test(rawHtml);
