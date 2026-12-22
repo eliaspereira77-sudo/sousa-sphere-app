@@ -5881,12 +5881,12 @@
       var pendingPostMedia = null;
       var pendingStoryMedia = null;
 
-      function persistState() {
+      var SUPABASE_URL = "https://hlojyllzjjhkiufswkag.supabase.co"; var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aNmmfM8X07BnkT4PHI_bVw_3-iVE9z_"; var pendingPostVideoFile = null; async function uploadPostVideoToSupabase(file) { if (file.size > 50 * 1024 * 1024) throw new Error("Vídeo acima de 50 MB"); var uid = String((state.activeUser && (state.activeUser.id || state.activeUser.uid)) || "anon").replace(/[^a-zA-Z0-9_-]/g, "_"); var safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_"); var path = uid + "/" + Date.now() + "-" + safe; var encoded = path.split("/").map(encodeURIComponent).join("/"); var res = await fetch(SUPABASE_URL + "/storage/v1/object/post-videos/" + encoded, { method: "POST", headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY, "Content-Type": file.type || "video/mp4", "x-upsert": "false" }, body: file }); if (!res.ok) throw new Error("Upload do vídeo falhou (" + res.status + ")"); return SUPABASE_URL + "/storage/v1/object/public/post-videos/" + encoded; } function persistState() {
         var clone = JSON.parse(JSON.stringify(state));
         clone.posts.forEach(function (p) {
           if (p.media && p.media.kind === "video") {
             p.media = {
-              kind: "video-poster-only",
+              kind: (p.media.videoUrl && p.media.videoUrl.indexOf("https://") === 0 ? "video" : "video-poster-only"), videoUrl: (p.media.videoUrl && p.media.videoUrl.indexOf("https://") === 0 ? p.media.videoUrl : ""),
               posterUrl: p.media.posterUrl,
               summary: p.media.summary
             };
@@ -6185,7 +6185,7 @@
               vid.className = "sc-post-video";
               vid.controls = true;
               vid.playsInline = true;
-              vid.preload = "none";
+              vid.preload = "metadata"; vid.style.aspectRatio = "16 / 9"; vid.style.width = "100%";
               if (post.media.posterUrl) vid.poster = post.media.posterUrl;
               vid.src = post.media.videoUrl;
               vShell.appendChild(vid);
@@ -6197,7 +6197,7 @@
               pImg.alt = "Capa leve do vídeo publicado por " + post.author;
               pImg.loading = "lazy";
               pImg.decoding = "async";
-              mediaWrap.appendChild(pImg);
+              mediaWrap.appendChild(pImg); var vFallback = document.createElement("div"); vFallback.className = "sc-media-caption"; vFallback.textContent = "Vídeo antigo sem URL permanente — exibindo apenas a capa."; mediaWrap.appendChild(vFallback);
             }
 
             if (post.media.summary) {
@@ -6909,7 +6909,7 @@
           vid.className = "sc-media-thumb";
           vid.controls = true;
           vid.playsInline = true;
-          vid.preload = "none";
+          vid.preload = "metadata"; vid.style.aspectRatio = "16 / 9"; vid.style.width = "100%";
           vid.poster = pendingPostMedia.posterUrl;
           vid.src = pendingPostMedia.videoUrl;
           stage.appendChild(vid);
@@ -7176,7 +7176,7 @@
         ev.target.value = "";
         if (!file) return;
         showToast("Gerando capa WebP e otimizando vídeo para o Feed...");
-        optimizeVideoFile(file, "feed")
+        (pendingPostVideoFile = file, optimizeVideoFile(file, "feed"))
           .then(function (result) {
             pendingPostMedia = result;
             state.mediaStats.optimizedCount += 1;
@@ -7196,7 +7196,7 @@
         renderComposerMediaPreview();
       });
 
-      document.getElementById("btnPublishPost").addEventListener("click", function () {
+      document.getElementById("btnPublishPost").addEventListener("click", async function () {
         var input = document.getElementById("postContentInput");
         var modeSel = document.getElementById("postAuthorMode");
         var topicSel = document.getElementById("postTopicSelect");
@@ -7216,7 +7216,7 @@
           }
           text = safety.sanitizedText || text;
         }
-        var newPost = {
+        if (pendingPostMedia && pendingPostMedia.kind === "video" && pendingPostVideoFile) { try { showToast("Enviando vídeo..."); pendingPostMedia.videoUrl = await uploadPostVideoToSupabase(pendingPostVideoFile); } catch (e) { showToast("Falha no upload do vídeo. Tente novamente."); return; } } var newPost = {
           id: "post-" + Date.now(),
           publishedAtMs: Date.now(),
           author: state.activeUser.name,
