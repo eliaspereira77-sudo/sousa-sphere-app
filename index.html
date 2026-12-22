@@ -42,7 +42,7 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   <!-- SOUSA_IA_WIDGET_START -->
-<div id="sousa-dock" style="position:fixed;bottom:18px;right:18px;z-index:9999;display:flex;align-items:center;gap:10px;font-family:system-ui,sans-serif;">
+<div id="sousa-dock" style="position:fixed;bottom:18px;right:18px;z-index:9999;display:none;align-items:center;gap:10px;font-family:system-ui,sans-serif;">
   <button id="sousa-msg-btn" type="button" style="background:#FFFFFF;color:#0A1642;border:2px solid #0A1642;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.22);">
     MESSENGER <span id="sousa-online-count" style="background:#16A34A;color:#FFFFFF;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px;">0</span>
   </button>
@@ -98,7 +98,7 @@
   const input = document.getElementById("sousa-ia-input");
   const log = document.getElementById("sousa-ia-log");
 
-  let msgSaudado = false;
+  const dock = document.getElementById("sousa-dock"); function atualizarAgentes() { const autenticado = Boolean(window.SOUSA_USER); dock.style.display = autenticado ? "flex" : "none"; if (!autenticado) { msgPanel.style.display = "none"; panel.style.display = "none"; } } window.addEventListener("sousa-auth-changed", atualizarAgentes); atualizarAgentes(); let msgSaudado = false;
   let iaSaudado = false;
   let contatoAtivo = "Bate-papo geral";
 
@@ -112,7 +112,7 @@
         return v.trim();
       }
     }
-    return "Visitante";
+    return "";
   }
 
   function turno() {
@@ -152,7 +152,7 @@
     msgTarget.textContent = "Conversando com: " + contatoAtivo;
   }
 
-  async function atualizarPresenca() {
+  async function atualizarPresenca() { if (!window.SOUSA_USER) return;
     const nome = obterNome();
     try {
       const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "presence_ping", user: nome, portal: "sousa-sphere" }) });
@@ -173,7 +173,7 @@
     if (!aberto) {
       atualizarPresenca();
       if (!msgSaudado) {
-        addBolha(msgLog, `${turno()}, ${nome}. Escolha alguém online acima para conversar na SOUSA Sphere.`, false, false);
+        addBolha(msgLog, `${turno()}${nome ? ", " + nome : ""}. Escolha alguém online acima para conversar na SOUSA Sphere.`, false, false);
         msgSaudado = true;
       }
     }
@@ -199,7 +199,7 @@
     msgPanel.style.display = "none";
     panel.style.display = aberto ? "none" : "block";
     if (!aberto && !iaSaudado) {
-      addBolha(log, `${turno()}, ${nome}. É uma honra recebê-lo na SOUSA Sphere. Em que posso servi-lo agora?`, false, true);
+      addBolha(log, `${turno()}${nome ? ", " + nome : ""}. É uma honra recebê-lo na SOUSA Sphere. Em que posso servi-lo agora?`, false, true);
       iaSaudado = true;
     }
   });

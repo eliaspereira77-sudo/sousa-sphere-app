@@ -40,19 +40,19 @@
   function defaultHashtagStore() {
     return {
       tags: {
-        "#SOUSASphere": { tag: "#SOUSASphere", theme: "Tecnologia", note: "Praça digital soberana de Itinga do Pará - PA", boosts: 18 },
-        "#ItingaDoPará": { tag: "#ItingaDoPará", theme: "Comunidade & Cidade", note: "Notícias, eventos e empreendedores locais", boosts: 15 },
-        "#SoberaniaDigital": { tag: "#SoberaniaDigital", theme: "Política & Cidadania", note: "Transparência Regra 0800 e dados sob controle", boosts: 12 },
-        "#CulturaParaense": { tag: "#CulturaParaense", theme: "Cultura & Música", note: "Música, culinária e tradições do Pará", boosts: 9 },
-        "#DomEliseu": { tag: "#DomEliseu", theme: "Comunidade & Cidade", note: "Conexões regionais Pará & Maranhão", boosts: 7 },
-        "#EducaçãoLivre": { tag: "#EducaçãoLivre", theme: "Educação", note: "Grupos de estudo e aprendizado colaborativo", boosts: 6 }
+        "#SOUSASphere": { tag: "#SOUSASphere", theme: "Tecnologia", note: "Praça digital soberana de Itinga do Pará - PA", boosts: 0 },
+        "#ItingaDoPará": { tag: "#ItingaDoPará", theme: "Comunidade & Cidade", note: "Notícias, eventos e empreendedores locais", boosts: 0 },
+        "#SoberaniaDigital": { tag: "#SoberaniaDigital", theme: "Política & Cidadania", note: "Transparência Regra 0800 e dados sob controle", boosts: 0 },
+        "#CulturaParaense": { tag: "#CulturaParaense", theme: "Cultura & Música", note: "Música, culinária e tradições do Pará", boosts: 0 },
+        "#DomEliseu": { tag: "#DomEliseu", theme: "Comunidade & Cidade", note: "Conexões regionais Pará & Maranhão", boosts: 0 },
+        "#EducaçãoLivre": { tag: "#EducaçãoLivre", theme: "Educação", note: "Grupos de estudo e aprendizado colaborativo", boosts: 0 }
       }
     };
   }
   function loadStore() {
     try {
       var parsed = JSON.parse(window.localStorage.getItem(HASHTAG_KEY) || "null");
-      return parsed && typeof parsed.tags === "object" ? parsed : defaultHashtagStore();
+      if (parsed && typeof parsed.tags === "object") { if (!parsed.seededBoostsCleaned) { var seeded = { "#sousasphere": 18, "#itingadopara": 15, "#soberaniadigital": 12, "#culturaparaense": 9, "#domeliseu": 7, "#educacaolivre": 6 }; Object.keys(parsed.tags).forEach(function (k) { var nk = k.toLowerCase().normalize("NFD").replace(/[^a-z0-9#]/g, ""); if (seeded[nk]) parsed.tags[k].boosts = Math.max(0, (Number(parsed.tags[k].boosts) || 0) - seeded[nk]); }); parsed.seededBoostsCleaned = true; saveStore(parsed); } return parsed; } return defaultHashtagStore();
     } catch (_e) { return defaultHashtagStore(); }
   }
   function saveStore(st) { try { window.localStorage.setItem(HASHTAG_KEY, JSON.stringify(st)); } catch (_e) {} }

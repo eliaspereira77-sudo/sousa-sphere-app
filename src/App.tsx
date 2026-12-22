@@ -857,7 +857,7 @@ function AuditorApp() {
           <SousaIAModal
             open={iaModalOpen}
             onClose={() => setIaModalOpen(false)}
-            userName={authUser?.displayName || (isFounderHost ? 'Elias Pereira de Sousa' : 'Visitante')}
+            userName={authUser?.displayName || localSessionUser?.fullName || ''}
             userPhotoUrl={localUserPhoto || cloudProfile?.photoUrl || authUser?.photoURL || ''}
             onUpdateUserPhoto={handleUpdateUserPhoto}
             onSendToFeed={handleSendIADraftToFeed}
@@ -879,7 +879,7 @@ function AuditorApp() {
     </>
   );
 
-  const isAuthenticated = Boolean(authUser) || Boolean(localSessionUser);
+  const isAuthenticated = Boolean(authUser) || Boolean(localSessionUser); useEffect(() => { (window as any).SOUSA_USER = isAuthenticated ? { displayName: authUser?.displayName || localSessionUser?.fullName || '' } : null; window.dispatchEvent(new CustomEvent('sousa-auth-changed')); }, [isAuthenticated, authUser, localSessionUser]);
 
   if (!showAuditorShell && activeView === 'preview' && !isAuthenticated) {
     return (

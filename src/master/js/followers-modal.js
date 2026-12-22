@@ -61,14 +61,14 @@
     return cleanKind(api && api.state && api.state.activeUser && api.state.activeUser.accountKind);
   }
 
-  function findKnown(id) {
+  function getSelfKnownId() { var api = getApi(); var u = api && api.state && api.state.activeUser; var h = String((u && (u.username || u.handle)) || "").toLowerCase(); if (h === "@eliassousa" || h === "@eliaspereira77") return "elias-sousa"; if (h === "@sousasphere") return "sousa-sphere-ia"; return ""; } function findKnown(id) {
     for (var i = 0; i < KNOWN_PROFILES.length; i++) {
       if (KNOWN_PROFILES[i].id === id) return KNOWN_PROFILES[i];
     }
     return null;
   }
 
-  function syncLegacyFollowing(store) {
+  function syncLegacyFollowing(store) { var selfId = getSelfKnownId(); if (selfId) { var scrubbed = false; ["personal", "page"].forEach(function (pk) { if (store[pk].following[selfId]) { delete store[pk].following[selfId]; scrubbed = true; } if (store[pk].followers[selfId]) { delete store[pk].followers[selfId]; scrubbed = true; } }); var api0 = getApi(); if (api0 && api0.state && api0.state.following && api0.state.following[selfId]) { delete api0.state.following[selfId]; if (typeof api0.persistState === "function") api0.persistState(); } if (scrubbed) writeStore(store); }
     var api = getApi();
     if (!api || !api.state) return;
     if (!api.state.following || typeof api.state.following !== "object") api.state.following = {};
@@ -215,7 +215,7 @@
     } else {
       items.forEach(function (item) { listBox.appendChild(buildPersonRow(item, bucket, pk)); });
     }
-    var suggestions = KNOWN_PROFILES.filter(function (kp) { return !bucket.following[kp.id]; });
+    var selfId = getSelfKnownId(); var suggestions = KNOWN_PROFILES.filter(function (kp) { return kp.id !== selfId && !bucket.following[kp.id]; });
     if (suggestions.length > 0 && !q) {
       listBox.appendChild(mk("div", "sc-follow-sug-head", "Perfis oficiais para seguir"));
       suggestions.forEach(function (kp) { listBox.appendChild(buildPersonRow(kp, bucket, pk)); });
