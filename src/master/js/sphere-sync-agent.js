@@ -96,12 +96,12 @@
     }
     if (Array.isArray(clone.posts)) {
       clone.posts.forEach(function (p) {
-        if (p && p.media && p.media.kind === "video") p.media.dataUrl = "";
+        if (p && p.media && p.media.kind === "video") { p.media.dataUrl = ""; if (!p.media.videoUrl || p.media.videoUrl.indexOf("https://") !== 0) p.media.videoUrl = ""; }
       });
     }
     if (Array.isArray(clone.stories)) {
       clone.stories.forEach(function (s) {
-        if (s && s.mediaKind === "video") s.videoUrl = "";
+        if (s && s.mediaKind === "video" && (!s.videoUrl || s.videoUrl.indexOf("https://") !== 0)) s.videoUrl = "";
       });
     }
     return clone;
