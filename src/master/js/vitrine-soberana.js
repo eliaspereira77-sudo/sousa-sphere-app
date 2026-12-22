@@ -140,7 +140,7 @@
     var headWrap = mk("div", "sc-vitrine-crest-row");
     var crestBox = mk("div", "sc-vitrine-crest-box");
     var crestImg = mk("img", "sc-vitrine-crest-img");
-    crestImg.src = "/assets/images/sousa_2_0_brasao_oficial.svg";
+    crestImg.src = "assets/images/sousa_2_0_brasao_oficial.svg";
     crestImg.alt = "Brasão Oficial SOUSA 2.0";
     crestImg.width = 84;
     crestImg.height = 90;

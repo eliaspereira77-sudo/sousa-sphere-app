@@ -14,7 +14,7 @@
     s.setAttribute("width", "12"); s.setAttribute("height", "12"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.9"); s.setAttribute("aria-hidden", "true");
     p.setAttribute("d", d); s.appendChild(p); return s;
   }
-  var OFFICIAL_AVATAR = "/assets/aistudio/foto_de_perfil_3aa38756.jpg";
+  var OFFICIAL_AVATAR = "assets/aistudio/foto_de_perfil_3aa38756.jpg";
   var BLOCKED_AV_RE = /elias_sousa_ia_avatar\.(?:webp|jpg|png)/i;
   function normAv(s) { var v = String(s || "").trim(); return (!v || BLOCKED_AV_RE.test(v)) ? "" : v; }
   function initials(n) { var p = String(n || "SS").replace(/^@+/, "").trim().split(/\s+/); return ((p[0] ? p[0][0] : "S") + (p[1] ? p[1][0] : "")).toUpperCase(); }

@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var OFFICIAL_AVATAR = "/assets/aistudio/foto_de_perfil_3aa38756.jpg";
+  var OFFICIAL_AVATAR = "assets/aistudio/foto_de_perfil_3aa38756.jpg";
   var BLOCKED_AVATAR_RE = /elias_sousa_ia_avatar\.(?:webp|jpg|png)/i;
   var HDR = { "Content-Type": "application/json", "X-Sousa-Client": "sousa-sphere-web" };
   var EXTRA_KEYS = [

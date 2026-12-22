@@ -163,7 +163,7 @@ function AuditorApp() {
   const [snapshotNotes, setSnapshotNotes] = useState('');
   const [cloudNotice, setCloudNotice] = useState<string | null>(null);
   const [wolverineNotice, setWolverineNotice] = useState<string | null>(null);
-  const OFFICIAL_PROFILE_AVATAR = '/assets/aistudio/foto_de_perfil_3aa38756.jpg';
+  const OFFICIAL_PROFILE_AVATAR = `${import.meta.env.BASE_URL}assets/aistudio/foto_de_perfil_3aa38756.jpg`;
   const [localUserPhoto, setLocalUserPhoto] = useState<string>(() => {
     const saved =
       safeLocalGet('sousa_ia_chat_avatar_v1') ||

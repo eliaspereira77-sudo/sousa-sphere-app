@@ -29,7 +29,7 @@ interface SousaIAModalProps {
   onShowOnScreen?: (target: string) => void;
 }
 
-const OFFICIAL_SOUSA_IA_AVATAR = '/assets/aistudio/foto_de_perfil_3aa38756.jpg';
+const OFFICIAL_SOUSA_IA_AVATAR = `${import.meta.env.BASE_URL}assets/aistudio/foto_de_perfil_3aa38756.jpg`;
 const CHAT_AVATAR_STORAGE_KEY = 'sousa_ia_chat_avatar_v1';
 const BLOCKED_LEGACY_AVATAR_RE = /elias_sousa_ia_avatar\.(?:webp|jpg|png)/i;
 
