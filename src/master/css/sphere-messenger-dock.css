@@ -340,3 +340,8 @@
 @media (prefers-reduced-motion: reduce) {
   .sc-dock-fab, .sc-messenger-dock { transition: none; }
 }
+
+/* Instancia unica: dock oficial vive no index.html (gate de login + saudacao). */
+.sc-dock-fab, .sc-messenger-dock { display: none !important; }
+
+
