@@ -788,7 +788,7 @@ export const LivePreviewFrame: React.FC<LivePreviewFrameProps> = ({
       immersiveMode
     );
     return {
-      srcDoc: injectSandboxBridge(preparedHtml.replace(/<head([^>]*)>/i, '<head$1><base href="' + import.meta.env.BASE_URL + '">').replace(/<\/body>/i, '<script>(function(){var kill=function(){document.querySelectorAll(".sc-dock-fab,.sc-ia-fab,.sc-messenger-dock").forEach(function(e){e.remove();});};kill();new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true});})();<\/script></body>'), channelId),
+      srcDoc: injectSandboxBridge(preparedHtml.replace(/<head([^>]*)>/i, '<head$1><base href="' + import.meta.env.BASE_URL + '">'), channelId),
       issues,
     };
   }, [activeHtmlFile, allFiles, channelId, immersiveMode]);
