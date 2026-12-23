@@ -564,7 +564,7 @@ function AuditorApp() {
   };
 
   const handleSyncSocialConnection = (payload: Record<string, unknown>) => {
-    if (!authUser || !authUser.emailVerified) return;
+    if (!authUser) return;
     const targetId = String(payload.targetId || '').trim();
     if (!targetId) return;
     const mutation: SocialConnectionMutation = {
