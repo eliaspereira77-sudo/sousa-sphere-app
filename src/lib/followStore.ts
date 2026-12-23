@@ -168,19 +168,18 @@ export interface PublicActor { uid: string; displayName: string; handle: string;
 export async function registerPublicProfile(actor: PublicActor, alias?: string): Promise<void> {
   if (!db || !actor.uid) return;
   const data = { uid: actor.uid, displayName: actor.displayName, handle: actor.handle, photoURL: actor.photoURL || '', updatedAt: serverTimestamp() };
-  try { await setDoc(doc(db, 'public_profiles', actor.uid), data, { merge: true }); const slug = normalizeHandleSlug(handle); for (const id of [slug, alias, slug === 'eliaspereira77' ? 'elias-sousa' : '']) { if (!id || id === actor.uid) continue; try { const ex = await getDoc(doc(db, 'public_profiles', id)); if (!ex.exists() || ex.data()?.uid === actor.uid) await setDoc(doc(db, 'public_profiles', id), data, { merge: true }); } catch {} } } catch {}
+  try { await setDoc(doc(db, 'public_profiles', actor.uid), data, { merge: true }); const slug = normalizeHandleSlug(actor.handle); for (const id of [slug, alias, slug === 'eliaspereira77' ? 'elias-sousa' : '']) { if (!id || id === actor.uid) continue; try { const ex = await getDoc(doc(db, 'public_profiles', id)); if (!ex.exists() || ex.data()?.uid === actor.uid) await setDoc(doc(db, 'public_profiles', id), data, { merge: true }); } catch {} } } catch {}
 }
 export async function syncFollowNotification(targetId: string, actor: PublicActor, following: boolean): Promise<void> {
   if (!db || !targetId || !actor.uid) return;
   try {
-    const snap = await getDoc(doc(db, 'public_profiles', targetId));
-    const targetUid = snap.exists() ? String((snap.data() as any).uid || '') : '';
-    if (!targetUid || targetUid === actor.uid) return;
+    let targetUid = ''; for (const candidateId of (targetId === 'elias-sousa' || targetId === 'eliaspereira77' ? [targetId, 'eliaspereira77', 'elias-sousa'] : [targetId])) { const snap = await getDoc(doc(db, 'public_profiles', candidateId)); if (snap.exists() && (snap.data() as any).uid) { targetUid = String((snap.data() as any).uid); break; } } if (!targetUid) { const byHandle = await getDocs(query(collection(db, 'public_profiles'), where('handle', '==', '@' + canonicalHandleSlug(targetId)), limit(1))); if (!byHandle.empty) targetUid = String((byHandle.docs[0].data() as any).uid || ''); }
+    // targetUid resolvido acima (slug, alias oficial ou handle)
+    if (!targetUid) throw new Error('syncFollowNotification: perfil alvo nao resolvido para UID (' + targetId + ')'); if (targetUid === actor.uid) return;
     const mirror = doc(db, 'users', targetUid, 'socialConnections', 'follower_' + actor.uid);
     if (!following) { await deleteDoc(mirror); return; }
-    await setDoc(mirror, { ownerId: targetUid, profileKind: 'personal', relation: 'follower', targetId: actor.uid, displayName: actor.displayName, handle: actor.handle, subtitle: 'Seguidor', accountKind: 'personal', createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-    await setDoc(doc(db, 'users', targetUid, 'notifications', 'follow_' + actor.uid), { type: 'follow', actorUid: actor.uid, actorName: actor.displayName, actorHandle: actor.handle, actorPhoto: actor.photoURL || '', targetId, read: false, createdAt: serverTimestamp() });
-  } catch {}
+    try { await setDoc(mirror, { ownerId: targetUid, profileKind: 'personal', relation: 'follower', targetId: actor.uid, displayName: actor.displayName, handle: actor.handle, subtitle: 'Seguidor', accountKind: 'personal', createdAt: serverTimestamp(), updatedAt: serverTimestamp() }); } catch (error) { console.error('[SOUSA Sphere] syncFollowNotification: espelho follower_ falhou (notificacao segue separada)', error); }
+    try { await setDoc(doc(db, 'users', targetUid, 'notifications', 'follow_' + actor.uid), { type: 'follow', actorUid: actor.uid, actorName: actor.displayName, actorHandle: actor.handle, actorPhoto: actor.photoURL || '', targetId, read: false, createdAt: serverTimestamp() }); } catch (error) { console.error('[SOUSA Sphere] syncFollowNotification: falha ao gravar notificacao de seguidor', error); throw error; } } catch (error) { console.error('[SOUSA Sphere] syncFollowNotification falhou', error); throw error; }
 }
 export interface FollowNotification { id: string; actorName: string; actorHandle: string; actorPhoto: string; read: boolean; createdAtMs: number; }
 export function subscribeFollowNotifications(uid: string, cb: (items: FollowNotification[]) => void): () => void {
@@ -189,11 +188,11 @@ export function subscribeFollowNotifications(uid: string, cb: (items: FollowNoti
     const items: FollowNotification[] = [];
     snap.forEach((d) => { const v: any = d.data(); if (v.type !== 'follow') return; items.push({ id: d.id, actorName: String(v.actorName || 'Alguem'), actorHandle: String(v.actorHandle || ''), actorPhoto: String(v.actorPhoto || ''), read: !!v.read, createdAtMs: v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : Date.now() }); });
     items.sort((a, b) => b.createdAtMs - a.createdAtMs); cb(items);
-  }, () => {});
+  }, (error) => { console.error('[SOUSA Sphere] subscribeFollowNotifications falhou', error); });
 }
 export async function markFollowNotificationsRead(uid: string, ids: string[]): Promise<void> {
   if (!db || !uid || !ids.length) return;
-  try { await Promise.all(ids.map((id) => updateDoc(doc(db, 'users', uid, 'notifications', id), { read: true }))); } catch {}
+  try { await Promise.all(ids.map((id) => updateDoc(doc(db, 'users', uid, 'notifications', id), { read: true }))); } catch (error) { console.error('[SOUSA Sphere] markFollowNotificationsRead falhou', error); }
 }
 
 
