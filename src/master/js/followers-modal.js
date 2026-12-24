@@ -358,13 +358,13 @@
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function () { try { window.parent.postMessage({ type: "search-people", query: q }, "*"); } catch (e) {} }, 350);
   });
-  function readStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (e) { return {}; } }
+  function readStoreRaw() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (e) { return {}; } }
   window.addEventListener("message", function (event) {
     var d = event && event.data;
     if (!d || d.type !== "people-search-results" || !Array.isArray(d.profiles)) return;
     var list = document.querySelector(".sc-follow-modal-list");
     if (!list || !String(d.query || "").trim()) return;
-    var store = readStore(); var following = (store.personal && store.personal.following) || {};
+    var store = readStoreRaw(); var following = (store.personal && store.personal.following) || {};
     list.innerHTML = "";
     var head = document.createElement("p"); head.textContent = "Pessoas na SOUSA Sphere"; head.style.cssText = "font-weight:800;margin:8px 4px"; list.appendChild(head);
     if (!d.profiles.length) { var empty = document.createElement("p"); empty.textContent = "Nenhuma pessoa encontrada."; list.appendChild(empty); return; }
@@ -379,7 +379,7 @@
       btn.style.cssText = "background:#0b3fa8;color:#fff;border:0;border-radius:999px;padding:8px 18px;font-weight:800;cursor:pointer";
       paint();
       btn.addEventListener("click", function () {
-        var s = readStore(); s.personal = s.personal || { followers: {}, following: {} }; s.personal.following = s.personal.following || {};
+        var s = readStoreRaw(); s.personal = s.personal || { followers: {}, following: {} }; s.personal.following = s.personal.following || {};
         var was = Boolean(s.personal.following[p.uid]);
         var entry = { id: p.uid, name: p.displayName || p.handle, handle: p.handle, sub: p.subtitle || "", accountKind: "personal" };
         if (was) delete s.personal.following[p.uid]; else s.personal.following[p.uid] = entry;
