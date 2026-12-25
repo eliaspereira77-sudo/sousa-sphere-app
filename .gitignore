@@ -24,3 +24,7 @@ id_ed25519*
 .aistudio/
 __pycache__/
 *.pyc
+# === SOUSA 2.0 - Protecao SSOT e Seguranca ===
+.env.*
+*token*
+*.zip
