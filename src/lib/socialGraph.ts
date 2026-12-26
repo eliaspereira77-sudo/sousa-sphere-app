@@ -61,6 +61,54 @@ export async function recordProfileView(actor: Actor, handle: string) {
   }, { merge: true }).catch(() => {});
 }
 
+// @usuario automatico unico a partir do nome, com troca posterior.
+export function normalizeHandle(raw:string){
+const base=String(raw||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+.toLowerCase().replace(/^@/,'').replace(/[^a-z0-9._]+/g,'')
+.replace(/^[._]+|[._]+$/g,'').slice(0,24);
+return base.length>=3?base:(base+'sousa').slice(0,24);
+}
+export async function claimHandle(actor:Actor,desired?:string){
+if(!db||!actor?.uid)return'';
+const base=normalizeHandle(desired||actor.handle||actor.displayName||'usuario');
+for(let i=0;i<100;i++){
+const cand=i===0?base:(base.slice(0,24-String(i).length)+i);
+const ref=doc(db,'public_profiles',cand);
+const snap=await getDoc(ref).catch(()=>null);
+const owner=snap?.exists()?String(snap.data().uid||''):'';
+if(owner&&owner!==actor.uid)continue;
+const old=slug(actor.handle||'');
+const prev=old&&old!==cand?await getDoc(doc(db,'public_profiles',old)).catch(()=>null):null;
+const data=prev?.exists()&&String(prev.data().uid||'')===actor.uid?prev.data():{};
+await setDoc(ref,{...data,uid:actor.uid,handle:cand,
+displayName:actor.displayName||data.displayName||'Usuario SOUSA',
+photoURL:actor.photoURL||data.photoURL||'',updatedAt:serverTimestamp()},{merge:true});
+await setDoc(doc(db,'users',actor.uid),{handle:cand,updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});
+if(old&&old!==cand&&prev?.exists()&&String(prev.data().uid||'')===actor.uid){
+await deleteDoc(doc(db,'public_profiles',old)).catch(()=>{});}
+actor.handle=cand;return cand;
+}
+return'';
+}
+if(typeof window!=='undefined'){
+window.addEventListener('message',async(ev)=>{
+const d:any=ev.data||{};
+if(d.type!=='handle-change'&&d.type!=='handle-ensure')return;
+const actor=(window as any).__sousaActor as Actor;
+if(!actor?.uid)return;
+try{
+let handle=slug(actor.handle||'');
+if(d.type==='handle-change'||!handle){handle=await claimHandle(actor,d.handle);}
+else{
+const snap=db?await getDoc(doc(db,'public_profiles',handle)).catch(()=>null):null;
+const owner=snap?.exists()?String(snap.data().uid||''):'';
+if(!snap?.exists()||(owner&&owner!==actor.uid))handle=await claimHandle(actor,handle);
+}
+(ev.source as any)?.postMessage({type:'handle-result',ok:!!handle,handle},'*');
+}catch{(ev.source as any)?.postMessage({type:'handle-result',ok:false,handle:''},'*');}
+});
+}
+
 window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type==='social-login'&&d.payload?.provider==='microsoft'){const {getAuth,signInWithPopup,OAuthProvider}=await import('firebase/auth');await signInWithPopup(getAuth(),new OAuthProvider('microsoft.com')).catch(()=>{});}});
 
 window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type==='password-reset'){const c=String(d.payload?.contact||'');if(c.includes('@')){const {getAuth,sendPasswordResetEmail}=await import('firebase/auth');await sendPasswordResetEmail(getAuth(),c).catch(()=>{});}}if(d.type==='verify-code'&&db){const a:any=(window as any).__sousaActor;if(a?.uid)await setDoc(doc(db,'users',a.uid,'verification','code'),{status:'submitted',updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});}});
