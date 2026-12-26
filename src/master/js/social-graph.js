@@ -57,3 +57,21 @@ setInterval(function(){var bar=document.getElementById('sousa-social-graph');if(
 setInterval(function(){var bar=document.getElementById('sousa-social-graph');if(!bar||document.getElementById('ssg-ms'))return;var lab=document.createElement('label');lab.style.cssText='color:#fff;font-weight:700';lab.innerHTML='<input type="checkbox" id="ssg-terms"> Aceito os termos';bar.appendChild(lab);var b=document.createElement('button');b.id='ssg-ms';b.textContent='Entrar com Microsoft';b.disabled=true;b.style.cssText='background:#555;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;opacity:.5';b.onclick=function(){window.parent.postMessage({type:'social-login',payload:{provider:'microsoft'}},'*');};bar.appendChild(b);lab.querySelector('input').onchange=function(e){b.disabled=!e.target.checked;b.style.background=e.target.checked?'#00A4EF':'#555';b.style.opacity=e.target.checked?'1':'.5';};},2500);
 setInterval(function(){var bar=document.getElementById('sousa-social-graph');if(!bar||document.getElementById('ssg-toggle'))return;var open=false;try{open=localStorage.getItem('ssg-open')==='1';}catch(e){}var t=document.createElement('button');t.id='ssg-toggle';t.style.cssText='background:#FFD700;color:#0A1642;border:0;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;order:-1';function paint(){Array.prototype.forEach.call(bar.children,function(c){if(c.id==='ssg-toggle'||c.id==='ssg-metrics'||c.tagName==='STRONG')c.style.display='';else c.style.display=open?'':'none';});bar.style.maxHeight=open?'38vh':'none';bar.style.overflowY=open?'auto':'visible';t.textContent=open?'✕ Fechar':'☰ Abrir ferramentas';}t.onclick=function(){open=!open;try{localStorage.setItem('ssg-open',open?'1':'0');}catch(e){}paint();};bar.insertBefore(t,bar.firstChild);paint();},800);
 setInterval(function(){var bar=document.getElementById('sousa-social-graph');var t=document.getElementById('ssg-toggle');if(!bar||!t)return;var open=false;try{open=localStorage.getItem('ssg-open')==='1';}catch(e){}Array.prototype.forEach.call(bar.children,function(c){if(c.id==='ssg-toggle'||c.id==='ssg-metrics'||c.tagName==='STRONG')c.style.display='';else c.style.display=open?'':'none';});t.textContent=open?'✕ Fechar':'☰ Abrir ferramentas';},900);
+
+/* Zero honesto: sem metrica local simulada; so nuvem ou 0. */
+(function(){
+try{localStorage.removeItem('sousa-sphere-social-metrics-v1');}catch(e){}
+function zero(){
+document.querySelectorAll('.sc-post-metrics-bar,.sc-profile-metrics-strip,#sc-profile-metrics-panel').forEach(function(el){el.remove();});
+var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+while(n=w.nextNode()){
+var t=n.nodeValue;if(!t)continue;
+var z=t.replace(/\u00b7\s*[\d.]+\s+posts/g,'\u00b7 0 posts')
+.replace(/[\d.]+\s+em alta/g,'0 em alta')
+.replace(/\b\d[\d.]*\s*\/\s*5\.000 seguidores/g,'0 / 5.000 seguidores')
+.replace(/(Amei|Abraco|Abra\u00e7o|Inspirador|Brilhante|Aplausos)\s+\d+/g,'$1 0');
+if(z!==t)n.nodeValue=z;
+}
+}
+setInterval(zero,1000);zero();
+})();
