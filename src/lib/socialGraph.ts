@@ -40,7 +40,7 @@ export async function profileMetrics(handleOrUid: string) {
   const count = async (path: string[], type?: string) => {
     try {
       const col = collection(db!, ...(path as [string, ...string[]]));
-      const snap = await getDocs(type ? query(col, where('type', '==', type)) : col);
+      const snap = await getDocs(type ? query(col, where('relation', '==', type)) : col);
       return snap.size;
     } catch { return 0; }
   };
