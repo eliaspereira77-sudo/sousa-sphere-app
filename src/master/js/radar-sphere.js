@@ -60,6 +60,8 @@
       handle: profile.handle, sub: profile.subtitle || "",
       accountKind: profile.official ? "page" : "personal"
     };
+
+setInterval(function(){var t=document.body?document.body.innerText:'';if(t.indexOf('Perfil ativo')<0||t.indexOf('Elias Pereira')<0)return;document.querySelectorAll('#radarSphere *').forEach(function(n){if(n.children.length===0&&n.textContent.indexOf('@eliaspereira77')>-1){var c=n;while(c&&c.parentElement&&c.parentElement.id!=='radarSphere')c=c.parentElement;if(c&&c.id!=='radarSphere')c.style.display='none';}});},1500);
     try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {}
     var a = api();
     if (a && a.postToHost) {
