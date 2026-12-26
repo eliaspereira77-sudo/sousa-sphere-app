@@ -33,7 +33,7 @@ export async function respondFriendRequest(actor: Actor, fromUid: string, accept
   return true;
 }
 export async function profileMetrics(handleOrUid: string) {
-  const empty = { followers: 0, following: 0, friends: 0, views: 0 };
+  const empty = { followers: 0, following: 0, friends: 0, views: 0, recommendationViews: 0 };
   if (!db) return empty;
   const uid = await resolveUid(handleOrUid);
   const s = slug(handleOrUid);
@@ -44,13 +44,13 @@ export async function profileMetrics(handleOrUid: string) {
       return snap.size;
     } catch { return 0; }
   };
-  const [followers, following, friends, views] = await Promise.all([
+  const [followers, following, friends, views, recommendationViews] = await Promise.all([
     count(['users', uid, 'socialConnections'], 'follower'),
     count(['users', uid, 'socialConnections'], 'following'),
     count(['users', uid, 'friends']),
-    count(['public_profiles', s, 'profileViews']),
+    count(['public_profiles', s, 'profileViews']), (async()=>{try{return (await getDocs(query(collection(db!,'public_profiles',s,'profileViews'),where('source','==','radar-recommendation')))).size}catch{return 0}})(),
   ]);
-  return { followers, following, friends, views };
+  return { followers, following, friends, views: Math.max(0, views - recommendationViews), recommendationViews };
 }
 export async function recordProfileView(actor: Actor, handle: string) {
   if (!db || !actor?.uid || !handle) return;
