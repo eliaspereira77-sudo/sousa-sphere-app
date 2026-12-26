@@ -37,3 +37,5 @@
 })();
 
 window.addEventListener('message',function(ev){var d=ev.data||{};if(d.type==='profile-metrics-result'&&d.self){['ssg-follow','ssg-friend'].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display='none';});var s=document.getElementById('ssg-status');if(s)s.textContent='Seu perfil · online';}});
+
+setInterval(function(){var bar=document.getElementById('sousa-social-graph');if(!bar||document.getElementById('ssg-kin'))return;var s=document.createElement('select');s.id='ssg-kin';s.title='Grau de parentesco';s.style.cssText='border-radius:999px;padding:8px;font-weight:700';s.innerHTML='<option value="">Parentesco</option>'+['Filho','Filha','Sobrinho','Sobrinha','Primo','Prima','Pai','Mae','Irmao','Irma','Conjuge','Outro'].map(function(o){return '<option>'+o+'</option>';}).join('');s.onchange=function(){if(s.value)window.parent.postMessage({type:'kinship-set',payload:{handle:(new URLSearchParams(location.search).get('u')||'eliaspereira77'),relation:s.value}},'*');};bar.appendChild(s);},2000);
