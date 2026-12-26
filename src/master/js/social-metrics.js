@@ -32,17 +32,17 @@
     if (typeof post.dislikes !== "number") post.dislikes = 0;
     if (typeof post.shares !== "number") post.shares = 0;
     if (typeof post.saves !== "number") post.saves = 0;
-    if (typeof post.views !== "number") post.views = 0;
-    if (typeof post.reach !== "number") post.reach = 0;
+    post.views = 0;
+    post.reach = 0;
   }
 
   function ensureStateMetrics(api) {
     if (!api || !api.state) return;
     var st = api.state, u = st.activeUser || {};
-    if (typeof u.followersCount !== "number") u.followersCount = 0;
-    if (typeof u.followingCount !== "number") u.followingCount = 0;
-    if (typeof u.profileViews !== "number") u.profileViews = 0;
-    if (typeof st.heroViews !== "number") st.heroViews = 0;
+    u.followersCount = 0;
+    u.followingCount = 0;
+    u.profileViews = 0;
+    st.heroViews = 0; st.heroReach = 0; st.heroShares = 0; st.heroSaves = 0; st.heroDislikes = 0;
     if (typeof st.heroReach !== "number") st.heroReach = 0;
     if (typeof st.heroShares !== "number") st.heroShares = 0;
     if (typeof st.heroSaves !== "number") st.heroSaves = 0;
@@ -130,14 +130,14 @@
           viewedSessionIds[pid] = true;
           io.unobserve(entries[i].target);
           if (pid === "hero-welcome") {
-            api.state.heroViews = (api.state.heroViews || 0) + 1;
-            api.state.heroReach = (api.state.heroReach || 0) + 1;
+            api.state.heroViews = 0;
+            api.state.heroReach = 0;
             dirty = true;
           } else if (Array.isArray(api.state.posts)) {
             for (var j = 0; j < api.state.posts.length; j++) {
               if (api.state.posts[j] && api.state.posts[j].id === pid) {
-                api.state.posts[j].views = (api.state.posts[j].views || 0) + 1;
-                api.state.posts[j].reach = Math.min(api.state.posts[j].views, (api.state.posts[j].reach || 0) + 1);
+                api.state.posts[j].views = 0;
+                api.state.posts[j].reach = 0;
                 dirty = true;
                 break;
               }
