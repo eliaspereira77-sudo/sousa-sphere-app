@@ -62,6 +62,24 @@ setInterval(function(){var bar=document.getElementById('sousa-social-graph');var
 (function(){
 
 (function(){
+var sent=false;
+function add(){
+var bar=document.getElementById('sousa-social-graph');if(!bar)return;
+if(!sent){sent=true;window.parent.postMessage({type:'handle-ensure'},'*');}
+if(document.getElementById('ssg-handle'))return;
+var b=document.createElement('button');b.id='ssg-handle';b.textContent='Trocar @usuario';
+b.style.cssText='background:#fff;color:#0A1642;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer';
+b.onclick=function(){var h=prompt('Novo @usuario (letras, numeros, . ou _):');
+if(h)window.parent.postMessage({type:'handle-change',handle:h},'*');};
+bar.appendChild(b);
+}
+window.addEventListener('message',function(ev){var d=ev.data||{};
+if(d.type==='handle-result'&&d.handle){var s=document.getElementById('ssg-status');
+if(s)s.textContent='Seu @usuario: @'+d.handle;}});
+setInterval(add,1000);add();
+})();
+
+(function(){
 function z2(){
 document.querySelectorAll('[aria-label="M\u00e9tricas da publica\u00e7\u00e3o"]').forEach(function(el){el.remove();});
 document.querySelectorAll('button,span,div,strong,small').forEach(function(el){
