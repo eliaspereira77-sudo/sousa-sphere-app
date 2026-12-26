@@ -61,6 +61,9 @@ export function isOnline(lastSeenMs: number, nowMs = Date.now()): boolean {
 }
 
 
+// Presenca no doc slug do perfil publico (quem le e o Radar): online estando dentro.
+setInterval(()=>{const a:any=(window as any).__sousaActor;if(!db||!a?.uid)return;const h=normalizeHandleSlug(a.handle||String(a.email||'').split('@')[0]||'');if(h)setDoc(doc(db,'public_profiles',h),{uid:a.uid,lastSeenAt:serverTimestamp(),online:true},{merge:true}).catch(()=>{});},20000);
+
 import './socialGraph';
 
 if (typeof window !== 'undefined') window.addEventListener('message', async (ev) => { const d:any=ev.data||{}; const a:any=(window as any).__sousaActor; const p:any=d.payload||d; const reply=(m:any)=>document.querySelector('iframe')?.contentWindow?.postMessage(m,'*');
