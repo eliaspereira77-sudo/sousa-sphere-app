@@ -23,7 +23,7 @@ jobs:
           write('src/master/js/people-search-share.js',''.join(lines[319:]))
           write(p,''.join(lines[:319]))
           rep('src/lib/firebase.ts','createUserWithEmailAndPassword,','createUserWithEmailAndPassword,\n  sendEmailVerification,')
-          rep('src/lib/firebase.ts','const credential = await createUserWithEmailAndPassword(auth, email, password);','const credential = await createUserWithEmailAndPassword(auth, email, password);\n    try { await sendEmailVerification(credential.user); } catch {}')
+          
           rep('src/lib/followStore.ts',"actorPhoto: actor.photoURL || '', targetId,","actorPhoto: actor.photoURL || '', targetId: targetUid,")
           rep('src/App.tsx',"} from './lib/followStore';","} from './lib/followStore';\nimport { fetchRadarRecommendations, startPresenceHeartbeat, subscribeNotifications, markNotificationsRead, syncContactsToCloud, matchContactsOnSphere, buildInviteLink } from './lib/socialDiscovery';\nimport { subscribeCloudFeed, publishCloudPost, reactToPost, commentOnPost } from './lib/feedCloud';")
           s=read('src/App.tsx'); s=s.replace('authUser?.emailVerified','authUser').replace('authUser.emailVerified','true'); write('src/App.tsx',s)
