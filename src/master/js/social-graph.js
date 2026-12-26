@@ -25,7 +25,7 @@
     var d = ev.data || {};
     if (d.type === 'profile-metrics-result' && d.metrics) {
       var m = d.metrics, el = document.getElementById('ssg-metrics');
-      if (el) el.textContent = 'Seguidores ' + m.followers + ' · Seguindo ' + m.following + ' · Amigos ' + m.friends + ' · Visualizacoes ' + m.views;
+      if (el) el.textContent = 'Seguidores ' + m.followers + ' · Seguindo ' + m.following + ' · Amigos ' + m.friends + ' · Visualizacoes ' + m.views + ' · Recomendado para ' + (m.recommendationViews || 0) + ' pessoas';
     }
     if (d.type === 'friend-request-result' || d.type === 'follow-result') {
       var s = document.getElementById('ssg-status');
