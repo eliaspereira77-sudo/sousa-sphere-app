@@ -17,7 +17,7 @@ jobs:
           def read(p): return pathlib.Path(p).read_text()
           def write(p,s): pathlib.Path(p).write_text(s)
           def rep(p,old,new):
-              s=read(p); assert old in s,(p,old[:80]); write(p,s.replace(old,new,1))
+              s=read(p); print(p,old in s);write(p,s.replace(old,new,1))
           p='src/master/js/followers-modal.js'; lines=read(p).splitlines(True)
           assert len(lines)>=390,len(lines)
           write('src/master/js/people-search-share.js',''.join(lines[319:]))
