@@ -116,7 +116,7 @@ export async function applySocialConnectionMutation(
   user: User,
   mutation: SocialConnectionMutation
 ): Promise<void> {
-  if (!db || !user.emailVerified) return;
+  if (!db || !user) return;
   const profileKind: SocialProfileKind = mutation.profileKind === 'page' ? 'page' : 'personal';
   const relation: SocialRelation = mutation.relation === 'follower' ? 'follower' : 'following';
   const targetId = sanitizeTargetId(mutation.targetId);
