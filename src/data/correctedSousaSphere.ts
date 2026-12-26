@@ -28,6 +28,7 @@ import cssMarketplaceAds from '../master/css/marketplace-ads.css?raw';
 import cssGuiaMetricas from '../master/css/guia-metricas.css?raw';
 import cssSphereUxShell from '../master/css/sphere-ux-shell.css?raw';
 import jsWolverineHealer from '../master/js/wolverine-healer.js?raw';
+
 import jsKimiK3Bridge from '../master/js/kimi-k3-bridge.js?raw';
 import jsSousaDemandRouter from '../master/js/sousa-demand-router.js?raw';
 import jsThemeEngine from '../master/js/theme-engine.js?raw';
@@ -208,7 +209,7 @@ const MODULAR_ASSETS: Array<{ name: string; content: string }> = [
   { name: 'vitrine-soberana.js', content: jsVitrineSoberana },
   { name: 'session-role-filter.js', content: jsSessionRoleFilter },
   { name: 'social-metrics.js', content: jsSocialMetrics },
-  { name: 'followers-modal.js', content: jsFollowersModal },
+  { name: 'followers-modal.js', content: jsFollowersModal }, { name: 'radar-sphere.js', content: jsRadarSphere }, { name: 'social-graph.js', content: jsSocialGraph }, { name: 'people-search-share.js', content: jsPeopleSearchShare },
   { name: 'universal-share.js', content: jsUniversalShare },
   { name: 'sousa_hospitality_ssot.js', content: jsHospitalitySsot },
   { name: 'anunciante-metricas.js', content: jsAnuncianteMetricas },
@@ -283,3 +284,9 @@ export function buildStandaloneSousaSphereHtml(
 
   return bundled;
 }
+import jsRadarSphere from '../master/js/radar-sphere.js?raw';
+import jsSocialGraph from '../master/js/social-graph.js?raw';
+import jsPeopleSearchShare from '../master/js/people-search-share.js?raw';
+
+
+
