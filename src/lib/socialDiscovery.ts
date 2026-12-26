@@ -324,3 +324,6 @@ export function buildInviteLink(inviterHandle: string): string {
 
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
 if (typeof window !== 'undefined') { let stop: any = null; onAuthStateChanged(getAuth(), (u) => { stop?.(); if (!u) { (window as any).__sousaActor = null; return; } const prev:any=(window as any).__sousaActor||{}; (window as any).__sousaActor={uid:u.uid,displayName:prev.displayName||u.displayName||'Usuário SOUSA',handle:prev.handle||('@'+(u.email||'sousa').split('@')[0]),photoURL:prev.photoURL||u.photoURL||''}; stop=startPresenceHeartbeat(u.uid); }); }
+
+// Cadastro pelo link ?u=: quem convidou recebe notificacao e ve o novo membro.
+setInterval(async()=>{const a:any=(window as any).__sousaActor;const inv=normalizeHandleSlug(new URLSearchParams(location.search).get('u')||'');if(!a?.uid||!inv||inv===normalizeHandleSlug(a.handle||''))return;const k='sousa-invite-notified-'+a.uid+'-'+inv;if(localStorage.getItem(k))return;const ok=await sendInteractionNotification(a,inv,'follow','Entrou pelo seu convite na SOUSA Sphere').catch(()=>false);if(ok)localStorage.setItem(k,'1');},5000);
