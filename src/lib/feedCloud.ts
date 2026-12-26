@@ -230,3 +230,8 @@ export async function sharePost(post: CloudPost, actor: PostAuthor): Promise<voi
     actorPhoto: actor.photoURL, postId: post.id, excerpt: post.content,
   }).catch((e) => console.error('[SOUSA Sphere] aviso de compartilhamento falhou', e));
 }
+
+if (typeof window !== 'undefined') window.addEventListener('message', async (ev) => { const d:any=ev.data||{}; const a:any=(window as any).__sousaActor; const p:any=d.payload||d; if(!a) return;
+ if(d.type==='feed-publish') await publishCloudPost(a,{content:p.content||p.text||'',mediaKind:p.mediaKind,mediaUrl:p.mediaUrl}).catch(()=>{});
+ if(d.type==='feed-react'&&p.post) await reactToPost(p.post,a,p.kind).catch(()=>{});
+ if(d.type==='feed-comment'&&p.post) await commentOnPost(p.post,a,p.text||'').catch(()=>{}); });
