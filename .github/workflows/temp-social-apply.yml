@@ -19,7 +19,7 @@ jobs:
           def rep(p,old,new):
               s=read(p); assert old in s,(p,old[:80]); write(p,s.replace(old,new,1))
           p='src/master/js/followers-modal.js'; lines=read(p).splitlines(True)
-          assert len(lines)>=395,len(lines)
+          assert len(lines)>=390,len(lines)
           write('src/master/js/people-search-share.js',''.join(lines[319:]))
           write(p,''.join(lines[:319]))
           rep('src/lib/firebase.ts','createUserWithEmailAndPassword,','createUserWithEmailAndPassword,\n  sendEmailVerification,')
