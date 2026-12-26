@@ -61,6 +61,9 @@ export async function recordProfileView(actor: Actor, handle: string) {
   }, { merge: true }).catch(() => {});
 }
 
+// Confirmar e-mail/WhatsApp: aviso no app, consentimento LGPD, sem expor numero.
+window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type==='verify-email-resend'){const {getAuth,sendEmailVerification}=await import('firebase/auth');const u=getAuth().currentUser;if(u&&!u.emailVerified)await sendEmailVerification(u).catch(()=>{});}if(d.type==='verify-whatsapp'&&db){const a:any=(window as any).__sousaActor;if(a?.uid)await setDoc(doc(db,'users',a.uid,'verification','whatsapp'),{channel:'whatsapp',consent:true,status:'pending',updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});}});
+
 // Metricas sempre respondem e marcam perfil proprio (sem auto-recomendacao).
 window.addEventListener('message',async(ev)=>{const d=ev.data||{};if(d.type!=='profile-metrics')return;const h=d.payload?.handle||d.handle||'eliaspereira77';const a=(window as any).__sousaActor;const metrics=await profileMetrics(h).catch(()=>({followers:0,following:0,friends:0,views:0}));const uid=await resolveUid(h).catch(()=> '');const self=!!a&&(a.uid===uid||slug(a.handle||'')===slug(h));(ev.source as Window)?.postMessage({type:'profile-metrics-result',metrics,self},'*');});
 if (typeof window !== 'undefined') window.addEventListener('message', async (ev) => {
