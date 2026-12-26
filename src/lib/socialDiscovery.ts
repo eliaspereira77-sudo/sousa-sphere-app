@@ -60,6 +60,11 @@ export function isOnline(lastSeenMs: number, nowMs = Date.now()): boolean {
   return lastSeenMs > 0 && nowMs - lastSeenMs <= ONLINE_WINDOW_MS;
 }
 
+
+if (typeof window !== 'undefined') window.addEventListener('message', async (ev) => { const d:any=ev.data||{}; const a:any=(window as any).__sousaActor; const p:any=d.payload||d; const reply=(m:any)=>document.querySelector('iframe')?.contentWindow?.postMessage(m,'*');
+ if(d.type==='radar-request'){const profiles=await fetchRadarRecommendations({selfUid:a?.uid||'',city:p.city,interests:p.interests,followingIds:p.followingIds||[]}).catch(()=>[]); reply({type:'radar-results',profiles});}
+ if(d.type==='notifications-read'&&a) await markNotificationsRead(a.uid,p.ids||[]).catch(()=>{});
+ if(d.type==='contacts-sync'&&a){await syncContactsToCloud(a.uid,p.contacts||[]).catch(()=>{}); const matches=await matchContactsOnSphere(p.contacts||[]).catch(()=>[]); reply({type:'contacts-matches',matches,inviteLink:buildInviteLink(a.handle||'')});} });
 function toDiscovery(id: string, v: Record<string, unknown>): DiscoveryProfile {
   const handleRaw = text(v.handle, 40);
   const handle = handleRaw.startsWith('@')
