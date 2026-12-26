@@ -210,3 +210,5 @@
     }
   }, 500);
 })();
+
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!/Publicar/.test(b.textContent||''))return;var t=document.querySelector('textarea');var v=t&&t.value.trim();if(v)window.parent.postMessage({type:'feed-publish',content:v},'*');},true);
