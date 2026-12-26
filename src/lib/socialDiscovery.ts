@@ -1,0 +1,313 @@
+/* SOUSA Sphere — Radar Sphere, presença e notificações genéricas.
+   Lei SSOT: módulo único, <= 350 linhas, zero duplicidade.
+   Identidade: Azul Soberano #0A1642 · Branco #FFFFFF · Dourado #FFD700.
+   Regra 0800: só Firestore já existente, nenhum serviço pago novo.
+   Recomendação é convite: ninguém segue sem o clique (liberdade de consciência). */
+import {
+  collection, doc, getDocs, limit, onSnapshot, orderBy, query,
+  serverTimestamp, setDoc, updateDoc, where,
+} from 'firebase/firestore';
+import { db } from './firebase';
+import { OFFICIAL_PUBLIC_PROFILES, normalizeHandleSlug } from './followStore';
+
+export type NotificationType =
+  | 'follow' | 'comment' | 'like' | 'dislike' | 'mention' | 'share';
+
+export interface DiscoveryProfile {
+  uid: string;
+  displayName: string;
+  handle: string;
+  photoURL: string;
+  subtitle: string;
+  city: string;
+  interests: string[];
+  official: boolean;
+  online: boolean;
+  lastSeenMs: number;
+  createdAtMs: number;
+  reason: string;
+}
+
+export interface SphereNotification {
+  id: string;
+  type: NotificationType;
+  actorUid: string;
+  actorName: string;
+  actorHandle: string;
+  actorPhoto: string;
+  postId: string;
+  excerpt: string;
+  read: boolean;
+  createdAtMs: number;
+  message: string;
+}
+
+const ONLINE_WINDOW_MS = 2 * 60 * 1000;
+const ANCHOR_HANDLE = 'eliaspereira77';
+
+function text(raw: unknown, max: number): string {
+  return String(raw ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ')
+    .trim().slice(0, max);
+}
+
+function toMs(raw: unknown): number {
+  const v = raw as { toMillis?: () => number } | number | undefined;
+  if (typeof v === 'number') return v;
+  return v && typeof v.toMillis === 'function' ? v.toMillis() : 0;
+}
+
+export function isOnline(lastSeenMs: number, nowMs = Date.now()): boolean {
+  return lastSeenMs > 0 && nowMs - lastSeenMs <= ONLINE_WINDOW_MS;
+}
+
+function toDiscovery(id: string, v: Record<string, unknown>): DiscoveryProfile {
+  const handleRaw = text(v.handle, 40);
+  const handle = handleRaw.startsWith('@')
+    ? handleRaw : '@' + normalizeHandleSlug(handleRaw || id);
+  const lastSeenMs = toMs(v.lastSeenAt);
+  return {
+    uid: text(v.uid, 128) || id,
+    displayName: text(v.displayName || v.name, 100) || 'Membro SOUSA Sphere',
+    handle,
+    photoURL: text(v.photoURL || v.photo, 500000),
+    subtitle: text(v.subtitle || v.bio, 160) || 'Membro da SOUSA Sphere',
+    city: text(v.city, 90),
+    interests: Array.isArray(v.interests)
+      ? v.interests.map((i) => text(i, 40).toLowerCase()).filter(Boolean).slice(0, 12)
+      : [],
+    official: v.official === true || normalizeHandleSlug(handle) === ANCHOR_HANDLE,
+    online: isOnline(lastSeenMs),
+    lastSeenMs,
+    createdAtMs: toMs(v.createdAt),
+    reason: '',
+  };
+}
+
+function cityKey(city: string): string {
+  return text(city, 90).toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').split(/[-,/]/)[0].trim();
+}
+
+/* Ranking puro e testável do Radar Sphere.
+   Ordem: âncora oficial > mesma cidade > interesse comum > online >
+   recém-criado/ativo. Quem já segue e o próprio usuário saem da lista.
+   Fallback: oficiais entram sempre, a lista nunca aparece vazia. */
+export function rankRecommendations(
+  candidates: DiscoveryProfile[],
+  opts: { selfUid: string; selfHandle?: string; city?: string;
+          interests?: string[]; followingIds?: string[]; max?: number },
+): DiscoveryProfile[] {
+  const following = new Set(opts.followingIds ?? []);
+  const myCity = cityKey(opts.city ?? '');
+  const myInterests = new Set((opts.interests ?? []).map((i) => i.toLowerCase()));
+  const seen = new Set<string>();
+  const scored: Array<{ p: DiscoveryProfile; score: number }> = [];
+  for (const p of candidates) {
+    const slug = normalizeHandleSlug(p.handle);
+    if (!p.uid || p.uid === opts.selfUid) continue;
+    if (opts.selfHandle && slug === normalizeHandleSlug(opts.selfHandle)) continue;
+    if (following.has(p.uid) || following.has(slug)) continue;
+    if (seen.has(slug)) continue;
+    seen.add(slug);
+    let score = 0;
+    let reason = 'Membro ativo da SOUSA Sphere';
+    if (slug === ANCHOR_HANDLE) { score += 1000; reason = 'Fundador da SOUSA Sphere'; }
+    else if (p.official) { score += 800; reason = 'Página oficial SOUSA Sphere'; }
+    if (myCity && cityKey(p.city) === myCity) {
+      score += 300; reason = 'Perto de você · ' + p.city;
+    }
+    const shared = p.interests.filter((i) => myInterests.has(i));
+    if (shared.length) {
+      score += 120 * shared.length;
+      if (score < 800) reason = 'Interesse em comum: ' + shared[0];
+    }
+    if (p.online) score += 60;
+    if (p.createdAtMs) score += Math.max(0, 40 - (Date.now() - p.createdAtMs) / 86400000);
+    scored.push({ p: { ...p, reason }, score });
+  }
+  scored.sort((a, b) => b.score - a.score
+    || b.p.lastSeenMs - a.p.lastSeenMs || b.p.createdAtMs - a.p.createdAtMs);
+  return scored.slice(0, opts.max ?? 12).map((s) => s.p);
+}
+
+/* Busca a base compartilhada na nuvem (public_profiles) e monta o Radar.
+   Sem termo de busca: é descoberta, não pesquisa. */
+export async function fetchRadarRecommendations(opts: {
+  selfUid: string; selfHandle?: string; city?: string;
+  interests?: string[]; followingIds?: string[]; max?: number;
+}): Promise<DiscoveryProfile[]> {
+  const byHandle = new Map<string, DiscoveryProfile>();
+  for (const o of OFFICIAL_PUBLIC_PROFILES) {
+    byHandle.set(normalizeHandleSlug(o.handle), {
+      uid: o.uid, displayName: o.displayName, handle: o.handle,
+      photoURL: o.photoURL, subtitle: o.subtitle, city: '',
+      interests: [], official: true, online: false, lastSeenMs: 0,
+      createdAtMs: 0, reason: '',
+    });
+  }
+  if (db) {
+    try {
+      const snap = await getDocs(query(collection(db, 'public_profiles'), limit(100)));
+      snap.forEach((d) => {
+        const p = toDiscovery(d.id, d.data() as Record<string, unknown>);
+        const prev = byHandle.get(normalizeHandleSlug(p.handle));
+        byHandle.set(normalizeHandleSlug(p.handle),
+          prev ? { ...prev, ...p, official: prev.official || p.official } : p);
+      });
+    } catch (error) {
+      console.error('[SOUSA Sphere] Radar: leitura de public_profiles falhou', error);
+    }
+  }
+  return rankRecommendations(Array.from(byHandle.values()), opts);
+}
+
+/* Presença: batimento leve no próprio perfil público (1 escrita/min).
+   Só grava lastSeenAt; nenhum dado novo de localização. */
+export function startPresenceHeartbeat(uid: string): () => void {
+  if (!db || !uid) return () => {};
+  const ref = doc(db, 'public_profiles', uid);
+  const beat = () => {
+    void setDoc(ref, { uid, lastSeenAt: serverTimestamp() }, { merge: true })
+      .catch(() => {});
+  };
+  beat();
+  const timer = window.setInterval(beat, 60000);
+  const onHide = () => { if (document.hidden) window.clearInterval(timer); };
+  document.addEventListener('visibilitychange', onHide);
+  return () => {
+    window.clearInterval(timer);
+    document.removeEventListener('visibilitychange', onHide);
+  };
+}
+
+const NOTIFICATION_TEXT: Record<NotificationType, string> = {
+  follow: 'começou a seguir você',
+  comment: 'comentou na sua publicação',
+  like: 'curtiu sua publicação',
+  dislike: 'não curtiu sua publicação',
+  mention: 'mencionou você',
+  share: 'compartilhou sua publicação',
+};
+
+/* Notificação genérica para o dono do conteúdo (comentário, curtida,
+   não curtida, menção, compartilhamento). Seguidor continua no
+   syncFollowNotification existente; aqui o id é único por ação. */
+export async function sendInteractionNotification(opts: {
+  targetUid: string; type: Exclude<NotificationType, 'follow'>;
+  actorUid: string; actorName: string; actorHandle: string;
+  actorPhoto?: string; postId?: string; excerpt?: string;
+}): Promise<void> {
+  if (!db || !opts.targetUid || !opts.actorUid) return;
+  if (opts.targetUid === opts.actorUid) return;
+  const id = opts.type + '_' + opts.actorUid + '_'
+    + (opts.postId ? opts.postId.slice(0, 40) : 'geral');
+  await setDoc(doc(db, 'users', opts.targetUid, 'notifications', id), {
+    type: opts.type,
+    actorUid: opts.actorUid,
+    actorName: text(opts.actorName, 100),
+    actorHandle: text(opts.actorHandle, 40),
+    actorPhoto: text(opts.actorPhoto, 500000),
+    targetId: opts.targetUid,
+    postId: text(opts.postId, 80),
+    excerpt: text(opts.excerpt, 160),
+    read: false,
+    createdAt: serverTimestamp(),
+  });
+}
+
+/* Sininho/banner: todas as interações, não só seguidor. */
+export function subscribeNotifications(
+  uid: string, cb: (items: SphereNotification[]) => void,
+): () => void {
+  if (!db || !uid) return () => {};
+  const q = query(collection(db, 'users', uid, 'notifications'),
+    orderBy('createdAt', 'desc'), limit(50));
+  return onSnapshot(q, (snap) => {
+    const items: SphereNotification[] = [];
+    snap.forEach((d) => {
+      const v = d.data() as Record<string, unknown>;
+      const type = (Object.keys(NOTIFICATION_TEXT).includes(String(v.type))
+        ? v.type : 'follow') as NotificationType;
+      const actorName = text(v.actorName, 100) || 'Alguém';
+      items.push({
+        id: d.id, type, actorUid: text(v.actorUid, 128), actorName,
+        actorHandle: text(v.actorHandle, 40),
+        actorPhoto: text(v.actorPhoto, 500000),
+        postId: text(v.postId, 80), excerpt: text(v.excerpt, 160),
+        read: v.read === true, createdAtMs: toMs(v.createdAt) || Date.now(),
+        message: actorName + ' ' + NOTIFICATION_TEXT[type],
+      });
+    });
+    cb(items);
+  }, (error) => console.error('[SOUSA Sphere] notificações falharam', error));
+}
+
+export async function markNotificationsRead(uid: string, ids: string[]): Promise<void> {
+  if (!db || !uid || !ids.length) return;
+  await Promise.all(ids.slice(0, 50).map((id) =>
+    updateDoc(doc(db, 'users', uid, 'notifications', id), { read: true })
+      .catch(() => {})));
+}
+
+/* Contatos sincronizados: grava na nuvem só o vínculo autorizado
+   (plataforma, nome/@, consentimento). Telefone cru NUNCA sobe (LGPD);
+   quem já tem conta recebe Seguir, quem não tem recebe convite. */
+export interface SyncedContact {
+  platform: string; label: string; handle: string;
+  sphereUid: string; invited: boolean;
+}
+
+export async function syncContactsToCloud(
+  uid: string, contacts: SyncedContact[], consentAtIso: string,
+): Promise<number> {
+  if (!db || !uid || !consentAtIso) return 0;
+  let saved = 0;
+  for (const c of contacts.slice(0, 150)) {
+    const slug = normalizeHandleSlug(c.handle || c.label);
+    if (!slug) continue;
+    const id = text(c.platform, 24).toLowerCase() + '_' + slug;
+    try {
+      await setDoc(doc(db, 'users', uid, 'syncedContacts', id), {
+        ownerId: uid,
+        platform: text(c.platform, 24).toLowerCase(),
+        label: text(c.label, 80),
+        handle: c.handle ? '@' + slug : '',
+        sphereUid: text(c.sphereUid, 128),
+        invited: c.invited === true,
+        consentAt: consentAtIso,
+        updatedAt: serverTimestamp(),
+      }, { merge: true });
+      saved += 1;
+    } catch (error) {
+      console.error('[SOUSA Sphere] contato não salvo na nuvem', id, error);
+    }
+  }
+  return saved;
+}
+
+/* Contatos que já estão na Sphere: casa pelo @ público, sem telefone. */
+export async function matchContactsOnSphere(
+  handles: string[],
+): Promise<Map<string, DiscoveryProfile>> {
+  const found = new Map<string, DiscoveryProfile>();
+  if (!db) return found;
+  const slugs = Array.from(new Set(handles.map(normalizeHandleSlug).filter(Boolean)))
+    .slice(0, 30);
+  for (const slug of slugs) {
+    try {
+      const snap = await getDocs(query(collection(db, 'public_profiles'),
+        where('handle', '==', '@' + slug), limit(1)));
+      if (!snap.empty) {
+        const d = snap.docs[0];
+        found.set(slug, toDiscovery(d.id, d.data() as Record<string, unknown>));
+      }
+    } catch { /* contato sem conta: vira convite, não erro */ }
+  }
+  return found;
+}
+
+export function buildInviteLink(inviterHandle: string): string {
+  const slug = normalizeHandleSlug(inviterHandle) || ANCHOR_HANDLE;
+  return window.location.origin + window.location.pathname
+    + '?u=' + encodeURIComponent(slug);
+}
