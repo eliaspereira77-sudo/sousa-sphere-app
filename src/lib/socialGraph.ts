@@ -40,8 +40,8 @@ export async function profileMetrics(handleOrUid: string) {
   const count = async (path: string[], type?: string) => {
     try {
       const col = collection(db!, ...(path as [string, ...string[]]));
-      const snap = await getDocs(type ? query(col, where('ownerId', '==', uid), where('relation', '==', type)) : col);
-      return snap.size;
+      const snap = await getDocs(type ? query(col, where('ownerId', '==', uid)) : col);
+      return type ? snap.docs.filter((d) => d.data().relation === type).length : snap.size;
     } catch { return 0; }
   };
   const [followers, following, friends, views, recommendationViews] = await Promise.all([
