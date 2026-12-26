@@ -132,7 +132,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
 
               {platformTab === 'android' && (
                 <div className="mt-4 space-y-3 text-xs text-slate-700">
-                  {(isInstallable || true) ? (
+                  {(<>
                     <button
                       type="button"
                       disabled={installing}
@@ -142,8 +142,8 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                       <Download className="h-4 w-4" />
                       {installing ? 'Abrindo instalador...' : 'Instalar agora no Android / PC'}
                     </button>
-                  ) : (
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+                  {!isInstallable && (
+                    <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
                       <p className="font-semibold text-[#0A1642]">
                         Instalação direta no Android (Chrome / Edge):
                       </p>
@@ -164,6 +164,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                       </ol>
                     </div>
                   )}
+                  </>)}
                 </div>
               )}
 
