@@ -64,7 +64,7 @@ export function isOnline(lastSeenMs: number, nowMs = Date.now()): boolean {
 if (typeof window !== 'undefined') window.addEventListener('message', async (ev) => { const d:any=ev.data||{}; const a:any=(window as any).__sousaActor; const p:any=d.payload||d; const reply=(m:any)=>document.querySelector('iframe')?.contentWindow?.postMessage(m,'*');
  if(d.type==='radar-request'){const profiles=await fetchRadarRecommendations({selfUid:a?.uid||'',city:p.city,interests:p.interests,followingIds:p.followingIds||[]}).catch(()=>[]); reply({type:'radar-results',profiles});}
  if(d.type==='notifications-read'&&a) await markNotificationsRead(a.uid,p.ids||[]).catch(()=>{});
- if(d.type==='contacts-sync'&&a){await syncContactsToCloud(a.uid,p.contacts||[]).catch(()=>{}); const matches=await matchContactsOnSphere(p.contacts||[]).catch(()=>[]); reply({type:'contacts-matches',matches,inviteLink:buildInviteLink(a.handle||'')});} });
+ if(d.type==='contacts-sync'&&a){await syncContactsToCloud(a.uid,p.contacts||[],p.consentAt||new Date().toISOString()).catch(()=>{}); const mm=await matchContactsOnSphere((p.contacts||[]).map((c:any)=>c.handle||c.label||'')).catch(()=>new Map()); const matches=Array.from(mm.values()); reply({type:'contacts-matches',matches,inviteLink:buildInviteLink(a.handle||'')});} });
 function toDiscovery(id: string, v: Record<string, unknown>): DiscoveryProfile {
   const handleRaw = text(v.handle, 40);
   const handle = handleRaw.startsWith('@')
