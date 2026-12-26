@@ -61,6 +61,8 @@ export async function recordProfileView(actor: Actor, handle: string) {
   }, { merge: true }).catch(() => {});
 }
 
+window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type==='social-login'&&d.payload?.provider==='microsoft'){const {getAuth,signInWithPopup,OAuthProvider}=await import('firebase/auth');await signInWithPopup(getAuth(),new OAuthProvider('microsoft.com')).catch(()=>{});}});
+
 window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type==='password-reset'){const c=String(d.payload?.contact||'');if(c.includes('@')){const {getAuth,sendPasswordResetEmail}=await import('firebase/auth');await sendPasswordResetEmail(getAuth(),c).catch(()=>{});}}if(d.type==='verify-code'&&db){const a:any=(window as any).__sousaActor;if(a?.uid)await setDoc(doc(db,'users',a.uid,'verification','code'),{status:'submitted',updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});}});
 
 // Confirmar e-mail/WhatsApp: aviso no app, consentimento LGPD, sem expor numero.
