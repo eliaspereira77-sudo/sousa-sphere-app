@@ -61,6 +61,8 @@ export async function recordProfileView(actor: Actor, handle: string) {
   }, { merge: true }).catch(() => {});
 }
 
+window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type==='password-reset'){const c=String(d.payload?.contact||'');if(c.includes('@')){const {getAuth,sendPasswordResetEmail}=await import('firebase/auth');await sendPasswordResetEmail(getAuth(),c).catch(()=>{});}}if(d.type==='verify-code'&&db){const a:any=(window as any).__sousaActor;if(a?.uid)await setDoc(doc(db,'users',a.uid,'verification','code'),{status:'submitted',updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});}});
+
 // Confirmar e-mail/WhatsApp: aviso no app, consentimento LGPD, sem expor numero.
 window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type==='verify-email-resend'){const {getAuth,sendEmailVerification}=await import('firebase/auth');const u=getAuth().currentUser;if(u&&!u.emailVerified)await sendEmailVerification(u).catch(()=>{});}if(d.type==='verify-whatsapp'&&db){const a:any=(window as any).__sousaActor;if(a?.uid)await setDoc(doc(db,'users',a.uid,'verification','whatsapp'),{channel:'whatsapp',consent:true,status:'pending',updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});}});
 
