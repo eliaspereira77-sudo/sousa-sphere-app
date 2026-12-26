@@ -186,7 +186,7 @@ export function subscribeFollowNotifications(uid: string, cb: (items: FollowNoti
   if (!db || !uid) return () => {};
   return onSnapshot(collection(db, 'users', uid, 'notifications'), (snap) => {
     const items: FollowNotification[] = [];
-    snap.forEach((d) => { const v: any = d.data(); if (v.type !== 'follow') return; items.push({ id: d.id, actorName: String(v.actorName || 'Alguem'), actorHandle: String(v.actorHandle || ''), actorPhoto: String(v.actorPhoto || ''), read: !!v.read, createdAtMs: v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : Date.now() }); });
+    snap.forEach((d) => { const v: any = d.data(); if (v.type !== 'follow' && v.type !== 'unfollow') return; items.push({ id: d.id, actorName: String(v.actorName || 'Alguem'), actorHandle: String(v.actorHandle || ''), actorPhoto: String(v.actorPhoto || ''), read: !!v.read, createdAtMs: v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : Date.now() }); });
     items.sort((a, b) => b.createdAtMs - a.createdAtMs); cb(items);
   }, (error) => { console.error('[SOUSA Sphere] subscribeFollowNotifications falhou', error); });
 }
@@ -277,7 +277,7 @@ export async function openPublicProfileOverlay(opts: { handle: string; actor: Pu
   overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
   const profile = await findPublicProfileByHandle(opts.handle);
   if (!profile) { card.innerHTML = '<h2 style="margin:0 0 8px">Perfil não encontrado</h2><p>Confira o link e tente de novo.</p>'; const b = document.createElement('button'); b.textContent = 'Fechar'; b.onclick = close; card.appendChild(b); return; }
-  const isSelf = Boolean(opts.actor && (opts.actor.uid === profile.uid || canonicalHandleSlug(opts.actor.handle) === canonicalHandleSlug(profile.handle)));
+  const isSelf = Boolean((auth?.currentUser?.uid && profile.uid === auth.currentUser.uid) || (canonicalHandleSlug(profile.handle) === 'eliaspereira77' && auth?.currentUser?.uid === 'jHdrU5XqBNat8MivNO8XV8cZ5uH3') || (opts.actor && (opts.actor.uid === profile.uid || canonicalHandleSlug(opts.actor.handle) === canonicalHandleSlug(profile.handle)));
   const followingNow = () => readLocalFollowing().some((p: any) => p && (p.id === profile.uid || canonicalHandleSlug(p.handle || '') === canonicalHandleSlug(profile.handle)));
   const title = document.createElement('h2'); title.textContent = profile.displayName; title.style.cssText = 'margin:10px 0 2px;font-size:24px';
   const handleEl = document.createElement('p'); handleEl.textContent = profile.handle + (profile.official ? ' · Perfil oficial' : ''); handleEl.style.cssText = 'margin:0;color:#345;font-weight:700';
