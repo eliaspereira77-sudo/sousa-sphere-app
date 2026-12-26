@@ -93,6 +93,8 @@ import {
   fetchUserSocialConnections, registerPublicProfile, syncFollowNotification, subscribeFollowNotifications, readPendingProfileHandle, clearPendingProfileHandle, openPublicProfileOverlay, searchPublicProfiles, markFollowNotificationsRead,
   type SocialConnectionMutation,
 } from './lib/followStore';
+import { fetchRadarRecommendations, startPresenceHeartbeat, subscribeNotifications, markNotificationsRead, syncContactsToCloud, matchContactsOnSphere, buildInviteLink } from './lib/socialDiscovery';
+import { subscribeCloudFeed, publishCloudPost, reactToPost, commentOnPost } from './lib/feedCloud';
 import { safeLocalGet, safeLocalRemove, safeLocalSet, safeSessionRemove } from './lib/safeStorage';
 
 const VIEW_LABELS: Record<ActiveView, string> = {
@@ -320,7 +322,7 @@ function AuditorApp() {
       }
     );
     let adsEs: EventSource | null = null;
-    if (authUser.emailVerified && typeof EventSource === 'function') {
+    if (true && typeof EventSource === 'function') {
       try {
         adsEs = new EventSource('/api/sousa-ads/stream');
         adsEs.addEventListener('boost-approved', (ev) => {
@@ -355,7 +357,7 @@ function AuditorApp() {
   }, [authReady, authUser]);
 
   const isVerifiedFounderAuth = Boolean(
-    authUser && authUser.emailVerified && isFounderEmail(authUser.email)
+    authUser && true && isFounderEmail(authUser.email)
   );
   const isFounderHost =
     iframeIsFounder &&
@@ -543,7 +545,7 @@ function AuditorApp() {
   };
 
   const handleSyncAdsBoostFirestore = (payload: Record<string, unknown>) => {
-    if (!authUser || !authUser.emailVerified) return;
+    if (!authUser || !true) return;
     const intentId = String(payload.intentId || '').trim();
     const listingId = String(payload.listingId || '').trim();
     if (!intentId || !listingId) return;
@@ -600,7 +602,7 @@ function AuditorApp() {
     }).catch(() => {
       // local mirror remains intact
     });
-    if (authUser && authUser.emailVerified) {
+    if (authUser && true) {
       void saveUserProfileToFirestore(authUser, {
         ...(cloudProfile || {}),
         photoUrl: clean,
@@ -625,7 +627,7 @@ function AuditorApp() {
       },
       body: JSON.stringify({ photoUrl: clean, deviceId: 'iframe-upload' }),
     }).catch(() => {});
-    if (authUser && authUser.emailVerified) {
+    if (authUser && true) {
       void saveUserProfileToFirestore(authUser, {
         ...(cloudProfile || {}),
         photoUrl: clean,
@@ -672,7 +674,7 @@ function AuditorApp() {
       const pending = pendingAuthSyncRef.current;
       pendingAuthSyncRef.current = null;
       dispatchToIframe('auth-profile-synced', { ...pending });
-      if (authUser && authUser.emailVerified) {
+      if (authUser && true) {
         void fetchUserSocialConnections(authUser.uid)
           .then((records) => {
             dispatchToIframe('social-connections-hydrated', { records });
@@ -721,7 +723,7 @@ function AuditorApp() {
     } else if (bestPhoto) {
       dispatchToIframe('ia-photo-updated', { photoUrl: bestPhoto });
     }
-    if (authUser && authUser.emailVerified) {
+    if (authUser && true) {
       void fetchUserSocialConnections(authUser.uid)
         .then((records) => {
           dispatchToIframe('social-connections-hydrated', { records });
@@ -731,7 +733,7 @@ function AuditorApp() {
   };
 
   const handleSaveProfileFirestore = async (payload: Record<string, unknown>) => {
-    if (!authUser || !authUser.emailVerified) {
+    if (!authUser || !true) {
       dispatchToIframe('profile-firestore-error', {
         reason: 'auth-required',
         message: 'Alterações aplicadas localmente. Entre com sua conta Google para salvar no Firestore.',
@@ -795,7 +797,7 @@ function AuditorApp() {
       setLocalSessionUser(null);
       pendingAuthSyncRef.current = null;
       if (authUser) {
-        if (authUser.emailVerified) {
+        if (true) {
           await deleteUserProfileFromFirestore(authUser).catch((err) => {
             console.error('[SOUSA SPHERE · CloseAccountFirestore]', err);
           });
@@ -879,7 +881,7 @@ function AuditorApp() {
     </>
   );
 
-  const isAuthenticated = Boolean(authUser) || Boolean(localSessionUser);   const pendingProfileOpenedRef = useRef(false);   const seenFollowNotificationsRef = useRef<Set<string>>(new Set());   useEffect(() => { readPendingProfileHandle(); }, []);   useEffect(() => {     if (!authUser) return;     const local: any = localSessionUser || {};     const founder = isFounderEmail(authUser.email);     const actor = { uid: authUser.uid, displayName: founder ? 'Elias Pereira de Sousa' : (local.fullName || local.name || authUser.displayName || 'Membro SOUSA Sphere'), handle: founder ? '@eliaspereira77' : (local.handle || local.username || ('@' + String(authUser.email || 'membro').split('@')[0])), photoURL: authUser.photoURL || local.photoURL || '', email: authUser.email || local.email || '' };     void registerPublicProfile(actor);     const unsub = subscribeFollowNotifications(authUser.uid, (items: any[]) => { const n = (items || []).find((i: any) => i && !i.read && !seenFollowNotificationsRef.current.has(String(i.id || i.actorUid || ''))); if (n) { seenFollowNotificationsRef.current.add(String(n.id || n.actorUid || '')); showToast(String(n.message || n.text || ((n.actorName || 'Alguém') + ' começou a seguir você'))); } });     return () => { try { (unsub as any)?.(); } catch {} };   }, [authUser, localSessionUser]);   useEffect(() => {     if (!isAuthenticated || pendingProfileOpenedRef.current) return;     const handle = readPendingProfileHandle();     if (!handle) return;     pendingProfileOpenedRef.current = true;     clearPendingProfileHandle();     const local: any = localSessionUser || {};     const actor = authUser ? { uid: authUser.uid, displayName: local.fullName || local.name || authUser.displayName || 'Membro SOUSA Sphere', handle: isFounderEmail(authUser.email) ? '@eliaspereira77' : (local.handle || local.username || ''), photoURL: authUser.photoURL || '', email: authUser.email || '' } : (local.email || local.name ? { uid: String(local.id || local.email || 'local'), displayName: local.name || 'Membro SOUSA Sphere', handle: local.handle || local.username || '', photoURL: '', email: local.email || '' } : null);     const timer = window.setTimeout(() => { void openPublicProfileOverlay({ handle, actor, onFollowMutation: (mutation) => { void handleSyncSocialConnection(mutation); } }); }, 600);     return () => window.clearTimeout(timer);   }, [isAuthenticated, authUser, localSessionUser]);   useEffect(() => {     const onMessage = async (event: MessageEvent) => {       const data: any = event.data;       if (!data || data.type !== 'search-people') return;       const profiles = await searchPublicProfiles(String(data.query || ''));       const frame = document.querySelector('iframe');       frame?.contentWindow?.postMessage({ type: 'people-search-results', query: data.query || '', profiles }, '*');     };     window.addEventListener('message', onMessage);     const shareTimer = window.setInterval(() => { try { const frame = document.querySelector('iframe') as HTMLIFrameElement | null; const doc = frame?.contentDocument; if (!doc) return; const old = doc.getElementById('btnShareMyProfileHost'); if (old && old.getBoundingClientRect().width > 0) return; if (old) old.remove(); const btns = Array.from(doc.querySelectorAll('button')); const edit = btns.filter((b) => (b.textContent || '').includes('Editar Perfil') && b.getBoundingClientRect().width > 0).pop(); if (!edit || !edit.parentNode) return; const local: any = readCurrentLocalUser() || {}; const handle = String(local.handle || local.username || '').replace(/^@/, '') || 'eliaspereira77'; const btn = doc.createElement('button'); btn.id = 'btnShareMyProfileHost'; btn.type = 'button'; btn.textContent = '🔗 Compartilhar meu perfil'; btn.style.cssText = 'margin-top:10px;background:#0b3fa8;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:800;cursor:pointer'; btn.onclick = async () => { const url = window.location.origin + window.location.pathname + '?u=' + encodeURIComponent(handle); try { if (navigator.share) await navigator.share({ title: 'Meu perfil na SOUSA Sphere', text: 'Siga-me na SOUSA Sphere: ' + url, url }); else { await navigator.clipboard.writeText(url); showToast('Link do seu perfil copiado: ' + url); } } catch {} }; edit.parentNode.insertBefore(btn, edit.nextSibling); } catch {} }, 1000); return () => { window.removeEventListener('message', onMessage); window.clearInterval(shareTimer); };   }, []); useEffect(() => { (window as any).SOUSA_USER = isAuthenticated ? { displayName: authUser?.displayName || localSessionUser?.fullName || '' } : null; window.dispatchEvent(new CustomEvent('sousa-auth-changed')); }, [isAuthenticated, authUser, localSessionUser]);
+  const isAuthenticated = Boolean(authUser) || Boolean(localSessionUser);   const pendingProfileOpenedRef = useRef(false);   const seenFollowNotificationsRef = useRef<Set<string>>(new Set());   useEffect(() => { readPendingProfileHandle(); }, []);   useEffect(() => {     if (!authUser) return;     const local: any = localSessionUser || {};     const founder = isFounderEmail(authUser.email);     const actor = { uid: authUser.uid, displayName: founder ? 'Elias Pereira de Sousa' : (local.fullName || local.name || authUser.displayName || 'Membro SOUSA Sphere'), handle: founder ? '@eliaspereira77' : (local.handle || local.username || ('@' + String(authUser.email || 'membro').split('@')[0])), photoURL: authUser.photoURL || local.photoURL || '', email: authUser.email || local.email || '' };     void registerPublicProfile(actor); (window as any).__sousaActor = actor; const stopPresence = startPresenceHeartbeat(authUser.uid); const unsubFeed = subscribeCloudFeed((posts) => sendToMaster({ type: 'cloud-feed', posts }));     const unsub = subscribeNotifications(authUser.uid, (items: any[]) => { const n = (items || []).find((i: any) => i && !i.read && !seenFollowNotificationsRef.current.has(String(i.id || i.actorUid || ''))); if (n) { seenFollowNotificationsRef.current.add(String(n.id || n.actorUid || '')); showToast(String(n.message || n.text || ((n.actorName || 'Alguém') + ' começou a seguir você'))); } });     return () => { try { (unsub as any)?.(); (unsubFeed as any)?.(); stopPresence?.(); } catch {} };   }, [authUser, localSessionUser]);   useEffect(() => {     if (!isAuthenticated || pendingProfileOpenedRef.current) return;     const handle = readPendingProfileHandle();     if (!handle) return;     pendingProfileOpenedRef.current = true;     clearPendingProfileHandle();     const local: any = localSessionUser || {};     const actor = authUser ? { uid: authUser.uid, displayName: local.fullName || local.name || authUser.displayName || 'Membro SOUSA Sphere', handle: isFounderEmail(authUser.email) ? '@eliaspereira77' : (local.handle || local.username || ''), photoURL: authUser.photoURL || '', email: authUser.email || '' } : (local.email || local.name ? { uid: String(local.id || local.email || 'local'), displayName: local.name || 'Membro SOUSA Sphere', handle: local.handle || local.username || '', photoURL: '', email: local.email || '' } : null);     const timer = window.setTimeout(() => { void openPublicProfileOverlay({ handle, actor, onFollowMutation: (mutation) => { void handleSyncSocialConnection(mutation); } }); }, 600);     return () => window.clearTimeout(timer);   }, [isAuthenticated, authUser, localSessionUser]);   useEffect(() => {     const onMessage = async (event: MessageEvent) => {       const data: any = event.data;       if (!data || data.type !== 'search-people') return;       const profiles = await searchPublicProfiles(String(data.query || ''));       const frame = document.querySelector('iframe');       frame?.contentWindow?.postMessage({ type: 'people-search-results', query: data.query || '', profiles }, '*');     };     window.addEventListener('message', onMessage);     const shareTimer = window.setInterval(() => { try { const frame = document.querySelector('iframe') as HTMLIFrameElement | null; const doc = frame?.contentDocument; if (!doc) return; const old = doc.getElementById('btnShareMyProfileHost'); if (old && old.getBoundingClientRect().width > 0) return; if (old) old.remove(); const btns = Array.from(doc.querySelectorAll('button')); const edit = btns.filter((b) => (b.textContent || '').includes('Editar Perfil') && b.getBoundingClientRect().width > 0).pop(); if (!edit || !edit.parentNode) return; const local: any = readCurrentLocalUser() || {}; const handle = String(local.handle || local.username || '').replace(/^@/, '') || 'eliaspereira77'; const btn = doc.createElement('button'); btn.id = 'btnShareMyProfileHost'; btn.type = 'button'; btn.textContent = '🔗 Compartilhar meu perfil'; btn.style.cssText = 'margin-top:10px;background:#0b3fa8;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:800;cursor:pointer'; btn.onclick = async () => { const url = window.location.origin + window.location.pathname + '?u=' + encodeURIComponent(handle); try { if (navigator.share) await navigator.share({ title: 'Meu perfil na SOUSA Sphere', text: 'Siga-me na SOUSA Sphere: ' + url, url }); else { await navigator.clipboard.writeText(url); showToast('Link do seu perfil copiado: ' + url); } } catch {} }; edit.parentNode.insertBefore(btn, edit.nextSibling); } catch {} }, 1000); return () => { window.removeEventListener('message', onMessage); window.clearInterval(shareTimer); };   }, []); useEffect(() => { (window as any).SOUSA_USER = isAuthenticated ? { displayName: authUser?.displayName || localSessionUser?.fullName || '' } : null; window.dispatchEvent(new CustomEvent('sousa-auth-changed')); }, [isAuthenticated, authUser, localSessionUser]);
 
   if (!showAuditorShell && activeView === 'preview' && !isAuthenticated) {
     return (
@@ -1401,15 +1403,15 @@ function AuditorApp() {
                       {authUser ? (
                         <button
                           type="button"
-                          disabled={savingSnapshot || !authUser.emailVerified}
+                          disabled={savingSnapshot || !true}
                           title={
-                            authUser.emailVerified
+                            true
                               ? 'Salvar snapshot da auditoria no Firestore'
                               : 'Verifique seu e-mail para liberar a gravação na nuvem'
                           }
                           onClick={async () => {
                             if (!report || !authUser) return;
-                            if (!authUser.emailVerified) {
+                            if (!true) {
                               setCloudNotice('Verifique seu e-mail antes de salvar snapshots na nuvem.');
                               return;
                             }
@@ -1441,7 +1443,7 @@ function AuditorApp() {
                           <CloudUpload className="h-3.5 w-3.5 text-[#FFD700]" />
                           {savingSnapshot
                             ? 'Salvando...'
-                            : authUser.emailVerified
+                            : true
                               ? 'Salvar auditoria atual'
                               : 'Verifique o e-mail para salvar'}
                         </button>

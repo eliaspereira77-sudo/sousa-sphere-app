@@ -1,6 +1,7 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
 import {
   createUserWithEmailAndPassword,
+  sendEmailVerification,
   FacebookAuthProvider,
   getAuth,
   GithubAuthProvider,

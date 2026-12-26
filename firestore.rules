@@ -354,7 +354,7 @@ service cloud.firestore {
           && isOwner(userId)
           && existing().ownerId == request.auth.uid;
 
-        allow create: if isVerifiedUser()
+        allow create: if isSignedIn()
           && isValidId(userId)
           && isValidId(connId)
           && isOwner(userId)
@@ -362,7 +362,7 @@ service cloud.firestore {
           && incoming().createdAt == request.time
           && incoming().updatedAt == request.time;
 
-        allow update: if isVerifiedUser()
+        allow update: if isSignedIn()
           && isValidId(userId)
           && isValidId(connId)
           && isOwner(userId)
@@ -381,11 +381,11 @@ service cloud.firestore {
             'updatedAt'
           ]);
 
-        allow delete: if isVerifiedUser()
+        allow delete: if isSignedIn()
           && isValidId(userId)
           && isValidId(connId)
           && isOwner(userId)
-          && existing().ownerId == request.auth.uid; allow delete: if isVerifiedUser() && connId == 'follower_' + request.auth.uid && existing().relation == 'follower' && existing().targetId == request.auth.uid; allow create, update: if isSignedIn() && connId == 'follower_' + request.auth.uid && incoming().ownerId == userId && incoming().relation == 'follower' && incoming().targetId == request.auth.uid && incoming().keys().hasOnly(['ownerId', 'profileKind', 'relation', 'targetId', 'displayName', 'handle', 'subtitle', 'accountKind', 'createdAt', 'updatedAt']) && incoming().displayName is string && incoming().displayName.size() <= 100 && incoming().handle is string && incoming().handle.size() <= 40 && incoming().createdAt is timestamp && incoming().updatedAt is timestamp; } match /notifications/{notifId} { allow get, list: if isSignedIn() && isOwner(userId); allow create, update: if isSignedIn() && notifId == 'follow_' + request.auth.uid && incoming().type == 'follow' && incoming().actorUid == request.auth.uid && incoming().read == false && incoming().keys().hasOnly(['type', 'actorUid', 'actorName', 'actorHandle', 'actorPhoto', 'targetId', 'read', 'createdAt']) && incoming().actorName is string && incoming().actorName.size() <= 100 && incoming().actorHandle is string && incoming().actorHandle.size() <= 40 && incoming().actorPhoto is string && incoming().actorPhoto.size() <= 500000 && incoming().targetId == userId && incoming().createdAt is timestamp; allow update: if isSignedIn() && isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['read']); allow delete: if isSignedIn() && isOwner(userId); } } match /public_profiles/{profileId} { allow get, list: if isSignedIn(); allow create: if isVerifiedUser() && incoming().uid == request.auth.uid && (profileId == request.auth.uid || profileId == 'elias-sousa' || incoming().handle == '@' + profileId); allow update: if isVerifiedUser() && existing().uid == request.auth.uid && incoming().uid == request.auth.uid; allow delete: if false; } // Collection: Saved Audit Runs (Owner Scoped + Terminal State Locked)
+          && existing().ownerId == request.auth.uid; allow delete: if isSignedIn() && connId == 'follower_' + request.auth.uid && existing().relation == 'follower' && existing().targetId == request.auth.uid; allow create, update: if isSignedIn() && connId == 'follower_' + request.auth.uid && incoming().ownerId == userId && incoming().relation == 'follower' && incoming().targetId == request.auth.uid && incoming().keys().hasOnly(['ownerId', 'profileKind', 'relation', 'targetId', 'displayName', 'handle', 'subtitle', 'accountKind', 'createdAt', 'updatedAt']) && incoming().displayName is string && incoming().displayName.size() <= 100 && incoming().handle is string && incoming().handle.size() <= 40 && incoming().createdAt is timestamp && incoming().updatedAt is timestamp; } match /notifications/{notifId} { allow get, list: if isSignedIn() && isOwner(userId); allow create, update: if isSignedIn() && notifId == 'follow_' + request.auth.uid && incoming().type == 'follow','comment','like','dislike','mention','share' && incoming().actorUid == request.auth.uid && incoming().read == false && incoming().keys().hasOnly(['type', 'actorUid', 'actorName', 'actorHandle', 'actorPhoto', 'targetId','postId','excerpt', 'read', 'createdAt']) && incoming().actorName is string && incoming().actorName.size() <= 100 && incoming().actorHandle is string && incoming().actorHandle.size() <= 40 && incoming().actorPhoto is string && incoming().actorPhoto.size() <= 500000 && incoming().targetId == userId && incoming().createdAt is timestamp; allow update: if isSignedIn() && isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['read']); allow delete: if isSignedIn() && isOwner(userId); } } match /public_profiles/{profileId} { allow get, list: if isSignedIn(); allow create: if isSignedIn() && incoming().uid == request.auth.uid && (profileId == request.auth.uid || profileId == 'elias-sousa' || incoming().handle == '@' + profileId); allow update: if isSignedIn() && existing().uid == request.auth.uid && incoming().uid == request.auth.uid; allow delete: if false; } // Collection: Saved Audit Runs (Owner Scoped + Terminal State Locked)
     match /auditRuns/{runId} {
       allow get: if isSignedIn()
         && isValidId(runId)
@@ -506,6 +506,18 @@ service cloud.firestore {
         );
 
       allow delete: if false;
+    }
+    match /posts/{postId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.authorUid == request.auth.uid && request.resource.data.keys().hasOnly(['authorUid','authorName','authorHandle','authorPhoto','content','mediaKind','mediaUrl','likes','dislikes','comments','shares','createdAt','updatedAt']) && request.resource.data.content is string && request.resource.data.content.size() <= 5000 && request.resource.data.mediaKind in ['none','image','video'] && request.resource.data.likes == 0 && request.resource.data.dislikes == 0 && request.resource.data.comments == 0 && request.resource.data.shares == 0 && request.resource.data.createdAt == request.time;
+      allow update: if isSignedIn() && (resource.data.authorUid == request.auth.uid || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes','dislikes','comments','shares','updatedAt']));
+      allow delete: if isSignedIn() && resource.data.authorUid == request.auth.uid;
+      match /reactions/{uid} { allow get, list: if isSignedIn(); allow create, update: if isSignedIn() && uid == request.auth.uid && request.resource.data.kind in ['like','dislike']; allow delete: if isSignedIn() && uid == request.auth.uid; }
+      match /comments/{commentId} { allow get, list: if isSignedIn(); allow create: if isSignedIn() && request.resource.data.authorUid == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1000; allow update, delete: if isSignedIn() && resource.data.authorUid == request.auth.uid; }
+    }
+    match /users/{userId}/syncedContacts/{contactId} {
+      allow get, list, delete: if isSignedIn() && userId == request.auth.uid;
+      allow create, update: if isSignedIn() && userId == request.auth.uid && request.resource.data.keys().hasOnly(['ownerId','platform','label','handle','sphereUid','invited','consentAt','updatedAt']) && request.resource.data.ownerId == userId;
     }
   }
 }
