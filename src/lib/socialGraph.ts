@@ -60,6 +60,9 @@ export async function recordProfileView(actor: Actor, handle: string) {
     viewerUid: actor.uid, viewedAt: serverTimestamp(),
   }, { merge: true }).catch(() => {});
 }
+
+// Metricas sempre respondem e marcam perfil proprio (sem auto-recomendacao).
+window.addEventListener('message',async(ev)=>{const d=ev.data||{};if(d.type!=='profile-metrics')return;const h=d.payload?.handle||d.handle||'eliaspereira77';const a=(window as any).__sousaActor;const metrics=await profileMetrics(h).catch(()=>({followers:0,following:0,friends:0,views:0}));const uid=await resolveUid(h).catch(()=> '');const self=!!a&&(a.uid===uid||slug(a.handle||'')===slug(h));(ev.source as Window)?.postMessage({type:'profile-metrics-result',metrics,self},'*');});
 if (typeof window !== 'undefined') window.addEventListener('message', async (ev) => {
   const d: any = ev.data || {}; const a: any = (window as any).__sousaActor; const p: any = d.payload || d;
   const reply = (m: any) => document.querySelector('iframe')?.contentWindow?.postMessage(m, '*');
