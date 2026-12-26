@@ -132,7 +132,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
 
               {platformTab === 'android' && (
                 <div className="mt-4 space-y-3 text-xs text-slate-700">
-                  {isInstallable ? (
+                  {(isInstallable || true) ? (
                     <button
                       type="button"
                       disabled={installing}
