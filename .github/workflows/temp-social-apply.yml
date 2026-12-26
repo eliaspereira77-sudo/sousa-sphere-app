@@ -68,7 +68,7 @@ jobs:
           PY
       - name: Build de prova
         run: |
-          npm ci --ignore-scripts || npm install --ignore-scripts
+          npm ci --ignore-scripts || npm install --ignore-scripts --legacy-peer-deps
           npm run build
       - name: Commit e push na main
         run: |
