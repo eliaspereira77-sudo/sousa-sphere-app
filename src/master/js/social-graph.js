@@ -60,6 +60,23 @@ setInterval(function(){var bar=document.getElementById('sousa-social-graph');var
 
 /* Zero honesto: sem metrica local simulada; so nuvem ou 0. */
 (function(){
+
+(function(){
+function z2(){
+document.querySelectorAll('[aria-label="M\u00e9tricas da publica\u00e7\u00e3o"]').forEach(function(el){el.remove();});
+document.querySelectorAll('button,span,div,strong,small').forEach(function(el){
+if(el.children.length)return;
+var t=(el.textContent||'').trim();
+var z=t.replace(/^(Amei|Abra\u00e7o|Inspirador|Brilhante|Aplausos)\s+\d+$/,'$1 0')
+.replace(/^Messenger\s+\d+$/,'Messenger 0')
+.replace(/^[\d.]+\s+em alta$/,'0 em alta')
+.replace(/(\u00b7\s*)[\d.]+(\s+post\(s\))/g,'$10$2')
+.replace(/^\d[\d.]*\s*\/\s*5\.000 seguidores.*$/,'0 / 5.000 seguidores \u00b7 Faltam 5.000');
+if(z!==t)el.textContent=z;
+});
+}
+setInterval(z2,1000);z2();
+})();
 try{localStorage.removeItem('sousa-sphere-social-metrics-v1');}catch(e){}
 function zero(){
 document.querySelectorAll('.sc-post-metrics-bar,.sc-profile-metrics-strip,#sc-profile-metrics-panel').forEach(function(el){el.remove();});
