@@ -62,6 +62,20 @@ setInterval(function(){var bar=document.getElementById('sousa-social-graph');var
 (function(){
 
 (function(){
+function fix(el){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n;
+while(n=w.nextNode()){var t=n.nodeValue||'';if(/^\d+$/.test(t.trim())&&/^(Amei|Abra\u00e7o|Inspirador|Brilhante|Aplausos|Messenger)\b/.test((el.textContent||'').trim())){n.nodeValue='0';continue;}
+var z=t.replace(/(Amei|Abra\u00e7o|Inspirador|Brilhante|Aplausos|Messenger)\s*\d+/g,'$1 0')
+.replace(/[\d.]+(\s+post\(s\))/g,'0$1').replace(/[\d.]+(\s+em alta)/g,'0$1');
+if(z!==t)n.nodeValue=z;}}
+function z3(){document.querySelectorAll('button').forEach(function(b){
+var t=(b.textContent||'').trim();
+if(/^(Amei|Abra\u00e7o|Inspirador|Brilhante|Aplausos)\b/.test(t)||/^Messenger\s+\d+$/.test(t)||/post\(s\)/.test(t))fix(b);});
+document.querySelectorAll('span,div,small,strong').forEach(function(el){
+if(!el.children.length&&/^[\d.]+\s+em alta$/.test((el.textContent||'').trim()))el.textContent='0 em alta';});}
+setInterval(z3,1000);z3();
+})();
+
+(function(){
 var sent=false;
 function add(){
 var bar=document.getElementById('sousa-social-graph');if(!bar)return;
