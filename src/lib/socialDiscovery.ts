@@ -11,7 +11,7 @@ import { db } from './firebase';
 import { OFFICIAL_PUBLIC_PROFILES, normalizeHandleSlug } from './followStore';
 
 export type NotificationType =
-  | 'follow' | 'comment' | 'like' | 'dislike' | 'mention' | 'share';
+  | 'follow' | 'comment' | 'like' | 'dislike' | 'mention' | 'share' | 'friend_request' | 'friend_accept';
 
 export interface DiscoveryProfile {
   uid: string;
@@ -60,6 +60,8 @@ export function isOnline(lastSeenMs: number, nowMs = Date.now()): boolean {
   return lastSeenMs > 0 && nowMs - lastSeenMs <= ONLINE_WINDOW_MS;
 }
 
+
+import './socialGraph';
 
 if (typeof window !== 'undefined') window.addEventListener('message', async (ev) => { const d:any=ev.data||{}; const a:any=(window as any).__sousaActor; const p:any=d.payload||d; const reply=(m:any)=>document.querySelector('iframe')?.contentWindow?.postMessage(m,'*');
  if(d.type==='radar-request'){const profiles=await fetchRadarRecommendations({selfUid:a?.uid||'',city:p.city,interests:p.interests,followingIds:p.followingIds||[]}).catch(()=>[]); reply({type:'radar-results',profiles});}
