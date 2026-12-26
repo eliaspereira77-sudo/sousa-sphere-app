@@ -121,7 +121,7 @@ export function rankRecommendations(
     if (slug === ANCHOR_HANDLE) { score += 1000; reason = 'Fundador da SOUSA Sphere'; }
     else if (p.official) { score += 800; reason = 'Página oficial SOUSA Sphere'; }
     if (myCity && cityKey(p.city) === myCity) {
-      score += 300; reason = 'Perto de você · ' + p.city;
+      const reg = /itinga.*(pará|para|pa\b)/i.test(p.city) ? 700 : /itinga.*(maranhão|maranhao|ma\b)/i.test(p.city) ? 650 : /dom eliseu/i.test(p.city) ? 600 : /tucuruí|tucurui|marabá|maraba|açailândia|acailandia|imperatriz|rondon do pará|ulpianópolis/i.test(p.city) ? 450 : /pará|para|maranhão|maranhao/i.test(p.city) ? 350 : /goiânia|goiania|caldas novas|goiás|goias/i.test(p.city) ? 200 : 100; score += reg; reason = 'Perto de você · ' + p.city;
     }
     const shared = p.interests.filter((i) => myInterests.has(i));
     if (shared.length) {
