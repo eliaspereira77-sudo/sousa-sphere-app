@@ -80,3 +80,5 @@ if (typeof window !== 'undefined') window.addEventListener('message', async (ev)
 
 // Grau de parentesco: so quem informa grava, no proprio espaco (LGPD).
 window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type!=='kinship-set'||!db)return;const a:any=(window as any).__sousaActor;const p=d.payload||{};if(!a?.uid||!p.relation)return;const t=await resolveUid(p.handle||'');if(t&&t!==a.uid)await setDoc(doc(db,'users',a.uid,'kinships',t),{targetUid:t,targetHandle:slug(p.handle||''),relation:String(p.relation).slice(0,30),updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});});
+
+window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type!=='social-login')return;const {getAuth,signInWithPopup,GoogleAuthProvider,FacebookAuthProvider,TwitterAuthProvider}=await import('firebase/auth');const p=d.payload?.provider;const prov=p==='facebook'?new FacebookAuthProvider():p==='twitter'?new TwitterAuthProvider():new GoogleAuthProvider();await signInWithPopup(getAuth(),prov).catch(()=>{});});
