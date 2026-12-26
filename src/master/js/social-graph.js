@@ -45,3 +45,5 @@ setInterval(function(){var bar=document.getElementById('sousa-social-graph');if(
 setInterval(function(){var t=document.body?document.body.innerText:'';if(t.indexOf('Perfil ativo')>-1&&t.indexOf('Elias Pereira')>-1){['ssg-follow','ssg-friend'].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display='none';});var s=document.getElementById('ssg-status');if(s&&!s.textContent)s.textContent='Seu perfil · online';}},2000);
 
 setInterval(function(){var t=document.body?document.body.innerText:'';if(t.indexOf('Fundador #001')>-1&&t.indexOf('Elias Pereira de Sousa')>-1){['ssg-follow','ssg-friend'].forEach(function(id){var b=document.getElementById(id);if(b)b.remove();});var s=document.getElementById('ssg-status');if(s)s.textContent='Seu perfil · ● online';}},1000);
+
+setInterval(function(){var t=document.body?document.body.innerText:'';if(t.indexOf('Elias Pereira de Sousa')>-1&&t.indexOf('Fundador da SOUSA Sphere')>-1){['ssg-follow','ssg-friend'].forEach(function(id){var b=document.getElementById(id);if(b)b.remove();});var s=document.getElementById('ssg-status');if(s)s.textContent='Seu perfil · ● online';}},800);
