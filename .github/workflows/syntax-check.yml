@@ -5,8 +5,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: node check master js
+      - name: node check master js e inline html
         run: |
           fail=0
-          for f in src/master/js/*.js; do echo "== $f"; node --check "$f" || fail=1; done
+          for f in src/master/js/*.js; do node --check "$f" || { echo "FAIL $f"; fail=1; }; done
+          python3 - <<'PY'
+          import re,subprocess,pathlib,sys
+          html=pathlib.Path('src/master/sousa_sphere_v2_1_local.html').read_text(errors='ignore')
+          scripts=re.findall(r'<script(?![^>]*src=)[^>]*>(.*?)</script>',html,re.S|re.I)
+          print('inline scripts',len(scripts))
+          bad=0
+          for i,s in enumerate(scripts):
+              p=pathlib.Path(f'/tmp/inline{i}.js');p.write_text(s)
+              r=subprocess.run(['node','--check',str(p)],capture_output=True,text=True)
+              if r.returncode: print('FAIL inline',i,r.stderr[:500]);bad=1
+          sys.exit(bad)
+          PY
+          [ $? -ne 0 ] && fail=1
           exit $fail
