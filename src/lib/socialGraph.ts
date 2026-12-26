@@ -72,3 +72,6 @@ if (typeof window !== 'undefined') window.addEventListener('message', async (ev)
   if (d.type === 'profile-view') await recordProfileView(a, p.handle || '');
   if (d.type === 'profile-metrics') reply({ type: 'profile-metrics-result', handle: p.handle || '', metrics: await profileMetrics(p.handle || p.uid || '').catch(() => null) });
 });
+
+// Grau de parentesco: so quem informa grava, no proprio espaco (LGPD).
+window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type!=='kinship-set'||!db)return;const a:any=(window as any).__sousaActor;const p=d.payload||{};if(!a?.uid||!p.relation)return;const t=await resolveUid(p.handle||'');if(t&&t!==a.uid)await setDoc(doc(db,'users',a.uid,'kinships',t),{targetUid:t,targetHandle:slug(p.handle||''),relation:String(p.relation).slice(0,30),updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});});
