@@ -185,7 +185,7 @@ export async function registerWithEmailForm(params: {
   );
   const displayName = `${params.firstName.trim()} ${params.lastName.trim()}`.trim();
   if (displayName) {
-    await updateProfile(credential.user, { displayName });
+    try { await sendEmailVerification(credential.user); } catch {} await updateProfile(credential.user, { displayName });
   }
   // Arquivo de contas na nuvem: perfil no Firestore (users/{uid}).
   // A senha nunca é gravada aqui — quem guarda a credencial, com hash, é o Firebase Auth.
