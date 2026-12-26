@@ -35,3 +35,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bar); else bar();
   setInterval(bar, 2000);
 })();
+
+window.addEventListener('message',function(ev){var d=ev.data||{};if(d.type==='profile-metrics-result'&&d.self){['ssg-follow','ssg-friend'].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display='none';});var s=document.getElementById('ssg-status');if(s)s.textContent='Seu perfil · online';}});
