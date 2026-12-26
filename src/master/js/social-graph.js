@@ -1,35 +1,37 @@
-/* SOUSA Sphere — amizade e métricas no perfil (conceito próprio). */
+/* SOUSA Sphere — botoes sociais sempre visiveis: Seguir, amizade, metricas. */
 (function () {
-  var handle = new URLSearchParams(location.search).get('u') || 'eliaspereira77';
-  function send(m) { window.parent.postMessage(m, '*'); }
+  var q = new URLSearchParams(location.search);
+  try { q = new URLSearchParams(window.parent.location.search); } catch (e) {}
+  var handle = q.get('u') || 'eliaspereira77';
+  function send(m) { m.payload = { handle: handle }; window.parent.postMessage(m, '*'); }
   function bar() {
-    if (document.getElementById('sousa-social-graph')) return;
-    var host = document.querySelector('main') || document.body;
+    if (!document.body || document.getElementById('sousa-social-graph')) return;
     var el = document.createElement('div');
     el.id = 'sousa-social-graph';
-    el.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px;padding:12px;border:1px solid #FFD700;border-radius:16px;background:#0A1642;color:#fff;font:600 14px system-ui';
-    el.innerHTML = '<span id="ssg-metrics">Seguidores … · Seguindo … · Amigos … · Visualizações …</span>' +
-      '<button id="ssg-friend" style="background:#FFD700;color:#0A1642;border:0;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer">Adicionar amigo</button>' +
+    el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px;border:1px solid #FFD700;border-radius:16px;background:rgba(10,22,66,.96);color:#fff;font:600 14px system-ui;box-shadow:0 8px 32px rgba(0,0,0,.45)';
+    el.innerHTML = '<strong>@' + handle + '</strong>' +
+      '<span id="ssg-metrics">Seguidores … · Seguindo … · Amigos … · Visualizacoes …</span>' +
+      '<button id="ssg-follow" style="background:#FFD700;color:#0A1642;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer">Seguir</button>' +
+      '<button id="ssg-friend" style="background:#fff;color:#0A1642;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer">Adicionar amigo</button>' +
       '<span id="ssg-status"></span>';
-    host.prepend(el);
-    document.getElementById('ssg-friend').onclick = function () {
-      send({ type: 'friend-request', handle: handle });
-      document.getElementById('ssg-status').textContent = 'Solicitação enviada…';
-    };
-    send({ type: 'profile-view', handle: handle });
-    send({ type: 'profile-metrics', handle: handle });
+    document.body.appendChild(el);
+    var st = document.getElementById('ssg-status');
+    document.getElementById('ssg-follow').onclick = function () { send({ type: 'follow-request' }); st.textContent = 'Seguindo…'; };
+    document.getElementById('ssg-friend').onclick = function () { send({ type: 'friend-request' }); st.textContent = 'Solicitacao enviada…'; };
+    send({ type: 'profile-view' });
+    send({ type: 'profile-metrics' });
   }
   window.addEventListener('message', function (ev) {
     var d = ev.data || {};
     if (d.type === 'profile-metrics-result' && d.metrics) {
       var m = d.metrics, el = document.getElementById('ssg-metrics');
-      if (el) el.textContent = 'Seguidores ' + m.followers + ' · Seguindo ' + m.following + ' · Amigos ' + m.friends + ' · Visualizações ' + m.views;
+      if (el) el.textContent = 'Seguidores ' + m.followers + ' · Seguindo ' + m.following + ' · Amigos ' + m.friends + ' · Visualizacoes ' + m.views;
     }
-    if (d.type === 'friend-request-result') {
+    if (d.type === 'friend-request-result' || d.type === 'follow-result') {
       var s = document.getElementById('ssg-status');
-      if (s) s.textContent = d.ok ? 'Solicitação de amizade enviada ✓' : 'Não foi possível enviar agora';
+      if (s) s.textContent = d.ok ? 'Feito ✓' : 'Entre com sua conta para concluir';
     }
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bar); else bar();
-  setInterval(bar, 3000);
+  setInterval(bar, 2000);
 })();
