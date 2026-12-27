@@ -61,6 +61,21 @@ export async function recordProfileView(actor: Actor, handle: string) {
   }, { merge: true }).catch(() => {});
 }
 
+// Sininho: nao lidas gravadas na nuvem.
+if(typeof window!=='undefined'){
+window.addEventListener('message',async(ev)=>{
+const d:any=ev.data||{};
+if(d.type!=='notifications-request')return;
+const actor=(window as any).__sousaActor as Actor;
+if(!db||!actor?.uid)return;
+try{
+const snap=await getDocs(collection(db,'users',actor.uid,'notifications'));
+const items=snap.docs.map((x)=>({id:x.id,...x.data()})).filter((x:any)=>x.read!==true);
+(ev.source as any)?.postMessage({type:'notifications-result',unread:items.length,items:items.slice(0,20)},'*');
+}catch{(ev.source as any)?.postMessage({type:'notifications-result',unread:0,items:[]},'*');}
+});
+}
+
 // @usuario automatico unico a partir do nome, com troca posterior.
 export function normalizeHandle(raw:string){
 const base=String(raw||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
