@@ -169,7 +169,7 @@ export async function registerPublicProfile(actor: PublicActor, alias?: string):
   const data = { uid: actor.uid, displayName: actor.displayName, handle: actor.handle, photoURL: actor.photoURL || '', updatedAt: serverTimestamp() };
   try {  const slug = normalizeHandleSlug(actor.handle); for (const id of [slug]) { if (!id || id === actor.uid) continue; try { const ex = await getDoc(doc(db, 'public_profiles', id)); if (!ex.exists() || ex.data()?.uid === actor.uid) await setDoc(doc(db, 'public_profiles', id), data, { merge: true }); } catch {} } } catch {}
 }
-}export async function syncFollowNotification(targetId: string, actor: PublicActor, following: boolean): Promise<void> {
+export async function syncFollowNotification(targetId: string, actor: PublicActor, following: boolean): Promise<void> {
   if (!db || !targetId || !actor.uid) return;
   try {
     let targetUid = ''; for (const candidateId of (targetId === 'elias-sousa' || targetId === 'eliaspereira77' ? [targetId, 'eliaspereira77', 'elias-sousa'] : [targetId])) { const snap = await getDoc(doc(db, 'public_profiles', candidateId)); if (snap.exists() && (snap.data() as any).uid) { targetUid = String((snap.data() as any).uid); break; } } if (!targetUid) { const byHandle = await getDocs(query(collection(db, 'public_profiles'), where('handle', '==', '@' + canonicalHandleSlug(targetId)), limit(1))); if (!byHandle.empty) targetUid = String((byHandle.docs[0].data() as any).uid || ''); }
