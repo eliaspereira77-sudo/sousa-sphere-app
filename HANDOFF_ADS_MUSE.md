@@ -146,3 +146,5 @@ Nota: a frase da seção 5 sobre não alterar regra fica superada por esta seç�
 
 
 - Ligação via `wireSousaSphereModules` em `src/main.tsx`, após login, sem alterar login/ponte/handle.
+
+- 2026-12-27 Sphere monitoramento: Maps abaixo do perfil com mapa real; SOUSA IA ao lado do Messenger visivel/clicavel sem flutuantes cobrindo seguidores; Messenger online real via presenca public profiles. Agentes SOUSA 2.0/handoff/ADS heartbeat devem verificar deploy verde e contagem perfis publicos sem dados pessoais.

@@ -133,7 +133,7 @@
       if (isAiThread) attachAiAvatarImg(avEl, "SI");
       else { clearNode(avEl); avEl.textContent = initials(active.name); }
     }
-    if (stEl) stEl.textContent = isAiThread ? "SOUSA IA · @Saber / Conhecimento" : "Online · " + (active.sub || "Itinga do Pará - PA");
+    if (stEl) stEl.textContent = isAiThread ? "SOUSA IA · @Saber / Conhecimento" : "Presenca real no resumo · " + (active.sub || "Itinga do Pará - PA");
     if (aiBanner) { aiBanner.classList.toggle("is-visible", isAiThread); if (isAiThread) renderAiStarters(aiBanner, api); }
     (active.messages || []).forEach(function (m) {
       var isMe = String(m.author || "").indexOf(api.state.activeUser.name) !== -1;

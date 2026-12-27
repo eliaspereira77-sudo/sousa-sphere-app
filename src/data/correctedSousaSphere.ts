@@ -42,6 +42,7 @@ import jsLegalCenter from '../master/js/legal-center.js?raw';
 import jsGuestAndAccount from '../master/js/guest-and-account.js?raw';
 import jsAiAgentApi from '../master/js/ai-agent-api.js?raw';
 import jsSousaMessengerPro from '../master/js/sousa-messenger-pro.js?raw';
+import jsSphereTopMapsPresence from '../master/js/sphere-top-maps-presence.js?raw';
 import jsFamilyKinship from '../master/js/family-kinship.js?raw';
 import jsBirthdayReminders from '../master/js/birthday-reminders.js?raw';
 import jsTopCoverBanner from '../master/js/top-cover-banner.js?raw';
@@ -218,6 +219,7 @@ const MODULAR_ASSETS: Array<{ name: string; content: string }> = [
   { name: 'sousa-ads-boost.js', content: jsSousaAdsBoost },
   { name: 'sphere-ux-shell.js', content: jsSphereUxShell },
   { name: 'community-events-b2b.js', content: jsCommunityEventsB2b },
+{ name: 'sphere-top-maps-presence.js', content: jsSphereTopMapsPresence },
 ];
 
 function makeAuditedFile(id: string, name: string, content: string): AuditedFile {
