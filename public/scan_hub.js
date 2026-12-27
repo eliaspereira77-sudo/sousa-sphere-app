@@ -13,7 +13,7 @@
   var cfg = window.SCAN_HUB_CONFIG || {};
   var TICK_MS = Math.max(15000, Number(cfg.tickMs) || 15000); /* Lite: minimo 15s */
   var MAX_NODES = Math.max(50, Number(cfg.maxNodes) || 400);
-  var paused = false;
+  var paused = false; var locks = {}; /* lock('login')/lock('ponte') */
   var timer = null;
   var listeners = {};
   var loops = {}; /* nome -> {fn, everyMs, last} substitui setInterval solto */
@@ -36,7 +36,7 @@
     return String(t).replace(/\s+/g, ' ').trim().slice(0, 80);
   }
   function busy() {
-    if (paused || document.hidden) return true; /* hiberna oculto */
+    if (paused || document.hidden || locks.login || locks.ponte) return true; /* hiberna oculto */
     if (window.__SOUSA_BRIDGE_BUSY__ || window.__SOUSA_LOGIN_BUSY__) return true;
     var d = document.documentElement && document.documentElement.dataset;
     if (d && (d.bridgeBusy === '1' || d.loginBusy === '1')) return true;
@@ -122,7 +122,7 @@
   window.SCAN_HUB = {
     version: VERSION, tickMs: TICK_MS, stats: stats,
     on: on, registerLoop: registerLoop, scanNow: scan,
-    pause: pause, resume: resume,
+    pause: pause, resume: resume, register: registerLoop, lock: function (n) { locks[String(n)] = true; }, unlock: function (n) { delete locks[String(n)]; },
     isPaused: function () { return busy(); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
