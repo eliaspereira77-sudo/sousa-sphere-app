@@ -101,7 +101,7 @@ function cityKey(city: string): string {
 /* Ranking puro e testável do Radar Sphere.
    Ordem: âncora oficial > mesma cidade > interesse comum > online >
    recém-criado/ativo. Quem já segue e o próprio usuário saem da lista.
-   Fallback: oficiais entram sempre, a lista nunca aparece vazia. */
+   Fallback: outros perfis reais do Firestore (score 0 inclusive); zero seed/ficticio. */
 export function rankRecommendations(
   candidates: DiscoveryProfile[],
   opts: { selfUid: string; selfHandle?: string; city?: string;
@@ -116,12 +116,12 @@ export function rankRecommendations(
     const slug = normalizeHandleSlug(p.handle);
     if (!p.uid || p.uid === opts.selfUid) continue;
     if (opts.selfHandle && slug === normalizeHandleSlug(opts.selfHandle)) continue;
-    if (following.has(p.uid) || following.has(slug)) continue;
+    /* quem ja segue permanece (toggle Seguir/Deixar no card); so o proprio sai */ void following;
     if (seen.has(slug)) continue;
     seen.add(slug);
     let score = 0;
     let reason = 'Membro ativo da SOUSA Sphere';
-    if (slug === ANCHOR_HANDLE) { score += 1000; reason = 'Fundador da SOUSA Sphere'; }
+    if (slug === ANCHOR_HANDLE) { score += 100000; reason = 'Fundador da SOUSA Sphere'; }
     else if (p.official) { score += 800; reason = 'Página oficial SOUSA Sphere'; }
     if (myCity && cityKey(p.city) === myCity) {
       const reg = /itinga.*(pará|para|pa\b)/i.test(p.city) ? 700 : /itinga.*(maranhão|maranhao|ma\b)/i.test(p.city) ? 650 : /dom eliseu/i.test(p.city) ? 600 : /tucuruí|tucurui|marabá|maraba|açailândia|acailandia|imperatriz|rondon do pará|ulpianópolis/i.test(p.city) ? 450 : /pará|para|maranhão|maranhao/i.test(p.city) ? 350 : /goiânia|goiania|caldas novas|goiás|goias/i.test(p.city) ? 200 : 100; score += reg; reason = 'Perto de você · ' + p.city;
