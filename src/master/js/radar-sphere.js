@@ -16,7 +16,7 @@
       handle: "@sousasphere", subtitle: "Assistente oficial da SOUSA Sphere",
       reason: "Página oficial SOUSA Sphere", official: true, online: false }
   ];
-  var answered = false;
+  var answered = false; setInterval(function(){document.querySelectorAll('button').forEach(function(b){var c=b.closest('article,li,div');if(c&&c.textContent.indexOf('@eliaspereira77')>-1&&/^(Seguir|Seguindo)$/.test((b.textContent||'').trim()))b.style.display='none';});},1000);
 
   function mk(tag, css, txt) {
     var n = document.createElement(tag);
@@ -191,7 +191,7 @@ setInterval(function(){var t=document.body?document.body.innerText:'';if(t.index
 
   function request() {
     try {
-      window.parent.postMessage({ type: "radar-request" }, window.location.origin); window.parent.postMessage({ type: "presence-request" }, window.location.origin);
+      window.parent.postMessage({ type: "radar-request" }, '*'); window.parent.postMessage({ type: "presence-request" }, '*');
     } catch (e) { /* sem host: fallback oficial */ }
     window.setTimeout(function () { if (!answered) render(FALLBACK); }, 4000);
   }
@@ -213,8 +213,8 @@ setInterval(function(){var t=document.body?document.body.innerText:'';if(t.index
   }, 500);
 })();
 
-document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!/Publicar/.test(b.textContent||''))return;var t=document.querySelector('textarea');var v=t&&t.value.trim();if(v)window.parent.postMessage({type:'feed-publish',content:v}, window.location.origin);},true);
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!/Publicar/.test(b.textContent||''))return;var t=document.querySelector('textarea');var v=t&&t.value.trim();if(v)window.parent.postMessage({type:'feed-publish',content:v}, '*');},true);
 
 
 /* Fim da sala isolada: Radar monta em qualquer tela e pede de novo. */
-setInterval(function(){if(!document.getElementById('radarSphere')&&document.body){var s=document.createElement('section');s.id='radarSphere';s.style.cssText='background:#fff;border:1px solid #dbe3f5;border-radius:18px;padding:16px;margin:14px';(document.querySelector('main')||document.body).prepend(s);window.parent.postMessage({type:'radar-request'}, window.location.origin);}},3000);
+setInterval(function(){if(!document.getElementById('radarSphere')&&document.body){var s=document.createElement('section');s.id='radarSphere';s.style.cssText='background:#fff;border:1px solid #dbe3f5;border-radius:18px;padding:16px;margin:14px';(document.querySelector('main')||document.body).prepend(s);window.parent.postMessage({type:'radar-request'}, '*');}},3000);
