@@ -1,5 +1,6 @@
 // SOUSA Sphere — grafo social: amizade, métricas e visualizações (conceito próprio).
 import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
+const __timeout=<T>(p:Promise<T>,ms=6000):Promise<T|null>=>Promise.race([p,new Promise<null>(r=>setTimeout(()=>r(null),ms))]);
 import { db } from './firebase';
 import { sendInteractionNotification } from './socialDiscovery';
 type Actor = { uid: string; displayName?: string; handle?: string; photoURL?: string };
@@ -68,7 +69,7 @@ if(d.type!=='notifications-request')return;
 const actor=(window as any).__sousaActor as Actor;
 if(!db||!actor?.uid){(ev.source as any)?.postMessage({type:'notifications-result',ok:false,unread:null,items:[]},'*');return;}
 try{
-const snap=await getDocs(collection(db,'users',actor.uid,'notifications'));
+const snap=await __timeout(getDocs(collection(db,'users',actor.uid,'notifications')));if(!snap)throw new Error('timeout');
 const items=snap.docs.map((x)=>({id:x.id,...x.data()})).filter((x:any)=>x.read!==true);
 (ev.source as any)?.postMessage({type:'notifications-result',unread:items.length,items:items.slice(0,20)}, '*');
 }catch{(ev.source as any)?.postMessage({type:'notifications-result',ok:false,unread:null,items:[]}, '*');}
@@ -138,12 +139,12 @@ if (typeof window !== 'undefined') window.addEventListener('message', async (ev)
   if (d.type === 'friend-request') reply({ type: 'friend-request-result', ok: await sendFriendRequest(a, p.target || p.handle || '').catch(() => false) });
   if (d.type === 'friend-respond') reply({ type: 'friend-respond-result', ok: await respondFriendRequest(a, p.fromUid || '', !!p.accept).catch(() => false) });
   if (d.type === 'profile-view') await recordProfileView(a, p.handle || '');
-    if (d.type === 'profile-metrics') { const actor: any = (window as any).__sousaActor || null; const h = String(p.handle || (actor && actor.handle) || '').replace(/^@/, '').toLowerCase(); const m = h ? await profileMetrics(h).catch(() => null) : null; reply({ type: 'profile-metrics-result', handle: h, self: !!(actor && m && actor.uid === m.uid), metrics: m }); }
+    if (d.type === 'profile-metrics') { const actor: any = (window as any).__sousaActor || null; const h = String(p.handle || (actor && actor.handle) || '').replace(/^@/, '').toLowerCase(); const m = h ? await __timeout(profileMetrics(h)).catch(() => null) : null; reply({ type: 'profile-metrics-result', handle: h, self: !!(actor && m && actor.uid === m.uid), metrics: m }); }
 });
 
 // Presenca unica Firestore (public_profiles.lastSeen) para Radar e Messenger: so perfil publico.
 let __presTimer: any = null;
-async function __sendPresence() { try { if (!db) return; const s = await getDocs(collection(db, 'public_profiles')); const now = Date.now(); const seen = new Set<string>(); const people = s.docs.map((x: any) => { const v: any = x.data() || {}; const ls = v.lastSeenAt || v.lastSeen; const ms = ls?.toMillis ? ls.toMillis() : (ls?.seconds ? ls.seconds * 1000 : 0); return { uid: v.uid || x.id, name: v.displayName || v.name || '', handle: String(v.handle || '').replace(/^@/, '').toLowerCase(), photoURL: v.photoURL || '', online: v.online !== false && (!!ms && now - ms < 150000), lastSeenMs: ms }; }).sort((a: any, b: any) => b.lastSeenMs - a.lastSeenMs).filter((p: any) => p.handle && !seen.has(p.handle) && seen.add(p.handle)).sort((a: any, b: any) => Number(b.online) - Number(a.online) || b.lastSeenMs - a.lastSeenMs); document.querySelectorAll('iframe').forEach((f: any) => f.contentWindow?.postMessage({ type: 'presence-data', people }, '*')); } catch {} }
+async function __sendPresence() { try { if (!db) return; const s = await __timeout(getDocs(collection(db, 'public_profiles'))); if (!s) return; const now = Date.now(); const seen = new Set<string>(); const people = s.docs.map((x: any) => { const v: any = x.data() || {}; const ls = v.lastSeenAt || v.lastSeen; const ms = ls?.toMillis ? ls.toMillis() : (ls?.seconds ? ls.seconds * 1000 : 0); return { uid: v.uid || x.id, name: v.displayName || v.name || '', handle: String(v.handle || '').replace(/^@/, '').toLowerCase(), photoURL: v.photoURL || '', online: v.online !== false && (!!ms && now - ms < 150000), lastSeenMs: ms }; }).sort((a: any, b: any) => b.lastSeenMs - a.lastSeenMs).filter((p: any) => p.handle && !seen.has(p.handle) && seen.add(p.handle)).sort((a: any, b: any) => Number(b.online) - Number(a.online) || b.lastSeenMs - a.lastSeenMs); document.querySelectorAll('iframe').forEach((f: any) => f.contentWindow?.postMessage({ type: 'presence-data', people }, '*')); } catch {} }
 if (typeof window !== 'undefined') window.addEventListener('message', (ev) => { if ((ev.origin !== window.location.origin && ev.origin !== 'null')) return; const d: any = ev.data || {}; if (d.type !== 'presence-request') return; void __sendPresence(); if (!__presTimer) __presTimer = setInterval(() => void __sendPresence(), 20000); });
 // Grau de parentesco: so quem informa grava, no proprio espaco (LGPD).
 window.addEventListener('message',async(ev)=>{if(((ev.origin!==window.location.origin&&ev.origin!=='null')&&ev.origin!=='null'))return;const d:any=ev.data||{};if(d.type!=='kinship-set'||!db)return;const a:any=(window as any).__sousaActor;const p=d.payload||{};if(!a?.uid||!p.relation)return;const t=await resolveUid(p.handle||'');if(t&&t!==a.uid)await setDoc(doc(db,'users',a.uid,'kinships',t),{targetUid:t,targetHandle:slug(p.handle||''),relation:String(p.relation).slice(0,30),updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});});
