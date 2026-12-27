@@ -18,7 +18,7 @@
   var listeners = {};
   var loops = {}; /* nome -> {fn, everyMs, last} substitui setInterval solto */
   var cache = {}; /* chave -> hash (diff: callback so quando muda) */
-  var stats = { scans: 0, skipped: 0, emitted: 0, lastAt: 0, lastHash: '' };
+  var stats = { scans: 0, skipped: 0, emitted: 0, lastAt: 0, lastHash: '' }; var signatures = {};
   var CATS = [
     ['messenger', /messenger|mensage|conversa|chat/i],
     ['radar', /radar|online|presenca|perto/i],
@@ -51,11 +51,11 @@
   function emit(type, payload) {
     var hs = (listeners[type] || []).slice();
     for (var i = 0; i < hs.length; i++) { try { hs[i](payload); } catch (e) {} }
-    if (window.SOUSA_PLUG && window.SOUSA_PLUG.send) {
+    /* USB isolado: nenhum modulo depende de outro */ if (false) {
       try { window.SOUSA_PLUG.send('scan_hub:' + type, { hash: payload.hash, counts: payload.counts }); } catch (e) {}
     }
   }
-  function scan() {
+  function scan(force) {
     if (busy()) { stats.skipped++; return null; }
     var nodes;
     try { nodes = document.querySelectorAll('button,a,[role="button"],input[placeholder]'); }
@@ -73,7 +73,7 @@
     if (loginVisible(items)) { stats.skipped++; return null; } /* login ocupado: nao varre */
     var fingerprint = items.map(function (it) { return it.cat + ':' + it.text; }).join('|');
     var h = hash(fingerprint);
-    stats.scans++; stats.lastAt = Date.now();
+    stats.scans++; stats.lastAt = Date.now(); CATS.forEach(function (c) { signatures[c[0]] = hash(items.filter(function (it) { return it.cat === c[0]; }).map(function (it) { return it.text; }).join('|')); });
     var changed = [];
     var next = {};
     items.forEach(function (it) {
@@ -83,7 +83,7 @@
     });
     var removed = Object.keys(cache).filter(function (k) { return !(k in next); }).length;
     cache = next;
-    var payload = { at: stats.lastAt, hash: h, counts: counts, total: items.length, changed: changed, removed: removed };
+    var payload = { at: stats.lastAt, timestamp: stats.lastAt, force: !!force, active: true, hash: h, counts: counts, total: items.length, changed: changed, removed: removed };
     if (h !== stats.lastHash) { stats.lastHash = h; stats.emitted++; emit('scan', payload); }
     runLoops(payload);
     return payload;
@@ -94,7 +94,7 @@
       var lp = loops[name];
       if (now - lp.last < lp.everyMs) return;
       lp.last = now;
-      try { lp.fn(payload); } catch (e) {}
+      try { var r = lp.fn({ force: !!payload.force, timestamp: now, area: name, signature: signatures[name] || '', active: true }, payload); if (r && r.catch) r.catch(function () {}); } catch (e) {}
     });
   }
   function on(type, fn) {
@@ -105,8 +105,8 @@
     };
   }
   function registerLoop(name, fn, everyMs) {
-    loops[String(name)] = { fn: fn, everyMs: Math.max(TICK_MS, Number(everyMs) || TICK_MS), last: 0 };
-    return function unregister() { delete loops[String(name)]; };
+    var key = String(name).toLowerCase(); loops[key] = { fn: fn, everyMs: Math.max(TICK_MS, Number(everyMs) || TICK_MS), last: 0, active: true };
+    return function unregister() { delete loops[key]; };
   }
   function start() {
     if (timer) return;
@@ -119,10 +119,10 @@
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && !paused) scan(); /* acorda 1x ao voltar, sem rajada */
   });
-  window.SCAN_HUB = {
+  window.SOUSA_SCAN = window.SCAN_HUB = {
     version: VERSION, tickMs: TICK_MS, stats: stats,
-    on: on, registerLoop: registerLoop, scanNow: scan,
-    pause: pause, resume: resume, register: registerLoop, lock: function (n) { locks[String(n)] = true; }, unlock: function (n) { delete locks[String(n)]; },
+    on: on, registerLoop: registerLoop, scanNow: scan, active: true, getSignature: function (n) { return signatures[String(n).toLowerCase()] || stats.lastHash; },
+    pause: pause, resume: resume, register: registerLoop, unregister: function (n) { delete loops[String(n)]; }, lock: function (n) { locks[String(n)] = true; }, unlock: function (n) { delete locks[String(n)]; },
     isPaused: function () { return busy(); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
