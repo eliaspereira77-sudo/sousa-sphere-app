@@ -3,7 +3,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
-  getDocs,
+  getCountFromServer, getDocs,
   limit,
   onSnapshot,
   query,
@@ -111,7 +111,7 @@ export async function fetchUserSocialConnections(userId: string): Promise<Social
   }
 }
 
-export async function applySocialConnectionMutation(
+export function subscribeUserSocialConnections(userId: string, cb: (r: SocialConnectionRecord[]) => void): () => void { if (!db || !userId) return () => {}; const q = query(collection(db, 'users', userId, 'socialConnections'), where('ownerId', '==', userId), limit(100)); return onSnapshot(q, (snap) => cb(snap.docs.map((d) => { const v: any = d.data(); return { id: d.id, ownerId: String(v.ownerId ?? userId), profileKind: v.profileKind === 'page' ? 'page' : 'personal', relation: v.relation === 'follower' ? 'follower' : 'following', targetId: String(v.targetId ?? ''), displayName: String(v.displayName ?? ''), handle: String(v.handle ?? '@membro'), subtitle: String(v.subtitle ?? ''), accountKind: v.accountKind === 'page' ? 'page' : 'personal' } as SocialConnectionRecord; })), (e) => console.error('[socialConnections onSnapshot]', e)); } export interface RealMetrics { profiles: number; followers: number; following: number; notifications: number; unread: number; } export async function fetchRealMetrics(uid: string): Promise<RealMetrics | null> { if (!db || !uid) return null; try { const [profiles, conns, notifs] = await Promise.all([getCountFromServer(collection(db, 'public_profiles')), getDocs(query(collection(db, 'users', uid, 'socialConnections'), where('ownerId', '==', uid))), getDocs(collection(db, 'users', uid, 'notifications'))]); return { profiles: profiles.data().count, followers: conns.docs.filter((d) => d.data().relation === 'follower').length, following: conns.docs.filter((d) => d.data().relation === 'following').length, notifications: notifs.size, unread: notifs.docs.filter((d) => !d.data().read).length }; } catch (e) { console.error('[metrics reais]', e); return null; } } export async function applySocialConnectionMutation(
   user: User,
   mutation: SocialConnectionMutation
 ): Promise<void> {
@@ -196,10 +196,7 @@ export async function markFollowNotificationsRead(uid: string, ids: string[]): P
 
 
 export interface PublicProfile { uid: string; displayName: string; handle: string; photoURL: string; subtitle: string; official?: boolean; }
-export const OFFICIAL_PUBLIC_PROFILES: PublicProfile[] = [
-  { uid: 'elias-sousa', displayName: 'Elias Pereira de Sousa', handle: '@eliaspereira77', photoURL: '', subtitle: 'Fundador da SOUSA Sphere · Itinga do Pará - PA', official: true },
-  { uid: 'sousa-sphere-ia', displayName: 'SOUSA Sphere IA', handle: '@sousasphere', photoURL: '', subtitle: 'Assistente oficial da SOUSA Sphere', official: true },
-];
+export const OFFICIAL_PUBLIC_PROFILES: PublicProfile[] = []; /* zero seed/IA: so perfis reais do Firestore (public_profiles) */ /* seed removido */
 export function normalizeHandleSlug(value: string): string {
   return String(value || '').trim().replace(/^@+/, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._-]/g, '');
 }
