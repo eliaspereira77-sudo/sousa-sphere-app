@@ -93,3 +93,11 @@ Nota: a frase da seção 5 sobre não alterar regra fica superada por esta seç�
 - **Identificação em `public_profiles`:** `eliaspereira77` é o identificador canônico de perfil em `handle` (`ANCHOR_HANDLE = 'eliaspereira77'` em `src/lib/followStore.ts`), convergindo com `username`/`slug` (fallback `username || handle` em `scripts/cleanup-duplicate-profiles.mjs`; chave `slug` em `OFFICIAL_PUBLIC_PROFILES`, `src/master/js/metrics_hub.js`).
 - **Diferente:** o ID do documento `public_profiles/{uid}` e o campo `uid` são o UID do Firebase Auth, distintos de `eliaspereira77` (valor não consta no repositório). `email` é campo permitido em `public_profiles` (`firestore.rules`), mas não é o identificador canônico e seu valor não foi confirmado no repositório.
 - **Próximo passo:** fornecer/commitar previamente o `recommendations_hub.js` original (e confirmar o diretório de `follow_service.js`, também ausente) para commit sem reescrita.
+
+
+## Recibo atualizado — Módulo 2 (2026-12-27)
+
+- `services/follow_service.js` commitado em `69ae777`: imports `firebase/firestore`, contrato `SOUSA_SCAN.registerLoop`, coleções `public_profiles`/`socialConnections`/`notifications`, render de counters, `isFollowing`, `getRealConnectionCounts` (`type` `follower`/`following`), `sync`/`syncFollowCounts`, `toggleFollow` em transação (`following_`/`follower_`/counts/notificação `follow_`) e `mountFollowService`.
+- `services/recommendations_hub.js` (mesmo diretório) commitado em `4f4c4f4`: importa `toggleFollow`, fallback de handle `eliaspereira77`, `fetchRecommendations` em `public_profiles` excluindo ator e quem já segue (founder primeiro), cards com Seguir/Deixar de seguir e `mountRecommendationsHub`.
+- Identificação: `eliaspereira77` é `public_profiles.handle` (convergindo com `username`/`slug`); ID do documento/`uid` é o UID do Firebase Auth, distinto; `email` não é o identificador canônico.
+- Alinhamento final às subcoleções `users/{uid}/socialConnections` e `users/{uid}/notifications`: `follow_service.js` em `c3bb146`, `recommendations_hub.js` em `57a2f79`.
