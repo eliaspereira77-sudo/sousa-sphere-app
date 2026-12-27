@@ -101,3 +101,13 @@ Nota: a frase da seção 5 sobre não alterar regra fica superada por esta seç�
 - `services/recommendations_hub.js` (mesmo diretório) commitado em `4f4c4f4`: importa `toggleFollow`, fallback de handle `eliaspereira77`, `fetchRecommendations` em `public_profiles` excluindo ator e quem já segue (founder primeiro), cards com Seguir/Deixar de seguir e `mountRecommendationsHub`.
 - Identificação: `eliaspereira77` é `public_profiles.handle` (convergindo com `username`/`slug`); ID do documento/`uid` é o UID do Firebase Auth, distinto; `email` não é o identificador canônico.
 - Alinhamento final às subcoleções `users/{uid}/socialConnections` e `users/{uid}/notifications`: `follow_service.js` em `c3bb146`, `recommendations_hub.js` em `57a2f79`.
+
+
+## Recibo — `services/metrics_hub.js` (2026-12-27)
+
+- `services/metrics_hub.js` salvo e commitado na `main` em `9ff646c` (`feat(metrics): adiciona services/metrics_hub.js com contadores reais isolados`).
+- Importa `getRealConnectionCounts` de `./follow_service.js` (e `auth`/`db`/`COLLECTIONS` de `./firebase.js`, mesmo padrão de `follow_service.js`/`recommendations_hub.js`).
+- `fetchRealMetrics(targetUid?)`: resolve `authUid`/`targetUid` (sem target, usa o autenticado) e busca em paralelo, com `Promise.allSettled`, perfis (`public_profiles`), conexões do target (`getRealConnectionCounts`) e notificações (`users/{targetUid}/notifications`, total e não lidas por `read !== true`).
+- Contadores isolados: cada fonte que falhar fica `null` sem bloquear/apagar os demais; nenhum número é inventado. Retorna aliases `profilesCount`, `followersCount`, `followingCount`, `notificationsCount` e `unread`/`unreadNotifications`.
+- Render: `renderMetrics`/`renderMetricCounters` atualizam os IDs conhecidos (`topProfileFollowersCounter`, `menuFollowersCount`, `menuFollowingCount`, `metricsProfilesCount`, `metricsNotificationsCount` etc.) e `[data-metric]`, e disparam `sousa:metrics`.
+- `refresh`/`refreshMetricsHub` e `mountMetricsHub(container, { targetUid })`: montagem registra o loop `metrics-hub` no `SOUSA_SCAN.registerLoop` (uma vez) e faz o refresh inicial.
