@@ -32,7 +32,7 @@
   }
   function label(el) {
     var t = el.getAttribute && (el.getAttribute('aria-label') || el.getAttribute('title') || el.getAttribute('placeholder'));
-    if (!t) t = el.textContent || '';
+    if (!t) { t = ''; for (var k = 0; k < el.childNodes.length && t.length < 80; k++) if (el.childNodes[k].nodeType === 3) t += el.childNodes[k].nodeValue; if (!t && el.firstElementChild) t = el.firstElementChild.textContent.slice(0, 80); }
     return String(t).replace(/\s+/g, ' ').trim().slice(0, 80);
   }
   function busy() {
@@ -111,7 +111,7 @@
   function start() {
     if (timer) return;
     var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 800); };
-    idle(function () { scan(); });
+    /* primeira varredura so no tick Lite: carga/login livres */
     timer = setInterval(scan, TICK_MS);
   }
   function pause() { paused = true; }
