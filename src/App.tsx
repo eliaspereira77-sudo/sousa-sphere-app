@@ -94,7 +94,7 @@ import {
   type SocialConnectionMutation,
 } from './lib/followStore';
 import { fetchRadarRecommendations, startPresenceHeartbeat, subscribeNotifications, markNotificationsRead, syncContactsToCloud, matchContactsOnSphere, buildInviteLink } from './lib/socialDiscovery';
-import './lib/socialGraph';
+import { profileMetrics as __socialMetrics } from './lib/socialGraph'; void __socialMetrics('eliaspereira77');
 import { subscribeCloudFeed, publishCloudPost, reactToPost, commentOnPost } from './lib/feedCloud';
 import { safeLocalGet, safeLocalRemove, safeLocalSet, safeSessionRemove } from './lib/safeStorage';
 
