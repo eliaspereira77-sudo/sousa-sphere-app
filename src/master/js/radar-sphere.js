@@ -8,15 +8,8 @@
   "use strict";
 
   var STORE_KEY = "sousa_sphere_social_connections_v1";
-  var FALLBACK = [
-    { uid: "elias-sousa", displayName: "Elias Pereira de Sousa",
-      handle: "@eliaspereira77", subtitle: "Fundador da SOUSA Sphere",
-      reason: "Fundador da SOUSA Sphere", official: true, online: false },
-    { uid: "sousa-sphere-ia", displayName: "SOUSA Sphere IA",
-      handle: "@sousasphere", subtitle: "Assistente oficial da SOUSA Sphere",
-      reason: "Página oficial SOUSA Sphere", official: true, online: false }
-  ];
-  var answered = false; setInterval(function(){document.querySelectorAll('button').forEach(function(b){var c=b.closest('article,li,div');if(c&&c.textContent.indexOf('@eliaspereira77')>-1&&/^(Seguir|Seguindo)$/.test((b.textContent||'').trim()))b.style.display='none';});},5000);
+  var FALLBACK = []; /* zero ficticio: fallback = outros reais do host/Firestore */
+  var answered = false; /* Perfil #1 visivel a todos exceto ele */
 
   function mk(tag, css, txt) {
     var n = document.createElement(tag);
@@ -51,7 +44,7 @@
     return base + "?u=" + encodeURIComponent(slug(handle) || "eliaspereira77");
   }
 
-  function follow(profile, card) {
+  function follow(profile, card) { var _s0 = readStore(); var _f = (_s0.personal && _s0.personal.following) || {}; if (_f[profile.uid]) { delete _s0.personal.following[profile.uid]; try { localStorage.setItem(STORE_KEY, JSON.stringify(_s0)); } catch (e) {} var _a = api(); if (_a && _a.postToHost) _a.postToHost("sync-social-connection", { action: "delete", profileKind: "personal", relation: "following", targetId: profile.uid, displayName: profile.displayName || profile.handle, handle: profile.handle, subtitle: profile.subtitle || "", accountKind: profile.official ? "page" : "personal" }); document.dispatchEvent(new CustomEvent("sousa:radar-unfollowed", { detail: profile })); toast("Você deixou de seguir " + profile.handle); if (card) { var _b = card.querySelector("[data-radar-follow]"); if (_b) _b.textContent = "Seguir"; } return; }
     var s = readStore();
     s.personal = s.personal || { followers: {}, following: {} };
     s.personal.following = s.personal.following || {};
@@ -61,7 +54,7 @@
       accountKind: profile.official ? "page" : "personal"
     };
 
-setInterval(function(){var t=document.body?document.body.innerText:'';if(t.indexOf('Perfil ativo')<0||t.indexOf('Elias Pereira')<0)return;document.querySelectorAll('#radarSphere *').forEach(function(n){if(n.children.length===0&&n.textContent.indexOf('@eliaspereira77')>-1){var c=n;while(c&&c.parentElement&&c.parentElement.id!=='radarSphere')c=c.parentElement;if(c&&c.id!=='radarSphere')c.style.display='none';}});},1500);
+/* Perfil #1 visivel a todos exceto ele */
     try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {}
     var a = api();
     if (a && a.postToHost) {
@@ -77,7 +70,7 @@ setInterval(function(){var t=document.body?document.body.innerText:'';if(t.index
       detail: { uid: profile.uid, handle: profile.handle }
     }));
     toast("Agora você segue " + profile.handle + " ✓");
-    if (card && card.parentNode) card.parentNode.removeChild(card);
+    if (card) { var _b2 = card.querySelector("[data-radar-follow]"); if (_b2) _b2.textContent = "Deixar de seguir"; }
   }
 
   function card(profile) {
@@ -122,7 +115,7 @@ setInterval(function(){var t=document.body?document.body.innerText:'';if(t.index
       "margin-top:10px;background:#0A1642;color:#FFFFFF;border:0;" +
       "border-radius:999px;padding:9px 22px;font-weight:800;cursor:pointer;" +
       "width:100%", "Seguir");
-    followBtn.type = "button";
+    followBtn.type = "button"; followBtn.setAttribute("data-radar-follow", profile.uid); if (followingMap()[profile.uid]) followBtn.textContent = "Deixar de seguir";
     followBtn.addEventListener("click", function () { follow(profile, box); });
     box.appendChild(followBtn);
     var row = mk("div", "display:flex;gap:6px;margin-top:6px");
