@@ -131,3 +131,18 @@ Nota: a frase da seção 5 sobre não alterar regra fica superada por esta seç�
 - `src/main.tsx`: pós-login via `subscribeToAuth`, chama `wireSousaSphereModules({ db, user, targetUid: user.uid })` com `db` real de `./lib/firebase`; logout/troca de usuário chama `destroy()`. Commit `1d6d8ed`.
 - Não alterados: login, ponte (`LivePreviewFrame`/postMessage) e Perfil #1/master.
 - Erro/ressalva: build/testes não executados nesta sessão (sem terminal); validar `npm run build`/`npm run lint` localmente. Editor web VS Code falhou ao salvar (`Failed to save... IndexedDB is closing`), por isso commits foram feitos pelo editor web do GitHub em 3 commits.
+
+## Status final — 3 módulos services (27/12/2026)
+
+- **Commit de ligação:** `1d6d8ed` — `feat(main): plugar 3 módulos services pós-login com wireSousaSphereModules`
+- `services/follow_service.js` — **LIGADO/OK**
+- `services/metrics_hub.js` — **LIGADO/OK**
+- `services/recommendations_hub.js` — **LIGADO/OK**
+- **Build/deploy atual:** sem erro vermelho nas execuções mais recentes da `main` verificadas em 27/12/2026 — `syntax-check` #116, `deploy` #198 e `pages-build-deployment` #124 verdes.
+
+
+
+
+
+
+- Ligação via `wireSousaSphereModules` em `src/main.tsx`, após login, sem alterar login/ponte/handle.
