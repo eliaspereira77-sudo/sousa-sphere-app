@@ -22,7 +22,7 @@
     if (cache) { var hit = cache.get(fn); if (hit !== undefined) return hit; }
     var kind = 0;
     try {
-      var s = String(fn);
+      var s = String(fn).slice(0, 4000);
       if (heavyRe.test(s)) kind = vitalRe.test(s) ? 2 : 1;
     } catch (e) { kind = 0; }
     if (cache) cache.set(fn, kind);
