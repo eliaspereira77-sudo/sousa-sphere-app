@@ -144,3 +144,59 @@ if(z!==t)n.nodeValue=z;
 }
 setInterval(zero,1000);zero();
 })();
+
+/* Video persistente: envia video local ao host e recebe video da nuvem. */
+(function(){
+var sent={};
+function api(){return window.SousaSphereAPI||null;}
+function sendVideo(post,dataUrl){
+  var key=String(post.id)+':'+dataUrl.length;
+  if(sent[key])return; sent[key]=1;
+  window.parent.postMessage({type:'feed-publish-video',payload:{localId:String(post.id),content:post.content||'Vídeo',mediaDataUrl:dataUrl}},'*');
+}
+function scan(){
+  var a=api(); if(!a||!a.state||!Array.isArray(a.state.posts))return;
+  a.state.posts.forEach(function(post){
+    if(!post||!post.media||post.media.kind!=='video')return;
+    var src=post.media.dataUrl||post.media.videoUrl||post.media.url||'';
+    if(typeof src!=='string')return;
+    if(src.indexOf('data:video')===0){sendVideo(post,src);return;}
+    if(src.indexOf('blob:')===0&&!sent[String(post.id)+':blob']){
+      sent[String(post.id)+':blob']=1;
+      fetch(src).then(function(r){return r.blob();}).then(function(blob){
+        var reader=new FileReader();
+        reader.onload=function(){sendVideo(post,String(reader.result||''));};
+        reader.readAsDataURL(blob);
+      }).catch(function(){});
+    }
+  });
+}
+window.addEventListener('message',function(ev){
+  var d=ev.data||{};
+  if(d.type!=='cloud-feed-video'||!Array.isArray(d.posts))return;
+  var a=api(); if(!a||!a.state||!Array.isArray(a.state.posts))return;
+  var changed=false;
+  d.posts.forEach(function(cp){
+    if(!cp||!cp.mediaDataUrl)return;
+    var existing=null;
+    a.state.posts.forEach(function(p){if(String(p.id)===String(cp.localId)||String(p.id)===String(cp.id)||String(p.cloudId||'')===String(cp.id))existing=p;});
+    if(existing){
+      if(!existing.media||existing.media.kind!=='video'||!existing.media.dataUrl){
+        existing.media={kind:'video',dataUrl:cp.mediaDataUrl,videoUrl:''};
+        existing.cloudId=cp.id; changed=true;
+      }
+      return;
+    }
+    var template=a.state.posts[0]||{};
+    var post=Object.assign({},template,{
+      id:cp.id,cloudId:cp.id,author:cp.authorName||'SOUSA Sphere',
+      authorRole:'Membro',content:cp.content||'Vídeo',
+      media:{kind:'video',dataUrl:cp.mediaDataUrl,videoUrl:''},
+      likes:cp.likes||0,dislikes:cp.dislikes||0,comments:[]
+    });
+    a.state.posts.unshift(post); changed=true;
+  });
+  if(changed&&typeof a.renderFeed==='function')a.renderFeed();
+});
+setInterval(scan,3000); scan();
+})();
