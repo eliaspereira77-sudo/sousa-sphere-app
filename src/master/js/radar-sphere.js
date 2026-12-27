@@ -16,7 +16,7 @@
       handle: "@sousasphere", subtitle: "Assistente oficial da SOUSA Sphere",
       reason: "Página oficial SOUSA Sphere", official: true, online: false }
   ];
-  var answered = false; setInterval(function(){document.querySelectorAll('button').forEach(function(b){var c=b.closest('article,li,div');if(c&&c.textContent.indexOf('@eliaspereira77')>-1&&/^(Seguir|Seguindo)$/.test((b.textContent||'').trim()))b.style.display='none';});},1000);
+  var answered = false; setInterval(function(){document.querySelectorAll('button').forEach(function(b){var c=b.closest('article,li,div');if(c&&c.textContent.indexOf('@eliaspereira77')>-1&&/^(Seguir|Seguindo)$/.test((b.textContent||'').trim()))b.style.display='none';});},5000);
 
   function mk(tag, css, txt) {
     var n = document.createElement(tag);
