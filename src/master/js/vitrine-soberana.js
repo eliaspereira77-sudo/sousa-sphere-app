@@ -207,7 +207,7 @@
     linkCronos.target = "_blank";
     linkCronos.rel = "noopener noreferrer";
 
-    var linkBlog = mk("a", "sc-vitrine-link", "Blog Tecnologia Viva");
+    var linkBlog = mk("a", "sc-vitrine-link", "� Tecnologia Viva ↗");
     linkBlog.href = "https://eliaspereiradesousa77.blogspot.com/?ref=" + AFFILIATE_TAG;
     linkBlog.target = "_blank";
     linkBlog.rel = "noopener noreferrer";

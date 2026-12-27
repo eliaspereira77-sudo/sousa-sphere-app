@@ -128,10 +128,10 @@
     aCronos.textContent = "Sousa 20 Cronos";
 
     var aBlog = document.createElement("a");
-    aBlog.href = "https://eliaspereiradesousa77.blogspot.com/";
+    aBlog.href = "https://eliaspereiradesousa77.blogspot.com/?ref=ELIASPEREIRADESOUSA";
     aBlog.target = "_blank";
     aBlog.rel = "noopener noreferrer";
-    aBlog.textContent = "Blog Tecnologia Viva";
+    aBlog.textContent = "� Tecnologia Viva ↗";
 
     var btnTerms = document.createElement("button");
     btnTerms.type = "button";

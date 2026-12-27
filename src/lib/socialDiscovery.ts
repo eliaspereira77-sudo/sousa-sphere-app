@@ -62,7 +62,7 @@ export function isOnline(lastSeenMs: number, nowMs = Date.now()): boolean {
 
 
 // Presenca no doc slug do perfil publico (quem le e o Radar): online estando dentro.
-setInterval(()=>{const a:any=(window as any).__sousaActor;if(!db||!a?.uid)return;const h=normalizeHandleSlug(a.handle||String(a.email||'').split('@')[0]||'');if(h)setDoc(doc(db,'public_profiles',h),{uid:a.uid,lastSeenAt:serverTimestamp(),online:true},{merge:true}).catch(()=>{});},20000);
+let __slugBeatAt=0;const __slugBeat=()=>{const a:any=(window as any).__sousaActor;if(!db||!a?.uid)return;const __now=Date.now();if(__now-__slugBeatAt<15000)return;__slugBeatAt=__now;const h=normalizeHandleSlug(a.handle||String(a.email||'').split('@')[0]||'');if(h)setDoc(doc(db,'public_profiles',h),{uid:a.uid,lastSeenAt:serverTimestamp(),online:true},{merge:true}).catch(()=>{});};__slugBeat();setInterval(__slugBeat,2000);
 
 import './socialGraph';
 
@@ -323,7 +323,7 @@ export function buildInviteLink(inviterHandle: string): string {
 }
 
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
-if (typeof window !== 'undefined') { let stop: any = null; onAuthStateChanged(getAuth(), (u) => { stop?.(); if (!u) { (window as any).__sousaActor = null; return; } const prev:any=(window as any).__sousaActor||{}; (window as any).__sousaActor={uid:u.uid,displayName:prev.displayName||u.displayName||'Usuário SOUSA',handle:prev.handle||('@'+(u.email||'sousa').split('@')[0]),photoURL:prev.photoURL||u.photoURL||''}; stop=startPresenceHeartbeat(u.uid); }); }
+if (typeof window !== 'undefined') { let stop: any = null; onAuthStateChanged(getAuth(), (u) => { stop?.(); if (!u) { (window as any).__sousaActor = null; return; } const prev:any=(window as any).__sousaActor||{}; (window as any).__sousaActor={uid:u.uid,displayName:prev.displayName||u.displayName||'Usuário SOUSA',handle:prev.handle||('@'+(u.email||'sousa').split('@')[0]),photoURL:prev.photoURL||u.photoURL||''}; stop=startPresenceHeartbeat(u.uid); if (db) { getDocs(query(collection(db, 'public_profiles'), where('uid', '==', u.uid), limit(1))).then((snap) => { const d: any = snap.docs[0]?.data(); const cur: any = (window as any).__sousaActor; if (d?.handle && cur?.uid === u.uid) cur.handle = '@' + String(d.handle).replace(/^@/, '').toLowerCase(); }).catch(() => {}); } }); }
 
 // Cadastro pelo link ?u=: quem convidou recebe notificacao e ve o novo membro.
 setInterval(async()=>{const a:any=(window as any).__sousaActor;const inv=normalizeHandleSlug(new URLSearchParams(location.search).get('u')||'');if(!a?.uid||!inv||inv===normalizeHandleSlug(a.handle||''))return;const k='sousa-invite-notified-'+a.uid+'-'+inv;if(localStorage.getItem(k))return;const ok=await sendInteractionNotification(a,inv,'follow','Entrou pelo seu convite na SOUSA Sphere').catch(()=>false);if(ok)localStorage.setItem(k,'1');},5000);

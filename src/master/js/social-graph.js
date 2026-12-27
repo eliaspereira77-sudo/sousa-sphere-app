@@ -25,7 +25,7 @@
     var d = ev.data || {};
     if (d.type === 'profile-metrics-result' && d.metrics) {
       var m = d.metrics, el = document.getElementById('ssg-metrics'); window.__sousaFollowers = m.followers; window.__sousaMetrics = m;
-      if (el) el.textContent = 'Seguidores ' + m.followers + ' · Seguindo ' + m.following + ' · Amigos ' + m.friends + ' · Visualizacoes ' + m.views + ' · Recomendado para ' + (m.recommendationViews || 0) + ' pessoas';
+      if (el) { var f=function(v){return typeof v==='number'?v:'…'}; var meta=typeof m.followers==='number'?' · '+m.followers+'/5.000 · faltam '+Math.max(0,5000-m.followers).toLocaleString('pt-BR'):''; el.textContent='Seguidores '+f(m.followers)+' · Seguindo '+f(m.following)+' · Amigos '+f(m.friends)+' · Visualizacoes '+f(m.views)+meta; var bar=document.getElementById('ssg-social-graph'); if(bar){bar.dataset.handle=d.handle||''; bar.querySelectorAll('#ssg-follow,#ssg-friend').forEach(function(x){x.style.display=d.self?'none':''});} }
     }
     if (d.type === 'friend-request-result' || d.type === 'follow-result') {
       var s = document.getElementById('ssg-status');
@@ -76,7 +76,7 @@ var bell=document.getElementById('ssg-bell');
 if(bell)bell.textContent='\uD83D\uDD14 '+unread+' n\u00e3o lida(s)';
 }
 window.addEventListener('message',function(ev){var d=ev.data||{};
-if(d.type==='notifications-result'){unread=d.unread||0;paint();}});
+if(d.type==='notifications-result'){if(typeof d.unread==='number')unread=d.unread;paint();}});
 function ask(){window.parent.postMessage({type:'notifications-request'}, '*');paint();}
 setInterval(ask,5000);ask();
 })();
