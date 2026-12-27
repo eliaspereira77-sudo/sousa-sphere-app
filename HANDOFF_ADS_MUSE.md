@@ -121,3 +121,12 @@ Nota: a frase da seção 5 sobre não alterar regra fica superada por esta seç�
 4. **Top/menu separados.** Erro: atualizar o top sobrescrevendo o menu. Solução: manter top e menu separados; seguir/deixar atualiza o top sem sobrescrever o menu.
 5. **Handle Perfil #1.** Erro: confundir identificador do perfil. Solução: fallback de handle `eliaspereira77` (Perfil #1/fundador primeiro), convergindo com `public_profiles.handle`.
 6. **Metrics 124 aceito — SSOT 350.** Erro: recusar/reescrever o módulo de métricas por tamanho. Solução: `services/metrics_hub.js` com 124 linhas está aceito, dentro do limite SSOT de 350 linhas (`MAX_LINES`).
+
+
+## Recibo — plug 3 módulos services no principal pós-login (2026-12-27)
+
+- `services/metrics_hub.js`: corrigido `./firebase.js` (inexistente) e import gstatic para `firebase/firestore` + `../src/lib/firebase.ts`; `COLLECTIONS` definido localmente (`public_profiles`/`users`/`notifications`). Commit `cf38862`.
+- `services/wire_sousa_sphere_modules.js` (novo): `wireSousaSphereModules({ db, user, targetUid })` monta `mountFollowService`, `mountMetricsHub(doc, { targetUid })` e `mountRecommendationsHub(#recommendations-hub, { actorUid: user.uid })` no documento principal (iframe com `menuFollowersCount`/`topProfileFollowersCounter`, com retry; fallback documento atual), criando só os IDs faltantes top/menu e demais contadores (`topProfileFollowersCounter`, `topProfileFollowersText`, `menuFollowersCount`, `menuFollowingCount`, `metricsFollowers`, `metricsFollowing`, `metricsNotifications`) e `#recommendations-hub`. Commit `f4e7d7a`.
+- `src/main.tsx`: pós-login via `subscribeToAuth`, chama `wireSousaSphereModules({ db, user, targetUid: user.uid })` com `db` real de `./lib/firebase`; logout/troca de usuário chama `destroy()`. Commit `1d6d8ed`.
+- Não alterados: login, ponte (`LivePreviewFrame`/postMessage) e Perfil #1/master.
+- Erro/ressalva: build/testes não executados nesta sessão (sem terminal); validar `npm run build`/`npm run lint` localmente. Editor web VS Code falhou ao salvar (`Failed to save... IndexedDB is closing`), por isso commits foram feitos pelo editor web do GitHub em 3 commits.
