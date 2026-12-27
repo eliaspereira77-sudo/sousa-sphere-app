@@ -115,7 +115,7 @@
           source: "sousa-sphere-preview",
           type: "user-photo-updated",
           payload: { photoUrl: photoUrl }
-        }, "*");
+        }, window.location.origin);
       }
     } catch (_e) { /* noop */ }
   }

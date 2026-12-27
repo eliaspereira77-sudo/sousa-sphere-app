@@ -234,7 +234,7 @@
           source: "sousa-sphere-preview",
           type: "session-role-changed",
           payload: { isFounder: isFounder, role: isFounder ? "founder" : "public" }
-        }, "*");
+        }, window.location.origin);
       }
     } catch (_e) {}
   }

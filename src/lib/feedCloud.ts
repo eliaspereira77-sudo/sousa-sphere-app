@@ -286,7 +286,7 @@ function startVideoFeed() {
       return full;
     }));
     document.querySelectorAll('iframe').forEach((f) => {
-      try { f.contentWindow?.postMessage({ type: 'cloud-feed-video', posts: enriched }, '*'); } catch {}
+      try { f.contentWindow?.postMessage({ type: 'cloud-feed-video', posts: enriched }, window.location.origin); } catch {}
     });
   });
 }

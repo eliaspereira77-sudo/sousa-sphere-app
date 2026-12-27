@@ -63,16 +63,16 @@ export async function recordProfileView(actor: Actor, handle: string) {
 
 // Sininho: nao lidas gravadas na nuvem.
 if(typeof window!=='undefined'){
-window.addEventListener('message',async(ev)=>{
+window.addEventListener('message',async(ev)=>{if(ev.origin!==window.location.origin)return;
 const d:any=ev.data||{};
 if(d.type!=='notifications-request')return;
 const actor=(window as any).__sousaActor as Actor;
-if(!db||!actor?.uid)return;
+if(!db||!actor?.uid){(ev.source as any)?.postMessage({type:'notifications-result',unread:0,items:[]},window.location.origin);return;}
 try{
 const snap=await getDocs(collection(db,'users',actor.uid,'notifications'));
 const items=snap.docs.map((x)=>({id:x.id,...x.data()})).filter((x:any)=>x.read!==true);
-(ev.source as any)?.postMessage({type:'notifications-result',unread:items.length,items:items.slice(0,20)},'*');
-}catch{(ev.source as any)?.postMessage({type:'notifications-result',unread:0,items:[]},'*');}
+(ev.source as any)?.postMessage({type:'notifications-result',unread:items.length,items:items.slice(0,20)}, window.location.origin);
+}catch{(ev.source as any)?.postMessage({type:'notifications-result',unread:0,items:[]}, window.location.origin);}
 });
 }
 
@@ -106,7 +106,7 @@ actor.handle=cand;return cand;
 return'';
 }
 if(typeof window!=='undefined'){
-window.addEventListener('message',async(ev)=>{
+window.addEventListener('message',async(ev)=>{if(ev.origin!==window.location.origin)return;
 const d:any=ev.data||{};
 if(d.type!=='handle-change'&&d.type!=='handle-ensure')return;
 const actor=(window as any).__sousaActor as Actor;
@@ -119,23 +119,23 @@ const snap=db?await getDoc(doc(db,'public_profiles',handle)).catch(()=>null):nul
 const owner=snap?.exists()?String(snap.data().uid||''):'';
 if(!snap?.exists()||(owner&&owner!==actor.uid))handle=await claimHandle(actor,handle);
 }
-(ev.source as any)?.postMessage({type:'handle-result',ok:!!handle,handle},'*');
-}catch{(ev.source as any)?.postMessage({type:'handle-result',ok:false,handle:''},'*');}
+(ev.source as any)?.postMessage({type:'handle-result',ok:!!handle,handle}, window.location.origin);
+}catch{(ev.source as any)?.postMessage({type:'handle-result',ok:false,handle:''}, window.location.origin);}
 });
 }
 
-window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type==='social-login'&&d.payload?.provider==='microsoft'){const {getAuth,signInWithPopup,OAuthProvider}=await import('firebase/auth');await signInWithPopup(getAuth(),new OAuthProvider('microsoft.com')).catch(()=>{});}});
+window.addEventListener('message',async(ev)=>{if(ev.origin!==window.location.origin)return;const d:any=ev.data||{};if(d.type==='social-login'&&d.payload?.provider==='microsoft'){const {getAuth,signInWithPopup,OAuthProvider}=await import('firebase/auth');await signInWithPopup(getAuth(),new OAuthProvider('microsoft.com')).catch(()=>{});}});
 
-window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type==='password-reset'){const c=String(d.payload?.contact||'');if(c.includes('@')){const {getAuth,sendPasswordResetEmail}=await import('firebase/auth');await sendPasswordResetEmail(getAuth(),c).catch(()=>{});}}if(d.type==='verify-code'&&db){const a:any=(window as any).__sousaActor;if(a?.uid)await setDoc(doc(db,'users',a.uid,'verification','code'),{status:'submitted',updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});}});
+window.addEventListener('message',async(ev)=>{if(ev.origin!==window.location.origin)return;const d:any=ev.data||{};if(d.type==='password-reset'){const c=String(d.payload?.contact||'');if(c.includes('@')){const {getAuth,sendPasswordResetEmail}=await import('firebase/auth');await sendPasswordResetEmail(getAuth(),c).catch(()=>{});}}if(d.type==='verify-code'&&db){const a:any=(window as any).__sousaActor;if(a?.uid)await setDoc(doc(db,'users',a.uid,'verification','code'),{status:'submitted',updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});}});
 
 // Confirmar e-mail/WhatsApp: aviso no app, consentimento LGPD, sem expor numero.
-window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type==='verify-email-resend'){const {getAuth,sendEmailVerification}=await import('firebase/auth');const u=getAuth().currentUser;if(u&&!u.emailVerified)await sendEmailVerification(u).catch(()=>{});}if(d.type==='verify-whatsapp'&&db){const a:any=(window as any).__sousaActor;if(a?.uid)await setDoc(doc(db,'users',a.uid,'verification','whatsapp'),{channel:'whatsapp',consent:true,status:'pending',updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});}});
+window.addEventListener('message',async(ev)=>{if(ev.origin!==window.location.origin)return;const d:any=ev.data||{};if(d.type==='verify-email-resend'){const {getAuth,sendEmailVerification}=await import('firebase/auth');const u=getAuth().currentUser;if(u&&!u.emailVerified)await sendEmailVerification(u).catch(()=>{});}if(d.type==='verify-whatsapp'&&db){const a:any=(window as any).__sousaActor;if(a?.uid)await setDoc(doc(db,'users',a.uid,'verification','whatsapp'),{channel:'whatsapp',consent:true,status:'pending',updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});}});
 
 // Metricas sempre respondem e marcam perfil proprio (sem auto-recomendacao).
-window.addEventListener('message',async(ev)=>{const d=ev.data||{};if(d.type!=='profile-metrics')return;const h=d.payload?.handle||d.handle||'eliaspereira77';const a=(window as any).__sousaActor;const metrics=await profileMetrics(h).catch(()=>({followers:0,following:0,friends:0,views:0}));const uid=await resolveUid(h).catch(()=> '');const self=!!a&&(a.uid===uid||slug(a.handle||'')===slug(h));(ev.source as Window)?.postMessage({type:'profile-metrics-result',metrics,self},'*');});
+window.addEventListener('message',async(ev)=>{if(ev.origin!==window.location.origin)return;const d=ev.data||{};if(d.type!=='profile-metrics')return;const h=d.payload?.handle||d.handle||'eliaspereira77';const a=(window as any).__sousaActor;const metrics=await profileMetrics(h).catch(()=>({followers:0,following:0,friends:0,views:0}));const uid=await resolveUid(h).catch(()=> '');const self=!!a&&(a.uid===uid||slug(a.handle||'')===slug(h));(ev.source as Window)?.postMessage({type:'profile-metrics-result',metrics,self}, window.location.origin);});
 if (typeof window !== 'undefined') window.addEventListener('message', async (ev) => {
   const d: any = ev.data || {}; const a: any = (window as any).__sousaActor; const p: any = d.payload || d;
-  const reply = (m: any) => document.querySelector('iframe')?.contentWindow?.postMessage(m, '*');
+  const reply = (m: any) => document.querySelector('iframe')?.contentWindow?.postMessage(m, window.location.origin);
   if (!a) return;
   if (d.type === 'friend-request') reply({ type: 'friend-request-result', ok: await sendFriendRequest(a, p.target || p.handle || '').catch(() => false) });
   if (d.type === 'friend-respond') reply({ type: 'friend-respond-result', ok: await respondFriendRequest(a, p.fromUid || '', !!p.accept).catch(() => false) });
@@ -144,6 +144,6 @@ if (typeof window !== 'undefined') window.addEventListener('message', async (ev)
 });
 
 // Grau de parentesco: so quem informa grava, no proprio espaco (LGPD).
-window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type!=='kinship-set'||!db)return;const a:any=(window as any).__sousaActor;const p=d.payload||{};if(!a?.uid||!p.relation)return;const t=await resolveUid(p.handle||'');if(t&&t!==a.uid)await setDoc(doc(db,'users',a.uid,'kinships',t),{targetUid:t,targetHandle:slug(p.handle||''),relation:String(p.relation).slice(0,30),updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});});
+window.addEventListener('message',async(ev)=>{if(ev.origin!==window.location.origin)return;const d:any=ev.data||{};if(d.type!=='kinship-set'||!db)return;const a:any=(window as any).__sousaActor;const p=d.payload||{};if(!a?.uid||!p.relation)return;const t=await resolveUid(p.handle||'');if(t&&t!==a.uid)await setDoc(doc(db,'users',a.uid,'kinships',t),{targetUid:t,targetHandle:slug(p.handle||''),relation:String(p.relation).slice(0,30),updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});});
 
-window.addEventListener('message',async(ev)=>{const d:any=ev.data||{};if(d.type!=='social-login')return;const {getAuth,signInWithPopup,GoogleAuthProvider,FacebookAuthProvider,TwitterAuthProvider}=await import('firebase/auth');const p=d.payload?.provider;const prov=p==='facebook'?new FacebookAuthProvider():p==='twitter'?new TwitterAuthProvider():new GoogleAuthProvider();await signInWithPopup(getAuth(),prov).catch(()=>{});});
+window.addEventListener('message',async(ev)=>{if(ev.origin!==window.location.origin)return;const d:any=ev.data||{};if(d.type!=='social-login')return;const {getAuth,signInWithPopup,GoogleAuthProvider,FacebookAuthProvider,TwitterAuthProvider}=await import('firebase/auth');const p=d.payload?.provider;const prov=p==='facebook'?new FacebookAuthProvider():p==='twitter'?new TwitterAuthProvider():new GoogleAuthProvider();await signInWithPopup(getAuth(),prov).catch(()=>{});});

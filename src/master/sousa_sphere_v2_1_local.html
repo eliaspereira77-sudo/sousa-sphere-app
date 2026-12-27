@@ -6851,7 +6851,7 @@
             if (extra && typeof extra === "object") {
               Object.keys(extra).forEach(function (k) { msg[k] = extra[k]; });
             }
-            window.parent.postMessage(msg, "*");
+            window.parent.postMessage(msg, window.location.origin);
             return true;
           } catch (_err) {
             return false;
@@ -7066,7 +7066,7 @@
               document.dispatchEvent(new CustomEvent("sousa:profile-updated"));
               try {
                 if (window.parent && window.parent !== window) {
-                  window.parent.postMessage({ source: "sousa-sphere-preview", type: "user-photo-updated", payload: { photoUrl: result.dataUrl } }, "*");
+                  window.parent.postMessage({ source: "sousa-sphere-preview", type: "user-photo-updated", payload: { photoUrl: result.dataUrl } }, window.location.origin);
                 }
               } catch (_e) {}
               if (window.SousaProfileEditor && typeof window.SousaProfileEditor.persistPhotoToCloud === "function") {
@@ -8079,7 +8079,7 @@
               document.dispatchEvent(new CustomEvent("sousa:profile-updated"));
               try {
                 if (window.parent && window.parent !== window) {
-                  window.parent.postMessage({ source: "sousa-sphere-preview", type: "user-photo-updated", payload: { photoUrl: dataUrl } }, "*");
+                  window.parent.postMessage({ source: "sousa-sphere-preview", type: "user-photo-updated", payload: { photoUrl: dataUrl } }, window.location.origin);
                 }
               } catch (_e) {}
               if (window.SousaProfileEditor && typeof window.SousaProfileEditor.persistPhotoToCloud === "function") {

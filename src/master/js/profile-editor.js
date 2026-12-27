@@ -38,7 +38,7 @@
             displayName: userObj.name, username: userObj.username, bio: userObj.bio, city: userObj.city,
             website: userObj.website, profileMode: userObj.profileMode, accountKind: userObj.accountKind || "personal", photoUrl: userObj.photoDataUrl || ""
           }
-        }, "*");
+        }, window.location.origin);
       }
     } catch (_e) {}
   }
@@ -242,7 +242,7 @@
 
     document.addEventListener("sousa:profile-updated", syncBioAndIdentity);
     try {
-      if (window.parent && window.parent !== window) window.parent.postMessage({ source: "sousa-sphere-preview", type: "request-profile-hydration" }, "*");
+      if (window.parent && window.parent !== window) window.parent.postMessage({ source: "sousa-sphere-preview", type: "request-profile-hydration" }, window.location.origin);
     } catch (_e) {}
 
     window.SousaProfileEditor = {

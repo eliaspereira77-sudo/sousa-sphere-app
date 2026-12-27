@@ -37,7 +37,7 @@
     if (!t || !t.classList || !t.classList.contains("sc-follow-search")) return;
     var q = t.value || "";
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(function () { try { window.parent.postMessage({ type: "search-people", query: q }, "*"); } catch (e) {} }, 350);
+    searchTimer = setTimeout(function () { try { window.parent.postMessage({ type: "search-people", query: q }, window.location.origin); } catch (e) {} }, 350);
   });
   function readStoreRaw() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (e) { return {}; } }
   window.addEventListener("message", function (event) {

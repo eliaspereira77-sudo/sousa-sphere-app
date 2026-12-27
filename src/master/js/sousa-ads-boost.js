@@ -34,7 +34,7 @@
   function notifyHostFirestoreSync(boost) {
     if (!boost || !boost.intentId) return;
     try {
-      window.parent.postMessage({ source: "sousa-sphere-preview", type: "sync-ads-boost-firestore", payload: boost }, "*");
+      window.parent.postMessage({ source: "sousa-sphere-preview", type: "sync-ads-boost-firestore", payload: boost }, window.location.origin);
     } catch (_e) {}
   }
 
