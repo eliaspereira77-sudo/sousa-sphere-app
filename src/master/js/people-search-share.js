@@ -14,7 +14,7 @@
     return base + "?u=" + encodeURIComponent(ownHandle() || "eliaspereira77");
   }
   function toast(msg) { try { if (window.SousaSphereAPI && window.SousaSphereAPI.showToast) { window.SousaSphereAPI.showToast(msg); return; } } catch (e) {} alert(msg); }
-  function injectShareButton() {
+  function injectShareButton() { var seenShare=false; document.querySelectorAll('button').forEach(function(x){ if((x.textContent||'').indexOf('Compartilhar meu perfil')>=0){ if(seenShare) x.remove(); else seenShare=true; } }); if(seenShare) return;
     var oldShare = document.getElementById("btnShareMyProfile"); if (oldShare && oldShare.getBoundingClientRect().width > 0) return; if (oldShare) oldShare.remove();
     var btns = document.querySelectorAll("button"); var edit = null;
     for (var i = 0; i < btns.length; i++) { if ((btns[i].textContent || "").indexOf("Editar Perfil") >= 0 && btns[i].getBoundingClientRect().width > 0) { edit = btns[i]; } }
