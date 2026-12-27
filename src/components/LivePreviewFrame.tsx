@@ -52,7 +52,7 @@ export interface HostOutboundMessage {
     | 'account-closed-cloud'
     | 'ia-photo-updated'
     | 'sync-agent-remote-update'
-    | 'social-connections-hydrated'
+    | 'social-connections-hydrated' | 'metrics-data' | 'notifications-data'
     | 'guia-mostrar-na-tela';
   payload: Record<string, unknown>;
 }
