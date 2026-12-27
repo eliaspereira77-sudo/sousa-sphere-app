@@ -788,7 +788,7 @@ export const LivePreviewFrame: React.FC<LivePreviewFrameProps> = ({
       immersiveMode
     );
     return {
-      srcDoc: injectSandboxBridge(preparedHtml.replace(/<head([^>]*)>/i, '<head$1><script>/*SOUSA LITE*/(function(){if(window.__sousaLite)return;window.__sousaLite=1;var si=window.setInterval.bind(window);window.setInterval=function(fn,d){try{var s=String(fn);var heavy=/querySelector|innerText|getElementsBy|TreeWalker/.test(s);var vital=/record|cooldown|countdown/i.test(s);if(heavy&&!vital&&(!d||d<15000))d=15000;if(heavy&&typeof fn==="function"){var f=fn;fn=function(){if(document.hidden)return;return f.apply(this,arguments)}}}catch(e){}return si(fn,d)};})();</script><base href="' + import.meta.env.BASE_URL + '">'), channelId),
+      srcDoc: injectSandboxBridge(preparedHtml.replace(/<head([^>]*)>/i, '<head$1><script src="' + window.location.pathname.replace(/[^/]*$/, '') + 'sousa-plug.js?v=1"></script><base href="' + import.meta.env.BASE_URL + '">'), channelId),
       issues,
     };
   }, [activeHtmlFile, allFiles, channelId, immersiveMode]);
