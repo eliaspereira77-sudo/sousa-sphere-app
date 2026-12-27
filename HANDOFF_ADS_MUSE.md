@@ -85,3 +85,11 @@ Verificado contra `firestore.rules` e o payload atual de `src/lib/followStore.ts
 | `followersCount` em `public_profiles/{targetUid}` | **Faltava**: só o dono podia atualizar o perfil. Adicionado `allow update` para outro autenticado restrito a diff somente em `followersCount`/`updatedAt`, inteiro `>= 0`, delta exatamente `+1` ou `-1` (ausente = 0); nenhum outro campo do perfil alvo pode mudar. Vale para documento existente (update); criar perfil de terceiro continua negado. |
 
 Nota: a frase da seção 5 sobre não alterar regra fica superada por esta seção — a única alteração de regra foi a correção acima, no commit `172cc2b`.
+
+
+## Recibo — Módulo 2 `recommendations_hub.js` (2026-12-27)
+
+- **Commit do módulo: não realizado.** Na branch `main`, a busca "Go to file" retornou o erro exato **`No matches found`** para `recommendations_hub.js` e também para `follow_service.js`; portanto não há arquivo-fonte no repositório para commitar no mesmo diretório de `follow_service.js`, e nenhum conteúdo foi reescrito/inventado.
+- **Identificação em `public_profiles`:** `eliaspereira77` é o identificador canônico de perfil em `handle` (`ANCHOR_HANDLE = 'eliaspereira77'` em `src/lib/followStore.ts`), convergindo com `username`/`slug` (fallback `username || handle` em `scripts/cleanup-duplicate-profiles.mjs`; chave `slug` em `OFFICIAL_PUBLIC_PROFILES`, `src/master/js/metrics_hub.js`).
+- **Diferente:** o ID do documento `public_profiles/{uid}` e o campo `uid` são o UID do Firebase Auth, distintos de `eliaspereira77` (valor não consta no repositório). `email` é campo permitido em `public_profiles` (`firestore.rules`), mas não é o identificador canônico e seu valor não foi confirmado no repositório.
+- **Próximo passo:** fornecer/commitar previamente o `recommendations_hub.js` original (e confirmar o diretório de `follow_service.js`, também ausente) para commit sem reescrita.
