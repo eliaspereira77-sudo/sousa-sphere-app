@@ -121,6 +121,7 @@ Nota: a frase da seção 5 sobre não alterar regra fica superada por esta seç�
 4. **Top/menu separados.** Erro: atualizar o top sobrescrevendo o menu. Solução: manter top e menu separados; seguir/deixar atualiza o top sem sobrescrever o menu.
 5. **Handle Perfil #1.** Erro: confundir identificador do perfil. Solução: fallback de handle `eliaspereira77` (Perfil #1/fundador primeiro), convergindo com `public_profiles.handle`.
 6. **Metrics 124 aceito — SSOT 350.** Erro: recusar/reescrever o módulo de métricas por tamanho. Solução: `services/metrics_hub.js` com 124 linhas está aceito, dentro do limite SSOT de 350 linhas (`MAX_LINES`).
+7. **Módulos órfãos sem import, IDs ausentes, caminho Firebase errado.** Solução: conectar imports, garantir IDs e corrigir `db`. Regra: nenhum módulo concluído sem import, IDs e caminho validado.
 
 
 ## Recibo — plug 3 módulos services no principal pós-login (2026-12-27)
