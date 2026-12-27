@@ -209,7 +209,7 @@ const MODULAR_ASSETS: Array<{ name: string; content: string }> = [
   { name: 'vitrine-soberana.js', content: jsVitrineSoberana },
   { name: 'session-role-filter.js', content: jsSessionRoleFilter },
   { name: 'social-metrics.js', content: jsSocialMetrics },
-  { name: 'followers-modal.js', content: jsFollowersModal }, { name: 'radar-sphere.js', content: jsRadarSphere }, { name: 'social-graph.js', content: jsSocialGraph }, { name: 'people-search-share.js', content: jsPeopleSearchShare },
+  { name: 'followers-modal.js', content: jsFollowersModal }, { name: 'radar-sphere.js', content: jsRadarSphere }, { name: 'metrics_hub.js', content: jsMetricsHub }, { name: 'social-graph.js', content: jsSocialGraph }, { name: 'people-search-share.js', content: jsPeopleSearchShare },
   { name: 'universal-share.js', content: jsUniversalShare },
   { name: 'sousa_hospitality_ssot.js', content: jsHospitalitySsot },
   { name: 'anunciante-metricas.js', content: jsAnuncianteMetricas },
@@ -284,7 +284,7 @@ export function buildStandaloneSousaSphereHtml(
 
   return bundled;
 }
-import jsRadarSphere from '../master/js/radar-sphere.js?raw';
+import jsRadarSphere from '../master/js/radar-sphere.js?raw'; import jsMetricsHub from '../master/js/metrics_hub.js?raw';
 import jsSocialGraph from '../master/js/social-graph.js?raw';
 import jsPeopleSearchShare from '../master/js/people-search-share.js?raw';
 
