@@ -307,3 +307,4 @@ export async function openPublicProfileOverlay(opts: { handle: string; actor: Pu
   closeBtn.onclick = close;
   card.append(followBtn, shareBtn, closeBtn, status);
 }
+}
