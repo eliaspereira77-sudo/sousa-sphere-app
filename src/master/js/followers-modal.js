@@ -3,10 +3,7 @@
   "use strict";
 
   var STORAGE_KEY = "sousa_sphere_social_connections_v1";
-  var KNOWN_PROFILES = [
-    { id: "elias-sousa", name: "Elias Pereira de Sousa", handle: "@eliaspereira77", sub: "Fundador #001 · Itinga do Pará - PA", accountKind: "personal" },
-    { id: "sousa-sphere-ia", name: "@SOUSASphere (SOUSA IA)", handle: "@sousasphere", sub: "Perfil IA Oficial · Regra 0800", accountKind: "page" }
-  ];
+  var KNOWN_PROFILES = []; /* zero seed/IA: so registros reais do Firestore via host */
 
   var activeProfileTab = "personal";
   var activeListTab = "followers";
@@ -268,9 +265,7 @@
 
   function closeModal() { if (modalEl) modalEl.classList.remove("is-open"); }
 
-  function hydrateFromHost(records) {
-    if (!Array.isArray(records)) return;
-    var store = readStore();
+  function hydrateFromHost(records) { if (!Array.isArray(records)) return; var store = { personal: { followers: {}, following: {} }, page: { followers: {}, following: {} } }; /* substitui (onSnapshot): quem deixou de seguir some do contador/lista */
     records.forEach(function (r) {
       if (!r || !r.targetId) return;
       var pk = cleanKind(r.profileKind), rel = r.relation === "follower" ? "followers" : "following";
