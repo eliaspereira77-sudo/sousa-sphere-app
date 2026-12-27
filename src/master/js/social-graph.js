@@ -123,7 +123,7 @@ var z=t.replace(/^(Amei|Abra\u00e7o|Inspirador|Brilhante|Aplausos)\s+\d+$/,'$1 0
 .replace(/^Messenger\s+\d+$/,'Messenger 0')
 .replace(/^[\d.]+\s+em alta$/,'0 em alta')
 .replace(/(\u00b7\s*)[\d.]+(\s+post\(s\))/g,'$10$2')
-.replace(/^\d[\d.]*\s*\/\s*5\.000 seguidores.*$/,((window.__sousaFollowers||0)+' / 5.000 seguidores \u00b7 Faltam '+(5000-(window.__sousaFollowers||0)).toLocaleString('pt-BR')));
+.replace(/^\d[\d.]*\s*\/\s*5\.000 seguidores.*$/,((window.__sousaFollowers||parseInt(((document.body.textContent.match(/Seguidores (\d+) · Seguindo/)||[])[1]||'0'),10))+' / 5.000 seguidores \u00b7 Faltam '+(5000-(window.__sousaFollowers||parseInt(((document.body.textContent.match(/Seguidores (\d+) · Seguindo/)||[])[1]||'0'),10))).toLocaleString('pt-BR')));
 if(z!==t)el.textContent=z;
 });
 }
@@ -137,7 +137,7 @@ while(n=w.nextNode()){
 var t=n.nodeValue;if(!t)continue;
 var z=t.replace(/\u00b7\s*[\d.]+\s+posts/g,'\u00b7 0 posts')
 .replace(/[\d.]+\s+em alta/g,'0 em alta')
-.replace(/\b\d[\d.]*\s*\/\s*5\.000 seguidores/g,((window.__sousaFollowers||0)+' / 5.000 seguidores'))
+.replace(/\b\d[\d.]*\s*\/\s*5\.000 seguidores/g,((window.__sousaFollowers||parseInt(((document.body.textContent.match(/Seguidores (\d+) · Seguindo/)||[])[1]||'0'),10))+' / 5.000 seguidores'))
 .replace(/(Amei|Abraco|Abra\u00e7o|Inspirador|Brilhante|Aplausos)\s+\d+/g,'$1 0');
 if(z!==t)n.nodeValue=z;
 }
