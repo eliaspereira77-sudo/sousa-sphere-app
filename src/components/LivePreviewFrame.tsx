@@ -788,7 +788,7 @@ export const LivePreviewFrame: React.FC<LivePreviewFrameProps> = ({
       immersiveMode
     );
     return {
-      srcDoc: injectSandboxBridge(preparedHtml.replace(/<head([^>]*)>/i, '<head$1><script src="' + window.location.pathname.replace(/[^/]*$/, '') + 'sousa-plug.js?v=1"></script><base href="' + import.meta.env.BASE_URL + '">'), channelId),
+      srcDoc: injectSandboxBridge(preparedHtml.replace(/<head([^>]*)>/i, '<head$1><script src="' + window.location.pathname.replace(/[^/]*$/, '') + 'sousa-plug.js?v=1"></script><script defer src="' + window.location.pathname.replace(/[^/]*$/, '') + 'scan_hub.js?v=1"></script><base href="' + import.meta.env.BASE_URL + '">'), channelId),
       issues,
     };
   }, [activeHtmlFile, allFiles, channelId, immersiveMode]);
