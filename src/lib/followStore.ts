@@ -294,7 +294,7 @@ export async function openPublicProfileOverlay(opts: { handle: string; actor: Pu
     const was = followingNow();
     const list = readLocalFollowing().filter((p: any) => p && p.id !== profile.uid && canonicalHandleSlug(p.handle || '') !== canonicalHandleSlug(profile.handle));
     if (!was) list.push({ id: profile.uid, name: profile.displayName, handle: profile.handle, sub: profile.subtitle, accountKind: 'personal' });
-    writeLocalFollowing(list);
+    writeLocalFollowing(list); void cloudFollow(profile, !was);
     opts.onFollowMutation({ action: was ? 'delete' : 'upsert', profileKind: 'personal', relation: 'following', targetId: profile.uid, displayName: profile.displayName, handle: profile.handle, subtitle: profile.subtitle, accountKind: 'personal' });
     status.textContent = was ? 'Você deixou de seguir ' + profile.handle : 'Agora você segue ' + profile.handle + ' ✓';
     paint();
