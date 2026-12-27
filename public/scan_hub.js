@@ -23,7 +23,7 @@
     ['messenger', /messenger|mensage|conversa|chat/i],
     ['radar', /radar|online|presenca|perto/i],
     ['busca', /buscar|busca|pesquis|search/i],
-    ['social', /seguidor|seguindo|amigo|curtir|compartilh|notifica|sino|perfil|sousa ia|maps/i]
+    ['metrics', /metrica|metrics|seguidores|seguindo|notifica/i], ['social', /seguidor|seguindo|amigo|curtir|compartilh|notifica|sino|perfil|sousa ia|maps/i]
   ];
   function hash(s) {
     var h = 5381;
@@ -60,7 +60,7 @@
     var nodes;
     try { nodes = document.querySelectorAll('button,a,[role="button"],input[placeholder]'); }
     catch (e) { return null; }
-    var items = [], counts = { messenger: 0, radar: 0, busca: 0, social: 0, outros: 0 };
+    var items = [], counts = { messenger: 0, radar: 0, busca: 0, metrics: 0, social: 0, outros: 0 };
     var n = Math.min(nodes.length, MAX_NODES);
     for (var i = 0; i < n; i++) {
       var text = label(nodes[i]);
