@@ -128,3 +128,15 @@ function mountRoot(): void {
 }
 
 mountRoot();
+
+
+// Módulos services (follow/metrics/recommendations) no principal pós-login.
+// Não altera login, ponte nem Perfil #1: só monta após autenticação real.
+import { db, subscribeToAuth } from './lib/firebase';
+import { wireSousaSphereModules } from '../services/wire_sousa_sphere_modules.js';
+
+let sousaModules: { destroy: () => void } | null = null;
+subscribeToAuth((user) => {
+  sousaModules?.destroy();
+  sousaModules = user ? wireSousaSphereModules({ db, user, targetUid: user.uid }) : null;
+});
