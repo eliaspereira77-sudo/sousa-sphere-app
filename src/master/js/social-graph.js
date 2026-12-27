@@ -24,7 +24,7 @@
   window.addEventListener('message', function (ev) { if (ev.origin !== window.location.origin || ev.source !== window.parent) return;
     var d = ev.data || {};
     if (d.type === 'profile-metrics-result' && d.metrics) {
-      var m = d.metrics, el = document.getElementById('ssg-metrics');
+      var m = d.metrics, el = document.getElementById('ssg-metrics'); window.__sousaFollowers = m.followers; window.__sousaMetrics = m;
       if (el) el.textContent = 'Seguidores ' + m.followers + ' · Seguindo ' + m.following + ' · Amigos ' + m.friends + ' · Visualizacoes ' + m.views + ' · Recomendado para ' + (m.recommendationViews || 0) + ' pessoas';
     }
     if (d.type === 'friend-request-result' || d.type === 'follow-result') {
@@ -123,7 +123,7 @@ var z=t.replace(/^(Amei|Abra\u00e7o|Inspirador|Brilhante|Aplausos)\s+\d+$/,'$1 0
 .replace(/^Messenger\s+\d+$/,'Messenger 0')
 .replace(/^[\d.]+\s+em alta$/,'0 em alta')
 .replace(/(\u00b7\s*)[\d.]+(\s+post\(s\))/g,'$10$2')
-.replace(/^\d[\d.]*\s*\/\s*5\.000 seguidores.*$/,'0 / 5.000 seguidores \u00b7 Faltam 5.000');
+.replace(/^\d[\d.]*\s*\/\s*5\.000 seguidores.*$/,((window.__sousaFollowers||0)+' / 5.000 seguidores \u00b7 Faltam '+(5000-(window.__sousaFollowers||0)).toLocaleString('pt-BR')));
 if(z!==t)el.textContent=z;
 });
 }
@@ -137,7 +137,7 @@ while(n=w.nextNode()){
 var t=n.nodeValue;if(!t)continue;
 var z=t.replace(/\u00b7\s*[\d.]+\s+posts/g,'\u00b7 0 posts')
 .replace(/[\d.]+\s+em alta/g,'0 em alta')
-.replace(/\b\d[\d.]*\s*\/\s*5\.000 seguidores/g,'0 / 5.000 seguidores')
+.replace(/\b\d[\d.]*\s*\/\s*5\.000 seguidores/g,((window.__sousaFollowers||0)+' / 5.000 seguidores'))
 .replace(/(Amei|Abraco|Abra\u00e7o|Inspirador|Brilhante|Aplausos)\s+\d+/g,'$1 0');
 if(z!==t)n.nodeValue=z;
 }
