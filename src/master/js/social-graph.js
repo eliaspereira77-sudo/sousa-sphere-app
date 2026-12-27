@@ -33,7 +33,7 @@
     }
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bar); else bar();
-  setInterval(bar,2000); setInterval(function(){document.querySelectorAll('a[href*="eliaspereiradesousa77.blogspot.com"]').forEach(function(a){a.target='_blank';a.rel='noopener noreferrer';a.title='Abrir blog Tecnologia Viva em nova aba';});},1000);
+  setInterval(bar,2000); setInterval(function(){document.querySelectorAll('a[href*="eliaspereiradesousa77.blogspot.com"]').forEach(function(a){a.target='_blank';a.rel='noopener noreferrer';a.title='Abrir blog Tecnologia Viva em nova aba';});},5000);
 })();
 
 window.addEventListener('message',function(ev){var d=ev.data||{};if(d.type==='profile-metrics-result'&&d.self){['ssg-follow','ssg-friend'].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display='none';});var s=document.getElementById('ssg-status');if(s)s.textContent='Seu perfil · online';}});
@@ -44,7 +44,7 @@ setInterval(function(){var bar=document.getElementById('sousa-social-graph');if(
 
 setInterval(function(){var t=document.body?document.body.innerText:'';if(t.indexOf('Perfil ativo')>-1&&t.indexOf('Elias Pereira')>-1){['ssg-follow','ssg-friend'].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display='none';});var s=document.getElementById('ssg-status');if(s&&!s.textContent)s.textContent='Seu perfil · online';}},2000);
 
-setInterval(function(){var t=document.body?document.body.innerText:'';if(t.indexOf('Fundador #001')>-1&&t.indexOf('Elias Pereira de Sousa')>-1){['ssg-follow','ssg-friend'].forEach(function(id){var b=document.getElementById(id);if(b)b.remove();});var s=document.getElementById('ssg-status');if(s)s.textContent='Seu perfil · ● online';}},1000);
+setInterval(function(){var t=document.body?document.body.innerText:'';if(t.indexOf('Fundador #001')>-1&&t.indexOf('Elias Pereira de Sousa')>-1){['ssg-follow','ssg-friend'].forEach(function(id){var b=document.getElementById(id);if(b)b.remove();});var s=document.getElementById('ssg-status');if(s)s.textContent='Seu perfil · ● online';}},5000);
 
 setInterval(function(){var t=document.body?document.body.innerText:'';if(t.indexOf('Elias Pereira de Sousa')>-1&&t.indexOf('Fundador da SOUSA Sphere')>-1){['ssg-follow','ssg-friend'].forEach(function(id){var b=document.getElementById(id);if(b)b.remove();});var s=document.getElementById('ssg-status');if(s)s.textContent='Seu perfil · ● online';}},800);
 
@@ -92,7 +92,7 @@ var t=(b.textContent||'').trim();
 if(/^(Amei|Abra\u00e7o|Inspirador|Brilhante|Aplausos)\b/.test(t)||/^Messenger\s+\d+$/.test(t)||/post\(s\)/.test(t))fix(b);});
 document.querySelectorAll('span,div,small,strong').forEach(function(el){
 if(!el.children.length&&/^[\d.]+\s+em alta$/.test((el.textContent||'').trim()))el.textContent='0 em alta';});}
-setInterval(z3,1000);z3();
+setInterval(z3,5000);z3();
 })();
 
 (function(){
@@ -110,7 +110,7 @@ bar.appendChild(b);
 window.addEventListener('message',function(ev){var d=ev.data||{};
 if(d.type==='handle-result'&&d.handle){var s=document.getElementById('ssg-status');
 if(s)s.textContent='Seu @usuario: @'+d.handle;}});
-setInterval(add,1000);add();
+setInterval(add,5000);add();
 })();
 
 (function(){
@@ -127,7 +127,7 @@ var z=t.replace(/^(Amei|Abra\u00e7o|Inspirador|Brilhante|Aplausos)\s+\d+$/,'$1 0
 if(z!==t)el.textContent=z;
 });
 }
-setInterval(z2,1000);z2();
+setInterval(z2,5000);z2();
 })();
 try{localStorage.removeItem('sousa-sphere-social-metrics-v1');}catch(e){}
 function zero(){
@@ -142,7 +142,7 @@ var z=t.replace(/\u00b7\s*[\d.]+\s+posts/g,'\u00b7 0 posts')
 if(z!==t)n.nodeValue=z;
 }
 }
-setInterval(zero,1000);zero();
+setInterval(zero,5000);zero();
 })();
 
 /* Video persistente: envia video local ao host e recebe video da nuvem. */
