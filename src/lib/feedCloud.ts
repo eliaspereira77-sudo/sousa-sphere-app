@@ -7,7 +7,7 @@
    Destaques (mesma base, ordenação por interação no cliente).
    Otimizado para realme Note 50: limite de 50, sem leitura infinita. */
 import {
-  addDoc, collection, doc, getDoc, increment, limit, onSnapshot,
+  addDoc, collection, doc, getDoc, getDocs, increment, limit, onSnapshot,
   orderBy, query, serverTimestamp, setDoc, updateDoc, deleteDoc,
 } from 'firebase/firestore';
 import { db } from './firebase';
@@ -24,7 +24,7 @@ export interface CloudPost {
   authorPhoto: string;
   content: string;
   mediaKind: 'none' | 'image' | 'video';
-  mediaUrl: string;
+  mediaUrl: string; mediaDataUrl?: string; mediaChunks?: number; localId?: string;
   likes: number;
   dislikes: number;
   comments: number;
@@ -235,3 +235,67 @@ if (typeof window !== 'undefined') window.addEventListener('message', async (ev)
  if(d.type==='feed-publish') await publishCloudPost(a,{content:p.content||p.text||'',mediaKind:p.mediaKind,mediaUrl:p.mediaUrl}).catch(()=>{});
  if(d.type==='feed-react'&&p.post) await reactToPost(p.post,a,p.kind).catch(()=>{});
  if(d.type==='feed-comment'&&p.post) await commentOnPost(p.post,a,p.text||'').catch(()=>{}); });
+
+const videoCache: Record<string, string> = {};
+async function publishVideoPost(p: any, a: any) {
+  if (!db || !a?.uid) return;
+  const dataUrl = String(p.mediaDataUrl || '');
+  if (!dataUrl.startsWith('data:video') || dataUrl.length > 12000000) return;
+  const localId = String(p.localId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80) || String(Date.now());
+  const postId = 'video_' + a.uid.slice(0, 12) + '_' + localId;
+  const size = 600000;
+  const total = Math.ceil(dataUrl.length / size);
+  const existing = await getDoc(doc(db, 'posts', postId)).catch(() => null);
+  if (!existing?.exists()) {
+    await setDoc(doc(db, 'posts', postId), {
+      authorUid: a.uid, authorName: text(a.displayName, 100), authorHandle: text(a.handle, 40),
+      authorPhoto: text(a.photoURL, 2000), content: text(p.content || 'Vídeo', 5000),
+      mediaKind: 'video', mediaUrl: '', mediaChunks: total, localId,
+      likes: 0, dislikes: 0, comments: 0, shares: 0,
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    });
+  }
+  for (let i = 0; i < total; i++) {
+    await setDoc(doc(db, 'posts', postId, 'mediaChunks', String(i).padStart(4, '0')), {
+      authorUid: a.uid, index: i, data: dataUrl.slice(i * size, (i + 1) * size),
+    }, { merge: true });
+  }
+  videoCache[postId] = dataUrl;
+}
+async function assembleVideo(post: CloudPost): Promise<CloudPost> {
+  if (!db || !post.mediaChunks) return post;
+  if (videoCache[post.id]) return { ...post, mediaKind: 'video', mediaDataUrl: videoCache[post.id] };
+  const snap = await getDocs(query(collection(db, 'posts', post.id, 'mediaChunks'), orderBy('index', 'asc'))).catch(() => null);
+  if (!snap) return post;
+  const parts: string[] = [];
+  snap.forEach((d) => { const v: any = d.data(); parts[Number(v.index) || 0] = String(v.data || ''); });
+  const joined = parts.join('');
+  if (joined.startsWith('data:video')) videoCache[post.id] = joined;
+  return { ...post, mediaKind: 'video', mediaDataUrl: joined };
+}
+let videoFeedStarted = false;
+function startVideoFeed() {
+  if (videoFeedStarted) return;
+  const a: any = (window as any).__sousaActor;
+  if (!a?.uid) return;
+  videoFeedStarted = true;
+  subscribeCloudFeed(async (posts) => {
+    const raw = posts as any[];
+    const enriched = await Promise.all(raw.map(async (post) => {
+      const full = await assembleVideo(post);
+      return full;
+    }));
+    document.querySelectorAll('iframe').forEach((f) => {
+      try { f.contentWindow?.postMessage({ type: 'cloud-feed-video', posts: enriched }, '*'); } catch {}
+    });
+  });
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('message', async (ev) => {
+    const d: any = ev.data || {};
+    if (d.type !== 'feed-publish-video') return;
+    const a: any = (window as any).__sousaActor;
+    await publishVideoPost(d.payload || d, a).catch((e) => console.error('[video-cloud]', e));
+  });
+  window.setInterval(startVideoFeed, 4000);
+}
