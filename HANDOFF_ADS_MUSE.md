@@ -1,0 +1,87 @@
+# HANDOFF_ADS_MUSE.md — Ponte de continuidade SOUSA Ads (Muse)
+
+> Documento de passagem na raiz do repositório. Ele **não substitui** o SSOT anterior, **não reescreve código** e **não constitui prova visual** de nenhuma tela. Sua função é apontar, em um só lugar, onde a verdade já mora e quais coleções reais alimentam métricas/anúncios, para a próxima sessão continuar sem inventar dado nem duplicar módulo.
+
+- **Repositório:** `eliaspereira77-sudo/sousa-sphere-app` (branch `main`)
+- **Projeto:** SOUSA Sphere + Sousa Messenger
+- **Fundador:** Elias Pereira de Sousa (Usuário #001)
+- **Estado herdado do SSOT:** `STANDBY_LOCAL_0800` — deploy externo bloqueado sem ordem direta do fundador; Regra 0800 (US$ 0,00).
+
+## 1. Ponte para o SSOT anterior (ler antes de agir)
+
+Em caso de divergência entre este handoff e os documentos abaixo, prevalece o SSOT anterior até atualização expressa do fundador. Não criar cópias `_v2`, `_novo` ou `_backup`; edição estritamente *in-place*, `MAX_LINES <= 350` por módulo.
+
+| Arquivo (raiz) | Papel canônico |
+| --- | --- |
+| `MASTER.md` | Índice canônico SSOT: governança, módulos ativos, links permanentes, auditoria e trava de deploy. |
+| `DIRETRIZ_SSOT_SOUSA_SPHERE.json` | Contrato estruturado legível por máquina (status Standby Local 0800, paleta `#FFFFFF` / `#0A1642` / `#FFD700`, tag `ELIASPEREIRADESOUSA`, teto `MAX_LINES: 350`, mapa de módulos, incluindo os de Ads). |
+| `CARTA_ARQUITETURAL_SOUSA_SPHERE.md` | Carta Arquitetural Soberana: Matriz REA, 5 Pilares de Excelência, paleta oficial e regras jurídicas. |
+| `AGENTS.md` | Doutrina editorial SOUSA 2.0, Quote-Verification Gate e matriz de agentes. |
+| `MANIFEST_SHA256_SOUSA_SPHERE.json` | Manifesto de hashes dos módulos (conferir antes/depois de qualquer edição futura). |
+| `firestore.rules` + `firestore.rules.test.ts` | Regras de segurança do Firestore e seus testes — fonte de verdade de permissão das coleções da seção 3. |
+| `firebase-blueprint.json` + `security_spec.md` | Blueprint e especificação de segurança do Firebase. |
+
+Ordem de leitura sugerida para retomar Ads: `MASTER.md` → `DIRETRIZ_SSOT_SOUSA_SPHERE.json` → este handoff → `firestore.rules` → módulos da seção 2.
+
+## 2. SOUSA Ads — onde já está (não reescrever)
+
+Superfícies e motores já existentes no repositório; qualquer evolução futura deve ser cirúrgica e *in-place* nestes arquivos, nunca uma reescrita paralela:
+
+- **Visual:** `src/master/css/sousa-ads.css` (Central Executiva SOUSA Sphere Ads & Patrocinadores), `src/master/css/marketplace-ads.css` (Classificados).
+- **Cliente:** `src/master/js/sousa-ads-simulator.js`, `src/master/js/sousa-ads-boost.js`, `src/master/js/anunciante-metricas.js`, `src/master/js/marketplace-classificados.js`, `src/master/js/metrics_hub.js` (métricas sociais reais — ver seção 3).
+- **Servidor:** `server/sousaAdsPix.ts` e `server/sousaAdsWebhook.ts` (gateway Mercado Pago Pix; plano de referência no `MASTER.md`: R$ 6,00/dia), `src/lib/sousaAdsStore.ts` (store Firestore de Ads).
+- **Rotas/vistas já mapeadas:** vista `sousa-ads`; `/anuncios/impulsionar` (seletor `#btn-impulsionar-pix`) e `/anuncios/metricas` (seletor `#painel-metricas-anunciante`) — ver `data/sousa_sphere_guia_rotas.json`.
+- **Endpoints já expostos:** `GET /api/sousa-ads/stream` (SSE, evento `boost-approved`), `GET /api/sousa-ads/status/:intentId`, `POST /api/sousa-ads/pix-intent`, `POST /api/sousa-ads/config`.
+
+> Este handoff não altera nenhum desses arquivos, não valida Pix/webhook em produção e não anexa captura de tela: **sem prova visual** nesta entrega.
+
+## 3. Coleções Firestore (fonte real de métricas)
+
+Regra herdada de `src/master/js/metrics_hub.js`: métrica só vem de dado real do host — **sem dado do host, não inventa** (exibir ausência, nunca número fabricado). Permissões exatas: sempre conferir `firestore.rules` antes de ler/escrever; este resumo não substitui as regras.
+
+### 3.1 `public_profiles`
+
+- Coleção de topo com os perfis públicos; é a base do **total de perfis** exibido nas métricas (`metrics_hub.js`).
+- Consumidores conhecidos: `src/lib/followStore.ts`, `src/lib/socialDiscovery.ts`, `src/master/js/metrics_hub.js`; citada também em `scripts/cleanup_firestore_virtual_data.mjs`.
+- Uso em Ads: denominador/alcance potencial só a partir da contagem real de documentos; perfil sem documento aqui não entra em métrica.
+
+### 3.2 `users/{uid}/socialConnections`
+
+- Subcoleção por usuário com as relações sociais; campo de relação conhecido: `relation` ∈ {`follower`, `following`} (contagens de seguidores/seguindo em `metrics_hub.js`).
+- Consumidores conhecidos: `src/lib/followStore.ts` (escrita/leitura da relação), `src/master/js/metrics_hub.js` (agregação).
+- Uso em Ads: audiência/segmentação por grafo social somente com relações reais gravadas; relação ausente ≠ zero inventado para o anunciante — reportar como sem dado.
+
+### 3.3 `users/{uid}/notifications`
+
+- Subcoleção por usuário com as notificações; campo conhecido: `read` (base de total e não lidas em `metrics_hub.js`).
+- Tipos conhecidos: `follow` e `unfollow`, com `actorUid`; IDs determinísticos `follow_<actorUid>` e `unfollow_<actorUid>` escritos em `src/lib/followStore.ts` (`subscribeFollowNotifications`, `markFollowNotificationsRead`).
+- Leitura ampla de interações (sininho/banner): `subscribeNotifications` / `markNotificationsRead` em `src/lib/socialDiscovery.ts`; ponte para a vitrine em `src/lib/socialGraph.ts` (`notifications-request` / `notifications-result`).
+- Regra correspondente em `firestore.rules`: `match /notifications/{notifId}` dentro do documento do usuário (leitura restrita ao dono autenticado — confirmar o texto vigente nas regras antes de qualquer mudança).
+- Uso em Ads: notificação de campanha só deve nascer de evento real gravado nesta subcoleção; não criar notificação sintética para inflar engajamento.
+
+## 4. Guardrails para a próxima sessão (Muse)
+
+1. Ler a seção 1 antes de tocar em Ads; se algo aqui divergir do SSOT anterior, seguir o SSOT e registrar a divergência neste arquivo.
+2. Não reescrever código existente nem criar módulo paralelo de Ads/métricas; correções cirúrgicas *in-place*, respeitando `MAX_LINES <= 350`.
+3. Não inventar métrica: `public_profiles`, `users/{uid}/socialConnections` e `users/{uid}/notifications` são a fonte; sem dado real, mostrar ausência.
+4. Não fazer deploy externo nem cobrar Pix real: vigora `STANDBY_LOCAL_0800` até ordem direta do fundador.
+5. Antes de marco local, rodar as auditorias listadas no `MASTER.md` (seção 4) e conferir `MANIFEST_SHA256_SOUSA_SPHERE.json`.
+6. Prova visual, quando exigida em tarefa futura, deve ser produzida e anexada naquela tarefa — este handoff, sozinho, não prova tela nenhuma.
+
+## 5. Estado desta entrega
+
+- Criado apenas este arquivo (`HANDOFF_ADS_MUSE.md`) na raiz, como ponte para o SSOT anterior.
+- Nenhum código foi reescrito, nenhuma regra do Firestore foi alterada e nenhuma coleção foi criada/migrada nesta entrega.
+- Sem prova visual anexada, por desenho do escopo.
+
+## 6. Confirmação `firestore.rules` — gravações do autenticado (commit `172cc2b`)
+
+Verificado contra `firestore.rules` e o payload atual de `src/lib/followStore.ts`. Correção pontual aplicada somente onde faltava, sem reescrever código e sem prova visual:
+
+| Gravação | Estado |
+| --- | --- |
+| `users/{targetUid}/socialConnections/follower_${uid}` | Já permitido (`allow create, update` com `connId == 'follower_' + request.auth.uid`, `ownerId == userId`, `relation == 'follower'`, `targetId == request.auth.uid`). Ajuste: `updatedAt` virou opcional, pois um caminho do `followStore.ts` não o envia e a regra o exigia. |
+| `users/{targetUid}/notifications/follow_${uid}` | Já permitido (`allow create, update` com ID casando `follow_<auth.uid>`, `actorUid == request.auth.uid`, `read == false`, `targetId == userId`; payload precisa trazer `actorName`, `actorHandle`, `actorPhoto` e `createdAt`, como o cliente já faz). Sem alteração. |
+| `followersCount` em `public_profiles/{targetUid}` | **Faltava**: só o dono podia atualizar o perfil. Adicionado `allow update` para outro autenticado restrito a diff somente em `followersCount`/`updatedAt`, inteiro `>= 0`, delta exatamente `+1` ou `-1` (ausente = 0); nenhum outro campo do perfil alvo pode mudar. Vale para documento existente (update); criar perfil de terceiro continua negado. |
+
+Nota: a frase da seção 5 sobre não alterar regra fica superada por esta seção — a única alteração de regra foi a correção acima, no commit `172cc2b`.
