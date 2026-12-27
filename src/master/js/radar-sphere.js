@@ -191,16 +191,16 @@ setInterval(function(){var t=document.body?document.body.innerText:'';if(t.index
 
   function request() {
     try {
-      window.parent.postMessage({ type: "radar-request" }, window.location.origin);
+      window.parent.postMessage({ type: "radar-request" }, window.location.origin); window.parent.postMessage({ type: "presence-request" }, window.location.origin);
     } catch (e) { /* sem host: fallback oficial */ }
     window.setTimeout(function () { if (!answered) render(FALLBACK); }, 4000);
   }
 
   window.addEventListener("message", function (event) {
     var d = event && event.data;
-    if (!d || d.type !== "radar-results" || !Array.isArray(d.profiles)) return;
+    if (d && d.type === "presence-data" && Array.isArray(d.people)) { var on = d.people.filter(function (p) { return p.online; }); if (on.length) render(on.map(function (p) { return { uid: p.uid, displayName: p.name || p.handle, handle: "@" + p.handle, photoURL: p.photoURL, online: true, reason: "Online agora na SOUSA Sphere" }; })); return; } if (!d || d.type !== "radar-results" || !Array.isArray(d.profiles)) return;
     answered = true;
-    render(d.profiles);
+    if (!d || d.type !== "radar-results" || !Array.isArray(d.profiles)) return; render(d.profiles);
   });
 
   var tries = 0;

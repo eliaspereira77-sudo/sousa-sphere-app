@@ -1,5 +1,5 @@
 (function () {
-  "use strict";
+  "use strict"; window.addEventListener("message", function (ev) { if (ev.origin !== window.location.origin) return; var d = ev.data || {}; if (d.type !== "presence-data" || !Array.isArray(d.people)) return; var on = d.people.filter(function (p) { return p.online; }); window.__sousaPresence = d.people; var el = document.getElementById("messengerOnlineSummary"); if (el) el.textContent = on.length ? ("● " + on.length + " online agora · " + on.map(function (p) { return "@" + p.handle; }).join(" · ")) : "○ Ninguém online agora"; }); function __askPresence() { try { window.parent.postMessage({ type: "presence-request" }, window.location.origin); } catch (e) {} } __askPresence(); setInterval(__askPresence, 20000);
 
   var SYNC_KEY = "sousa_sphere_social_contacts_v1";
   var EMOJIS = ["Bom dia!", "Olá!", "Combinado!", "Obrigado!", "Parabéns!", "@Saber ", "[GIF: Boas-vindas!]", "[GIF: Soberania 2.0]"];

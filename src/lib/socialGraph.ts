@@ -136,13 +136,17 @@ window.addEventListener('message',async(ev)=>{if(ev.origin!==window.location.ori
 if (typeof window !== 'undefined') window.addEventListener('message', async (ev) => {
   const d: any = ev.data || {}; const a: any = (window as any).__sousaActor; const p: any = d.payload || d;
   const reply = (m: any) => document.querySelector('iframe')?.contentWindow?.postMessage(m, window.location.origin);
-  if (!a) return;
+  if (!a && d.type !== 'profile-metrics') return;
   if (d.type === 'friend-request') reply({ type: 'friend-request-result', ok: await sendFriendRequest(a, p.target || p.handle || '').catch(() => false) });
   if (d.type === 'friend-respond') reply({ type: 'friend-respond-result', ok: await respondFriendRequest(a, p.fromUid || '', !!p.accept).catch(() => false) });
   if (d.type === 'profile-view') await recordProfileView(a, p.handle || '');
   if (d.type === 'profile-metrics') reply({ type: 'profile-metrics-result', handle: p.handle || '', metrics: await profileMetrics(p.handle || p.uid || '').catch(() => null) });
 });
 
+// Presenca unica Firestore (public_profiles.lastSeen) para Radar e Messenger: so perfil publico.
+let __presTimer: any = null;
+async function __sendPresence() { try { const db = getFirestoreDb(); if (!db) return; const s = await getDocs(collection(db, 'public_profiles')); const now = Date.now(); const seen = new Set<string>(); const people = s.docs.map((x: any) => { const v: any = x.data() || {}; const ms = v.lastSeen?.toMillis ? v.lastSeen.toMillis() : (v.lastSeen?.seconds ? v.lastSeen.seconds * 1000 : 0); return { uid: v.uid || x.id, name: v.displayName || v.name || '', handle: String(v.handle || '').replace(/^@/, '').toLowerCase(), photoURL: v.photoURL || '', online: !!ms && now - ms < 150000, lastSeenMs: ms }; }).filter((p: any) => p.handle && !seen.has(p.handle) && seen.add(p.handle)).sort((a: any, b: any) => Number(b.online) - Number(a.online) || b.lastSeenMs - a.lastSeenMs); document.querySelectorAll('iframe').forEach((f: any) => f.contentWindow?.postMessage({ type: 'presence-data', people }, window.location.origin)); } catch {} }
+if (typeof window !== 'undefined') window.addEventListener('message', (ev) => { if (ev.origin !== window.location.origin) return; const d: any = ev.data || {}; if (d.type !== 'presence-request') return; void __sendPresence(); if (!__presTimer) __presTimer = setInterval(() => void __sendPresence(), 20000); });
 // Grau de parentesco: so quem informa grava, no proprio espaco (LGPD).
 window.addEventListener('message',async(ev)=>{if(ev.origin!==window.location.origin)return;const d:any=ev.data||{};if(d.type!=='kinship-set'||!db)return;const a:any=(window as any).__sousaActor;const p=d.payload||{};if(!a?.uid||!p.relation)return;const t=await resolveUid(p.handle||'');if(t&&t!==a.uid)await setDoc(doc(db,'users',a.uid,'kinships',t),{targetUid:t,targetHandle:slug(p.handle||''),relation:String(p.relation).slice(0,30),updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});});
 
