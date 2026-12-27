@@ -90,7 +90,7 @@ import {
 import { syncApprovedBoostToFirestore } from './lib/sousaAdsStore';
 import {
   applySocialConnectionMutation,
-  fetchUserSocialConnections, registerPublicProfile, syncFollowNotification, subscribeFollowNotifications, readPendingProfileHandle, clearPendingProfileHandle, openPublicProfileOverlay, searchPublicProfiles, markFollowNotificationsRead,
+  fetchUserSocialConnections, registerPublicProfile, syncFollowNotification, subscribeFollowNotifications, subscribeUserSocialConnections, fetchRealMetrics, readPendingProfileHandle, clearPendingProfileHandle, openPublicProfileOverlay, searchPublicProfiles, markFollowNotificationsRead,
   type SocialConnectionMutation,
 } from './lib/followStore';
 import { fetchRadarRecommendations, startPresenceHeartbeat, subscribeNotifications, markNotificationsRead, syncContactsToCloud, matchContactsOnSphere, buildInviteLink } from './lib/socialDiscovery';
@@ -733,7 +733,7 @@ function AuditorApp() {
     }
   };
 
-  const handleSaveProfileFirestore = async (payload: Record<string, unknown>) => {
+  useEffect(() => { if (!authUser?.uid) return; const uid = authUser.uid; const pushMetrics = () => { void fetchRealMetrics(uid).then((m) => { if (m) dispatchToIframe('metrics-data', m); }); }; const offC = subscribeUserSocialConnections(uid, (records) => { dispatchToIframe('social-connections-hydrated', { records }); pushMetrics(); }); const offN = subscribeFollowNotifications(uid, (items) => { dispatchToIframe('notifications-data', { items, unread: items.filter((i: any) => !i.read).length }); pushMetrics(); }); pushMetrics(); return () => { offC(); offN(); }; }, [authUser?.uid]); const handleSaveProfileFirestore = async (payload: Record<string, unknown>) => {
     if (!authUser || !true) {
       dispatchToIframe('profile-firestore-error', {
         reason: 'auth-required',
