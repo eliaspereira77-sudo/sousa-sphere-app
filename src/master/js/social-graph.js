@@ -19,7 +19,7 @@
     document.getElementById('ssg-follow').onclick = function () { send({ type: 'follow-request' }); st.textContent = 'Seguindo…'; };
     document.getElementById('ssg-friend').onclick = function () { send({ type: 'friend-request' }); st.textContent = 'Solicitacao enviada…'; };
     send({ type: 'profile-view' });
-    send({ type: 'profile-metrics' });
+    send({ type: 'profile-metrics' }); var __mt = setInterval(function () { var e = document.getElementById('ssg-metrics'); if (e && e.textContent.indexOf('…') === -1) { clearInterval(__mt); return; } send({ type: 'profile-metrics' }); }, 4000);
   }
   window.addEventListener('message', function (ev) { if (ev.origin !== window.location.origin || ev.source !== window.parent) return;
     var d = ev.data || {};
