@@ -1,5 +1,5 @@
-import { collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { auth, db, COLLECTIONS } from './firebase.js';
+import { collection, getDocs } from 'firebase/firestore';
+import { auth, db } from '../src/lib/firebase.ts';
 import { getRealConnectionCounts } from './follow_service.js';
 
 // Metrics Hub: contadores reais e isolados.
@@ -8,6 +8,7 @@ import { getRealConnectionCounts } from './follow_service.js';
 // Nenhum número é inventado e nenhum contador de outro usuário é exibido
 // como se fosse do usuário autenticado.
 
+const COLLECTIONS = { publicProfiles: 'public_profiles', users: 'users', notifications: 'notifications' };
 const COUNTER_IDS = {
   profiles: ['metricsProfilesCount', 'profilesCount'],
   followers: ['topProfileFollowersCounter', 'menuFollowersCount', 'metricsFollowersCount', 'followersCount'],
