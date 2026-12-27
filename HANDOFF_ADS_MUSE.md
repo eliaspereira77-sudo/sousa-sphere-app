@@ -111,3 +111,13 @@ Nota: a frase da seção 5 sobre não alterar regra fica superada por esta seç�
 - Contadores isolados: cada fonte que falhar fica `null` sem bloquear/apagar os demais; nenhum número é inventado. Retorna aliases `profilesCount`, `followersCount`, `followingCount`, `notificationsCount` e `unread`/`unreadNotifications`.
 - Render: `renderMetrics`/`renderMetricCounters` atualizam os IDs conhecidos (`topProfileFollowersCounter`, `menuFollowersCount`, `menuFollowingCount`, `metricsProfilesCount`, `metricsNotificationsCount` etc.) e `[data-metric]`, e disparam `sousa:metrics`.
 - `refresh`/`refreshMetricsHub` e `mountMetricsHub(container, { targetUid })`: montagem registra o loop `metrics-hub` no `SOUSA_SCAN.registerLoop` (uma vez) e faz o refresh inicial.
+
+
+## 5. Memória Persistente — Erros & Soluções
+
+1. **ADS sem repo — ponte handoff/recibo.** Erro: tratar o ADS como se não houvesse repositório/ponte. Solução: usar este `HANDOFF_ADS_MUSE.md` no repo `eliaspereira77-sudo/sousa-sphere-app` como ponte, registrando recibo de cada entrega.
+2. **Coleções reais (seção 1).** Erro: inventar coleção/métrica. Solução: usar somente as coleções reais — `public_profiles`, `users/{uid}/socialConnections` e `users/{uid}/notifications`.
+3. **`followersCount` ±1, nunca absoluto.** Erro: gravar valor absoluto do contador. Solução: atualizar `followersCount` sempre por incremento/decremento (±1) na transação de seguir/deixar de seguir.
+4. **Top/menu separados.** Erro: atualizar o top sobrescrevendo o menu. Solução: manter top e menu separados; seguir/deixar atualiza o top sem sobrescrever o menu.
+5. **Handle Perfil #1.** Erro: confundir identificador do perfil. Solução: fallback de handle `eliaspereira77` (Perfil #1/fundador primeiro), convergindo com `public_profiles.handle`.
+6. **Metrics 124 aceito — SSOT 350.** Erro: recusar/reescrever o módulo de métricas por tamanho. Solução: `services/metrics_hub.js` com 124 linhas está aceito, dentro do limite SSOT de 350 linhas (`MAX_LINES`).
