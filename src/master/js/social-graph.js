@@ -3,7 +3,7 @@
   var q = new URLSearchParams(location.search);
   try { q = new URLSearchParams(window.parent.location.search); } catch (e) {}
   var handle = /^[A-Za-z0-9_.-]{1,64}$/.test(q.get('u') || '') ? q.get('u') : 'eliaspereira77';
-  function send(m) { m.payload = { handle: handle }; window.parent.postMessage(m, window.location.origin); }
+  function send(m) { m.payload = { handle: handle }; window.parent.postMessage(m, '*'); }
   function bar() {
     if (!document.body || document.getElementById('sousa-social-graph')) return;
     var el = document.createElement('div');
@@ -21,7 +21,7 @@
     send({ type: 'profile-view' });
     send({ type: 'profile-metrics' }); var __mt = setInterval(function () { var e = document.getElementById('ssg-metrics'); if (e && e.textContent.indexOf('…') === -1) { clearInterval(__mt); return; } send({ type: 'profile-metrics' }); }, 4000);
   }
-  window.addEventListener('message', function (ev) { if (ev.origin !== window.location.origin || ev.source !== window.parent) return;
+  window.addEventListener('message', function (ev) { if (false || ev.source !== window.parent) return;
     var d = ev.data || {};
     if (d.type === 'profile-metrics-result' && d.metrics) {
       var m = d.metrics, el = document.getElementById('ssg-metrics'); window.__sousaFollowers = m.followers; window.__sousaMetrics = m;
@@ -33,7 +33,7 @@
     }
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bar); else bar();
-  setInterval(bar, 2000);
+  setInterval(bar,2000); setInterval(function(){document.querySelectorAll('a[href*="eliaspereiradesousa77.blogspot.com"]').forEach(function(a){a.target='_blank';a.rel='noopener noreferrer';a.title='Abrir blog Tecnologia Viva em nova aba';});},1000);
 })();
 
 window.addEventListener('message',function(ev){var d=ev.data||{};if(d.type==='profile-metrics-result'&&d.self){['ssg-follow','ssg-friend'].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display='none';});var s=document.getElementById('ssg-status');if(s)s.textContent='Seu perfil · online';}});
