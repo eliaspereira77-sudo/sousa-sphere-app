@@ -1,4 +1,5 @@
 // follow_service.js — serviço de seguir/deixar de seguir (SOUSA_SCAN).
+// Coleções: public_profiles, users/{uid}/socialConnections, users/{uid}/notifications.
 import {
   collection,
   doc,
@@ -13,18 +14,15 @@ import {
 import { auth, db } from '../src/lib/firebase.ts';
 
 export const FOUNDER_HANDLE = 'eliaspereira77';
-const PROFILES = 'public_profiles';
-const CONNECTIONS = 'socialConnections';
-const NOTIFICATIONS = 'notifications';
-
-const followingId = (actorUid, targetUid) => `following_${actorUid}_${targetUid}`;
-const followerId = (actorUid, targetUid) => `follower_${targetUid}_${actorUid}`;
-const followNotificationId = (actorUid, targetUid) => `follow_${actorUid}_${targetUid}`;
 const countOf = (data, field) => Math.max(0, Number(data?.[field]) || 0);
+const connectionsOf = (uid) => collection(db, 'users', uid, 'socialConnections');
+const followingRef = (actorUid, targetUid) => doc(db, 'users', actorUid, 'socialConnections', `following_${targetUid}`);
+const followerRef = (actorUid, targetUid) => doc(db, 'users', targetUid, 'socialConnections', `follower_${actorUid}`);
+const notificationRef = (actorUid, targetUid) => doc(db, 'users', targetUid, 'notifications', `follow_${actorUid}`);
 
 export async function resolveProfileByHandle(handle = FOUNDER_HANDLE) {
   for (const field of ['handle', 'username', 'slug']) {
-    const snap = await getDocs(query(collection(db, PROFILES), where(field, '==', handle), limit(1)));
+    const snap = await getDocs(query(collection(db, 'public_profiles'), where(field, '==', handle), limit(1)));
     if (!snap.empty) return { uid: snap.docs[0].id, ...snap.docs[0].data() };
   }
   return null;
@@ -32,16 +30,26 @@ export async function resolveProfileByHandle(handle = FOUNDER_HANDLE) {
 
 export async function isFollowing(actorUid, targetUid) {
   if (!actorUid || !targetUid || actorUid === targetUid) return false;
-  const snap = await getDoc(doc(db, CONNECTIONS, followingId(actorUid, targetUid)));
-  return snap.exists();
+  return (await getDoc(followingRef(actorUid, targetUid))).exists();
+}
+
+export async function getFollowingIds(actorUid) {
+  const ids = new Set();
+  if (!actorUid) return ids;
+  const snap = await getDocs(connectionsOf(actorUid));
+  snap.forEach((item) => {
+    const data = item.data();
+    if ((data.relation || data.type) === 'following' && data.targetId) ids.add(data.targetId);
+  });
+  return ids;
 }
 
 export async function getRealConnectionCounts(uid) {
   const counts = { followers: 0, following: 0, followersCount: 0, followingCount: 0 };
   if (!uid) return counts;
-  const snap = await getDocs(query(collection(db, CONNECTIONS), where('ownerId', '==', uid)));
+  const snap = await getDocs(connectionsOf(uid));
   snap.forEach((item) => {
-    const { type } = item.data();
+    const type = item.data().relation || item.data().type;
     if (type === 'follower') counts.followers += 1;
     if (type === 'following') counts.following += 1;
   });
@@ -71,31 +79,37 @@ export async function toggleFollow(actorUid, targetUid) {
   if (!targetUid) { targetUid = actorUid; actorUid = auth.currentUser?.uid; }
   if (!actorUid || !targetUid) throw new Error('toggleFollow: actorUid e targetUid são obrigatórios.');
   if (actorUid === targetUid) throw new Error('toggleFollow: não é possível seguir a si mesmo.');
-  const followingRef = doc(db, CONNECTIONS, followingId(actorUid, targetUid));
-  const followerRef = doc(db, CONNECTIONS, followerId(actorUid, targetUid));
-  const actorRef = doc(db, PROFILES, actorUid);
-  const targetRef = doc(db, PROFILES, targetUid);
-  const notificationRef = doc(db, NOTIFICATIONS, followNotificationId(actorUid, targetUid));
+  const actorProfileRef = doc(db, 'public_profiles', actorUid);
+  const targetProfileRef = doc(db, 'public_profiles', targetUid);
   return runTransaction(db, async (tx) => {
     const [followingSnap, actorSnap, targetSnap] = await Promise.all([
-      tx.get(followingRef), tx.get(actorRef), tx.get(targetRef),
+      tx.get(followingRef(actorUid, targetUid)), tx.get(actorProfileRef), tx.get(targetProfileRef),
     ]);
     const wasFollowing = followingSnap.exists();
     const delta = wasFollowing ? -1 : 1;
     const actorFollowingCount = Math.max(0, countOf(actorSnap.data(), 'followingCount') + delta);
     const targetFollowersCount = Math.max(0, countOf(targetSnap.data(), 'followersCount') + delta);
     if (wasFollowing) {
-      tx.delete(followingRef);
-      tx.delete(followerRef);
+      tx.delete(followingRef(actorUid, targetUid));
+      tx.delete(followerRef(actorUid, targetUid));
     } else {
-      tx.set(followingRef, { ownerId: actorUid, type: 'following', targetId: targetUid, createdAt: serverTimestamp() });
-      tx.set(followerRef, { ownerId: targetUid, type: 'follower', targetId: actorUid, createdAt: serverTimestamp() });
-      tx.set(notificationRef, {
-        recipientId: targetUid, actorId: actorUid, type: 'follow', read: false, createdAt: serverTimestamp(),
+      const actor = actorSnap.data() || {};
+      tx.set(followingRef(actorUid, targetUid), {
+        ownerId: actorUid, relation: 'following', type: 'following', targetId: targetUid, createdAt: serverTimestamp(),
+      });
+      tx.set(followerRef(actorUid, targetUid), {
+        ownerId: targetUid, relation: 'follower', type: 'follower', targetId: actorUid, createdAt: serverTimestamp(),
+      });
+      tx.set(notificationRef(actorUid, targetUid), {
+        type: 'follow', actorUid, targetId: targetUid, read: false,
+        actorName: actor.displayName || auth.currentUser?.displayName || '',
+        actorHandle: actor.handle || actor.username || actor.slug || '',
+        actorPhoto: actor.photoURL || actor.avatarUrl || auth.currentUser?.photoURL || '',
+        createdAt: serverTimestamp(),
       });
     }
-    if (actorSnap.exists()) tx.update(actorRef, { followingCount: actorFollowingCount });
-    if (targetSnap.exists()) tx.update(targetRef, { followersCount: targetFollowersCount });
+    if (actorSnap.exists()) tx.update(actorProfileRef, { followingCount: actorFollowingCount, updatedAt: serverTimestamp() });
+    if (targetSnap.exists()) tx.update(targetProfileRef, { followersCount: targetFollowersCount, updatedAt: serverTimestamp() });
     return { following: !wasFollowing, actorFollowingCount, targetFollowersCount };
   });
 }
