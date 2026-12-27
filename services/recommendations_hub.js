@@ -1,7 +1,7 @@
 // recommendations_hub.js — recomendações a partir de public_profiles.
-import { collection, getDocs, limit, query, where } from 'firebase/firestore';
+import { collection, getDocs, limit, query } from 'firebase/firestore';
 import { auth, db } from '../src/lib/firebase.ts';
-import { FOUNDER_HANDLE, resolveProfileByHandle, toggleFollow } from './follow_service.js';
+import { FOUNDER_HANDLE, getFollowingIds, resolveProfileByHandle, toggleFollow } from './follow_service.js';
 
 const handleOf = (profile) => profile.handle || profile.username || profile.slug || '';
 const isFounder = (profile) => handleOf(profile) === FOUNDER_HANDLE;
@@ -17,15 +17,11 @@ function normalize(uid, data, followingIds) {
 }
 
 export async function fetchRecommendations(actorUid = auth.currentUser?.uid, { limitCount = 20 } = {}) {
-  const [profilesSnap, followingSnap, founder] = await Promise.all([
+  const [profilesSnap, followingIds, founder] = await Promise.all([
     getDocs(query(collection(db, 'public_profiles'), limit(100))),
-    actorUid
-      ? getDocs(query(collection(db, 'socialConnections'), where('ownerId', '==', actorUid), where('type', '==', 'following')))
-      : Promise.resolve(null),
+    getFollowingIds(actorUid),
     resolveProfileByHandle(FOUNDER_HANDLE).catch(() => null),
   ]);
-  const followingIds = new Set();
-  followingSnap?.forEach((item) => { if (item.data().targetId) followingIds.add(item.data().targetId); });
   const byUid = new Map();
   profilesSnap.forEach((item) => byUid.set(item.id, normalize(item.id, item.data(), followingIds)));
   if (founder?.uid && !byUid.has(founder.uid)) byUid.set(founder.uid, normalize(founder.uid, founder, followingIds));
