@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
-import { sendPasswordReset, signInWithEmailForm, signInWithProvider } from '../lib/firebase';
+import { registerWithEmailForm, sendPasswordReset, signInWithEmailForm, signInWithProvider } from '../lib/firebase';
 import { verifyLocalSignupLogin } from '../lib/signupLocalStore';
 import { SOUSA_TERMS_VERSION, type AuthFormSuccessPayload } from './SousaAuthModal';
 import { SousaEmblem } from './SousaEmblem';
@@ -61,7 +61,7 @@ export const SousaWelcomeScreen: React.FC<SousaWelcomeScreenProps> = ({
       }
 
       const localResult = await verifyLocalSignupLogin(trimmedId, password);
-      if (localResult.ok) {
+      if (localResult.ok && localResult.profile.email) { const p0 = localResult.profile; try { await registerWithEmailForm({ firstName: (p0.fullName || '').split(' ')[0], lastName: (p0.fullName || '').split(' ').slice(1).join(' '), email: p0.email, password: crypto.randomUUID() + crypto.randomUUID(), city: p0.city || '' }); } catch { /* conta Firebase ja existe */ } await sendPasswordReset(p0.email); setInfoMsg('Conta local reconhecida. Enviamos um e-mail para voce definir sua senha Firebase e entrar. Seu perfil foi preservado.'); setMode('reset'); setResetEmail(p0.email); return; } if (false) {
         const p = localResult.profile;
         onLoginSuccess({
           name: p.fullName,
