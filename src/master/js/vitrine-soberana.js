@@ -308,28 +308,28 @@
     var titulo = document.createElement("h3");
     titulo.textContent = "Ofertas dos marketplaces";
     secao.appendChild(titulo);
-    itens.forEach(function (p) {
+    var frag = document.createDocumentFragment(); itens.forEach(function (p) {
       var a = document.createElement("a");
       a.href = p.afiliadoUrl; a.target = "_blank"; a.rel = "noopener sponsored";
       a.className = "vitrine-marketplace-usb-item";
       a.dataset.fonte = p.fonte; a.dataset.produtoId = p.id;
       a.textContent = p.titulo + " — " + precoBR(p.precoCentavos);
-      secao.appendChild(a);
+      frag.appendChild(a);
     });
-    mount.appendChild(secao);
+    secao.appendChild(frag); mount.appendChild(secao);
   }
   function tentar() {
     tentativas += 1;
     var bridge = window.SousaMarketplaceUsbBridge;
     var mount = document.getElementById("vitrineSoberanaMount");
     if (bridge && mount && !document.getElementById("vitrineMarketplaceUsb")) {
-      bridge.listar({ limite: 12 }).then(function (env) {
+      bridge.listar({ limite: 9 }).then(function (env) {
         if (env && env.itens && env.itens.length) renderizar(mount, env.itens);
       }).catch(function () { /* fallback: vitrine intacta */ });
       return;
     }
     if (tentativas < 20) setTimeout(tentar, 500);
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tentar);
-  else tentar();
+  function agendar() { if ("requestIdleCallback" in window) requestIdleCallback(tentar, { timeout: 2000 }); else setTimeout(tentar, 0); } if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", agendar);
+  else agendar();
 })();
