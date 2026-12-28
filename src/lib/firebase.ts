@@ -12,6 +12,7 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPhoneNumber,
+  signInWithRedirect,
   signInWithPopup,
   signOut,
   TwitterAuthProvider,
@@ -55,7 +56,7 @@ export const db: Firestore | null = dbInstance;
 export const auth: Auth | null = authInstance;
 export const firebaseInitError: string | null = initErrorMessage;
 
-export const googleAuthProvider = new GoogleAuthProvider();
+export const googleAuthProvider = new GoogleAuthProvider();googleAuthProvider.setCustomParameters({ prompt: 'select_account' });
 export const microsoftAuthProvider = new OAuthProvider('microsoft.com');
 export const twitterAuthProvider = new TwitterAuthProvider();
 export const githubAuthProvider = new GithubAuthProvider();
@@ -139,8 +140,7 @@ function requireAuth(): Auth {
 }
 
 export async function signInWithGoogle(): Promise<User> {
-  const result = await signInWithPopup(requireAuth(), googleAuthProvider);
-  return result.user;
+  try { const result = await signInWithPopup(requireAuth(), googleAuthProvider); return result.user; } catch (e: any) { const code = String(e?.code || ''); if (code.includes('popup-blocked') || code.includes('cancelled-popup') || code.includes('popup-closed')) { await signInWithRedirect(requireAuth(), googleAuthProvider); return new Promise<User>(() => {}); } throw e; }
 }
 
 export async function signInWithProvider(providerKey: SocialAuthProviderKey): Promise<User> {
@@ -154,8 +154,7 @@ export async function signInWithProvider(providerKey: SocialAuthProviderKey): Pr
           : providerKey === 'github'
             ? githubAuthProvider
             : facebookAuthProvider;
-  const result = await signInWithPopup(requireAuth(), provider);
-  return result.user;
+  try { const result = await signInWithPopup(requireAuth(), provider); return result.user; } catch (e: any) { const code = String(e?.code || ''); if (code.includes('popup-blocked') || code.includes('cancelled-popup') || code.includes('popup-closed')) { await signInWithRedirect(requireAuth(), provider); return new Promise<User>(() => {}); } throw e; }
 }
 
 export async function startPhoneSmsSignIn(
