@@ -67,7 +67,7 @@ let __slugBeatAt=0;const __slugBeat=()=>{const a:any=(window as any).__sousaActo
 import './socialGraph';
 
 if (typeof window !== 'undefined') window.addEventListener('message', async (ev) => { const d:any=ev.data||{}; const a:any=(window as any).__sousaActor; const p:any=d.payload||d; const reply=(m:any)=>((ev.source as any)?.postMessage(m, window.location.origin), document.querySelectorAll('iframe').forEach((f: any) => f.contentWindow?.postMessage(m, window.location.origin)));
- if(d.type==='radar-request'){const profiles=await fetchRadarRecommendations({selfUid:a?.uid||'',selfName:a?.name||a?.displayName||'',selfHandle:a?.handle||'',city:p.city,interests:p.interests,followingIds:p.followingIds||[]}).catch(()=>[]); if(db&&a?.uid&&profiles[0]&&normalizeHandleSlug(profiles[0].handle)===ANCHOR_HANDLE&&normalizeHandleSlug(a.handle||'')!==ANCHOR_HANDLE)setDoc(doc(db,'public_profiles',ANCHOR_HANDLE,'profileViews','radar_'+a.uid),{viewerUid:a.uid,source:'radar-recommendation',position:1,lastSeenAt:serverTimestamp()},{merge:true}).catch(()=>{}); reply({type:'radar-results',profiles});}
+ if(d.type==='radar-request'){const profiles=await fetchRadarRecommendations({selfUid:a?.uid||'',selfName:a?.name||a?.displayName||'',selfHandle:a?.handle||(()=>{try{for(let i=0;i<localStorage.length;i++){const v=localStorage.getItem(localStorage.key(i)||'')||'';if(a?.uid&&v.includes(a.uid)){const m=v.match(/"handle"\s*:\s*"(@?[A-Za-z0-9._-]+)"/);if(m)return m[1];}}return '';}catch{return '';}})(),city:p.city,interests:p.interests,followingIds:p.followingIds||[]}).catch(()=>[]); if(db&&a?.uid&&profiles[0]&&normalizeHandleSlug(profiles[0].handle)===ANCHOR_HANDLE&&normalizeHandleSlug(a.handle||'')!==ANCHOR_HANDLE)setDoc(doc(db,'public_profiles',ANCHOR_HANDLE,'profileViews','radar_'+a.uid),{viewerUid:a.uid,source:'radar-recommendation',position:1,lastSeenAt:serverTimestamp()},{merge:true}).catch(()=>{}); reply({type:'radar-results',profiles});}
  if(d.type==='notifications-read'&&a) await markNotificationsRead(a.uid,p.ids||[]).catch(()=>{});
  if(d.type==='contacts-sync'&&a){await syncContactsToCloud(a.uid,p.contacts||[],p.consentAt||new Date().toISOString()).catch(()=>{}); const mm=await matchContactsOnSphere((p.contacts||[]).map((c:any)=>c.handle||c.label||'')).catch(()=>new Map()); const matches=Array.from(mm.values()); reply({type:'contacts-matches',matches,inviteLink:buildInviteLink(a.handle||'')});} });
 function toDiscovery(id: string, v: Record<string, unknown>): DiscoveryProfile {
@@ -115,7 +115,7 @@ export function rankRecommendations(
   for (const p of candidates) {
     const slug = normalizeHandleSlug(p.handle);
     if (!p.uid || p.uid === opts.selfUid) continue;
-    if (opts.selfHandle && slug === normalizeHandleSlug(opts.selfHandle)) continue; if (opts.selfName && cityKey(p.displayName) === cityKey(opts.selfName)) continue;
+    if (opts.selfHandle && slug === normalizeHandleSlug(opts.selfHandle)) continue; const selfSlug=normalizeHandleSlug(opts.selfHandle||''); if(selfSlug.length>=8&&(slug.startsWith(selfSlug)||selfSlug.startsWith(slug)))continue; const nt=cityKey(p.displayName).split(' ').filter(Boolean); const st=cityKey(opts.selfName||'').split(' ').filter(Boolean); if(st.length>=2&&nt.slice(0,2).join(' ')===st.slice(0,2).join(' '))continue;
     /* quem ja segue permanece (toggle Seguir/Deixar no card); so o proprio sai */ void following;
     if (seen.has(slug)) continue;
     seen.add(slug);
