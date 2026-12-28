@@ -67,7 +67,7 @@ let __slugBeatAt=0;const __slugBeat=()=>{const a:any=(window as any).__sousaActo
 import './socialGraph';
 
 if (typeof window !== 'undefined') window.addEventListener('message', async (ev) => { const d:any=ev.data||{}; const a:any=(window as any).__sousaActor; const p:any=d.payload||d; const reply=(m:any)=>((ev.source as any)?.postMessage(m, window.location.origin), document.querySelectorAll('iframe').forEach((f: any) => f.contentWindow?.postMessage(m, window.location.origin)));
- if(d.type==='radar-request'){const profiles=await fetchRadarRecommendations({selfUid:a?.uid||'',selfHandle:a?.handle||'',city:p.city,interests:p.interests,followingIds:p.followingIds||[]}).catch(()=>[]); if(db&&a?.uid&&profiles[0]&&normalizeHandleSlug(profiles[0].handle)===ANCHOR_HANDLE&&normalizeHandleSlug(a.handle||'')!==ANCHOR_HANDLE)setDoc(doc(db,'public_profiles',ANCHOR_HANDLE,'profileViews','radar_'+a.uid),{viewerUid:a.uid,source:'radar-recommendation',position:1,lastSeenAt:serverTimestamp()},{merge:true}).catch(()=>{}); reply({type:'radar-results',profiles});}
+ if(d.type==='radar-request'){const profiles=await fetchRadarRecommendations({selfUid:a?.uid||'',selfName:a?.name||a?.displayName||'',selfHandle:a?.handle||'',city:p.city,interests:p.interests,followingIds:p.followingIds||[]}).catch(()=>[]); if(db&&a?.uid&&profiles[0]&&normalizeHandleSlug(profiles[0].handle)===ANCHOR_HANDLE&&normalizeHandleSlug(a.handle||'')!==ANCHOR_HANDLE)setDoc(doc(db,'public_profiles',ANCHOR_HANDLE,'profileViews','radar_'+a.uid),{viewerUid:a.uid,source:'radar-recommendation',position:1,lastSeenAt:serverTimestamp()},{merge:true}).catch(()=>{}); reply({type:'radar-results',profiles});}
  if(d.type==='notifications-read'&&a) await markNotificationsRead(a.uid,p.ids||[]).catch(()=>{});
  if(d.type==='contacts-sync'&&a){await syncContactsToCloud(a.uid,p.contacts||[],p.consentAt||new Date().toISOString()).catch(()=>{}); const mm=await matchContactsOnSphere((p.contacts||[]).map((c:any)=>c.handle||c.label||'')).catch(()=>new Map()); const matches=Array.from(mm.values()); reply({type:'contacts-matches',matches,inviteLink:buildInviteLink(a.handle||'')});} });
 function toDiscovery(id: string, v: Record<string, unknown>): DiscoveryProfile {
@@ -104,7 +104,7 @@ function cityKey(city: string): string {
    Fallback: outros perfis reais do Firestore (score 0 inclusive); zero seed/ficticio. */
 export function rankRecommendations(
   candidates: DiscoveryProfile[],
-  opts: { selfUid: string; selfHandle?: string; city?: string;
+  opts: { selfUid: string; selfHandle?: string; selfName?: string; city?: string;
           interests?: string[]; followingIds?: string[]; max?: number },
 ): DiscoveryProfile[] {
   const following = new Set(opts.followingIds ?? []);
@@ -115,7 +115,7 @@ export function rankRecommendations(
   for (const p of candidates) {
     const slug = normalizeHandleSlug(p.handle);
     if (!p.uid || p.uid === opts.selfUid) continue;
-    if (opts.selfHandle && slug === normalizeHandleSlug(opts.selfHandle)) continue;
+    if (opts.selfHandle && slug === normalizeHandleSlug(opts.selfHandle)) continue; if (opts.selfName && cityKey(p.displayName) === cityKey(opts.selfName)) continue;
     /* quem ja segue permanece (toggle Seguir/Deixar no card); so o proprio sai */ void following;
     if (seen.has(slug)) continue;
     seen.add(slug);
@@ -143,7 +143,7 @@ export function rankRecommendations(
 /* Busca a base compartilhada na nuvem (public_profiles) e monta o Radar.
    Sem termo de busca: é descoberta, não pesquisa. */
 export async function fetchRadarRecommendations(opts: {
-  selfUid: string; selfHandle?: string; city?: string;
+  selfUid: string; selfHandle?: string; selfName?: string; city?: string;
   interests?: string[]; followingIds?: string[]; max?: number;
 }): Promise<DiscoveryProfile[]> {
   const byHandle = new Map<string, DiscoveryProfile>();
