@@ -3,6 +3,8 @@
 
   var VALID_HANDLE_RE = /^@[a-zA-Z0-9._-]{2,39}$/;
   var MIN_FOLLOWERS_FOR_PAGE = 5000;
+  var COMMERCIAL_KEY = "sousa_sphere_commercial_mode_v1";
+  var AFFILIATE_TAG = "ELIASPEREIRADESOUSA";
   function getApi() { return window.SousaSphereAPI || null; }
   function getFollowersCount(u) { return Math.max(0, Number(u && u.followersCount) || 0); }
 
@@ -152,6 +154,42 @@
 
   function closeEditProfileModal() { var m = document.getElementById("editProfileModal"); if (m) m.classList.remove("is-open"); }
 
+  /* Fase2: conversao absorvida da vitrine (SSOT aqui). Perfil #1 preservado. */
+  function activeUser() { var api = getApi(); return api && api.state ? api.state.activeUser : null; }
+  function followersCount() { return getFollowersCount(activeUser()); }
+  function isCommercialMode() {
+    if (followersCount() < MIN_FOLLOWERS_FOR_PAGE) return false;
+    var u = activeUser();
+    if (u && u.accountKind) return u.accountKind === "page";
+    try { return window.localStorage.getItem(COMMERCIAL_KEY) === "1"; } catch (_e) { return false; }
+  }
+  function conversionState() {
+    var followers = followersCount();
+    return { followers: followers, minFollowers: MIN_FOLLOWERS_FOR_PAGE,
+      remaining: Math.max(0, MIN_FOLLOWERS_FOR_PAGE - followers),
+      unlocked: followers >= MIN_FOLLOWERS_FOR_PAGE, commercial: isCommercialMode(),
+      affiliateTag: AFFILIATE_TAG };
+  }
+  function toggleCommercialMode() {
+    var api = getApi(); var state = conversionState();
+    if (!state.commercial && !state.unlocked) {
+      if (api && typeof api.showToast === "function") api.showToast("Transformar perfil em p\u00e1gina s\u00f3 \u00e9 liberado ap\u00f3s 5.000 seguidores (faltam " + state.remaining.toLocaleString("pt-BR") + ").");
+      return state;
+    }
+    var next = !state.commercial;
+    try { window.localStorage.setItem(COMMERCIAL_KEY, next ? "1" : "0"); } catch (_e) {}
+    var u = activeUser();
+    if (u) {
+      u.accountKind = next ? "page" : "personal";
+      u.role = next ? "P\u00e1gina Comercial Verificada \u00b7 AfiliadosPro (" + AFFILIATE_TAG + ")" : "Fundador #001 \u00b7 " + (u.city || "Itinga do Par\u00e1 - PA");
+      if (api && typeof api.persistState === "function") api.persistState();
+      if (api && typeof api.syncProfileUi === "function") api.syncProfileUi();
+      syncBioAndIdentity();
+    }
+    if (api && typeof api.showToast === "function") api.showToast(next ? "Perfil convertido em P\u00e1gina Comercial (Tag " + AFFILIATE_TAG + ")." : "Perfil retornado para o modo Pessoal em bloco \u00fanico.");
+    if (window.SousaVitrineSoberana && typeof window.SousaVitrineSoberana.render === "function") window.SousaVitrineSoberana.render();
+    return conversionState();
+  }
   function initProfileEditor() {
     var api = getApi();
     if (!api) return;

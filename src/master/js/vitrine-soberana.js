@@ -3,8 +3,6 @@
   "use strict";
 
   var AFFILIATE_TAG = "ELIASPEREIRADESOUSA";
-  var COMMERCIAL_KEY = "sousa_sphere_commercial_mode_v1";
-  var MIN_FOLLOWERS_FOR_PAGE = 5000;
 
   function getApi() { return window.SousaSphereAPI || null; }
   function isFounderSession() {
@@ -22,52 +20,12 @@
     while (node && node.firstChild) node.removeChild(node.firstChild);
   }
 
-  function getFollowersCount() {
-    var api = getApi();
-    var u = api && api.state && api.state.activeUser;
-    return Math.max(0, Number(u && u.followersCount) || 0);
-  }
-
-  function isCommercialMode() {
-    if (getFollowersCount() < MIN_FOLLOWERS_FOR_PAGE) return false;
-    var api = getApi();
-    var u = api && api.state && api.state.activeUser;
-    if (u && u.accountKind) return u.accountKind === "page";
-    try { return window.localStorage.getItem(COMMERCIAL_KEY) === "1"; } catch (_e) { return false; }
-  }
-
-  function toggleCommercialMode() {
-    var api = getApi();
-    var followers = getFollowersCount();
-    var currentlyPage = isCommercialMode();
-    if (!currentlyPage && followers < MIN_FOLLOWERS_FOR_PAGE) {
-      var remaining = MIN_FOLLOWERS_FOR_PAGE - followers;
-      if (api && typeof api.showToast === "function") {
-        api.showToast("Transformar perfil em página só é liberado após completar 5.000 seguidores (faltam " + remaining.toLocaleString("pt-BR") + ").");
-      }
-      return;
-    }
-    var next = !currentlyPage;
-    try { window.localStorage.setItem(COMMERCIAL_KEY, next ? "1" : "0"); } catch (_e) {}
-    if (api && api.state && api.state.activeUser) {
-      api.state.activeUser.accountKind = next ? "page" : "personal";
-      api.state.activeUser.role = next
-        ? "Página Comercial Verificada · AfiliadosPro (" + AFFILIATE_TAG + ")"
-        : "Fundador #001 · " + (api.state.activeUser.city || "Itinga do Pará - PA");
-      if (typeof api.persistState === "function") api.persistState();
-      if (typeof api.syncProfileUi === "function") api.syncProfileUi();
-      if (window.SousaProfileEditor && typeof window.SousaProfileEditor.syncBioAndIdentity === "function") {
-        window.SousaProfileEditor.syncBioAndIdentity();
-      }
-    }
-    if (api && typeof api.showToast === "function") {
-      api.showToast(next
-        ? "Perfil convertido em Página Comercial (Tag " + AFFILIATE_TAG + ")."
-        : "Perfil retornado para o modo Pessoal em bloco único.");
-    }
-    renderVitrine();
-  }
-
+  /* Fase2: conversao delegada ao profile-editor (duplicata removida). */
+  function profileEditor() { return window.SousaProfileEditor || null; }
+  function minFollowers() { var p = profileEditor(); return p && p.minFollowers() ? p.minFollowers() : 5000; }
+  function getFollowersCount() { var p = profileEditor(); return p && typeof p.getFollowersCount === "function" ? p.getFollowersCount() : 0; }
+  function isCommercialMode() { var p = profileEditor(); return !!(p && typeof p.isCommercialMode === "function" && p.isCommercialMode()); }
+  function toggleCommercialMode() { var p = profileEditor(); if (p && typeof p.toggleCommercialMode === "function") p.toggleCommercialMode(); else renderVitrine(); }
   function openSaberQuick(query) {
     if (window.SousaEnciclopediaViva && typeof window.SousaEnciclopediaViva.open === "function") {
       window.SousaEnciclopediaViva.open(query || "", "");
@@ -132,7 +90,7 @@
     var founder = isFounderSession();
     var commercial = isCommercialMode();
     var followers = getFollowersCount();
-    var unlocked = followers >= MIN_FOLLOWERS_FOR_PAGE;
+    var unlocked = followers >= minFollowers();
     var card = mk("div", "sc-vitrine-card");
     var grid = mk("div", "sc-vitrine-grid");
 
@@ -176,7 +134,7 @@
         ? "Clique para voltar ao perfil pessoal"
         : unlocked
           ? "Meta de 5.000 seguidores atingida · Liberado"
-          : followers.toLocaleString("pt-BR") + " / 5.000 seguidores · Faltam " + (MIN_FOLLOWERS_FOR_PAGE - followers).toLocaleString("pt-BR"),
+          : followers.toLocaleString("pt-BR") + " / 5.000 seguidores · Faltam " + (minFollowers() - followers).toLocaleString("pt-BR"),
       onClick: toggleCommercialMode
     }));
     actions.appendChild(buildActionButton({
@@ -324,7 +282,7 @@
     try { renderVitrine(); } catch (_e) {}
     try { startMediaFluidityObserver(); } catch (_e) {}
     window.SousaVitrineSoberana = {
-      MIN_FOLLOWERS_FOR_PAGE: MIN_FOLLOWERS_FOR_PAGE,
+      MIN_FOLLOWERS_FOR_PAGE: minFollowers(),
       render: renderVitrine,
       toggleCommercialMode: toggleCommercialMode,
       affiliateTag: AFFILIATE_TAG

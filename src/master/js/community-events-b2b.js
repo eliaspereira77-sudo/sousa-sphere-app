@@ -131,7 +131,11 @@
         if (guardGuest("divulgar eventos no Feed")) return;
         publishToFeed("Comunidade & Cidade", "[Evento Local] " + evItem.title + " — " + evItem.when + " em " + evItem.where + ". Confirme presença na aba Comunidades!");
       });
-      acts.appendChild(rsvpBtn); acts.appendChild(shareBtn); row.appendChild(acts); grid.appendChild(row);
+      acts.appendChild(rsvpBtn);       var rsvpBtn = mk("button", "sc-ev-btn" + (ev.joined ? " is-joined" : ""), ev.joined ? "Presen\u00e7a confirmada" : "Confirmar presen\u00e7a");
+      rsvpBtn.type = "button";
+      rsvpBtn.addEventListener("click", function () { toggleRsvp(ev.id); });
+      acts.appendChild(rsvpBtn);
+      acts.appendChild(shareBtn); row.appendChild(acts); grid.appendChild(row);
     });
     card.appendChild(grid);
     if (!card.parentNode) host.appendChild(card);
@@ -212,6 +216,33 @@
     if (!box.parentNode) tab.appendChild(box);
   }
 
+  /* Fase2: filtro, estatisticas e RSVP sincronizado de eventos. */
+  function normalizeText(v) { return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function filterEvents(query, kind) {
+    var q = normalizeText(query);
+    return eventsList.filter(function (ev) {
+      if (kind && ev.kind !== kind) return false;
+      if (!q) return true;
+      return normalizeText(ev.title + " " + ev.where + " " + ev.host + " " + ev.kind).indexOf(q) >= 0;
+    });
+  }
+  function isRsvped(id) { var ev = eventsList.filter(function (e) { return String(e.id) === String(id); })[0]; return !!(ev && ev.joined); }
+  function toggleRsvp(id) {
+    var ev = eventsList.filter(function (e) { return String(e.id) === String(id); })[0];
+    if (!ev) return false;
+    ev.joined = !ev.joined;
+    ev.rsvps = Math.max(0, (Number(ev.rsvps) || 0) + (ev.joined ? 1 : -1));
+    saveList(EVENTS_KEY, eventsList);
+    var api = getApi();
+    if (api && typeof api.showToast === "function") api.showToast(ev.joined ? "Presen\u00e7a confirmada no evento." : "Presen\u00e7a cancelada.");
+    render(); return ev.joined;
+  }
+  function eventStats() {
+    return { total: eventsList.length,
+      confirmed: eventsList.filter(function (e) { return e.joined; }).length,
+      rsvps: eventsList.reduce(function (n, e) { return n + (Number(e.rsvps) || 0); }, 0),
+      kinds: eventsList.reduce(function (acc, e) { acc[e.kind] = (acc[e.kind] || 0) + 1; return acc; }, {}) };
+  }
   function initCommunityEventsAndB2b() {
     var host = document.getElementById("view-comunidades");
     if (host) {

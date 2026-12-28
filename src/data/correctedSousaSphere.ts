@@ -69,6 +69,7 @@ import jsMarketplaceClassificados from '../master/js/marketplace-classificados.j
 import jsSousaAdsBoost from '../master/js/sousa-ads-boost.js?raw';
 import jsSphereUxShell from '../master/js/sphere-ux-shell.js?raw';
 import jsCommunityEventsB2b from '../master/js/community-events-b2b.js?raw';
+import jsCommunityGroups from '../master/js/community-groups.js?raw';
 import { AuditedFile } from '../types/audit';
 import { detectExtension, detectLineEnding } from '../engine/auditor';
 
@@ -219,6 +220,7 @@ const MODULAR_ASSETS: Array<{ name: string; content: string }> = [
   { name: 'sousa-ads-boost.js', content: jsSousaAdsBoost },
   { name: 'sphere-ux-shell.js', content: jsSphereUxShell },
   { name: 'community-events-b2b.js', content: jsCommunityEventsB2b },
+{ name: 'community-groups.js', content: jsCommunityGroups },
 { name: 'sphere-top-maps-presence.js', content: jsSphereTopMapsPresence },
 ];
 
