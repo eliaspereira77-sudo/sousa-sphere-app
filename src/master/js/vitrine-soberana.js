@@ -292,3 +292,44 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initVitrineSoberana);
   else initVitrineSoberana();
 })();
+/* Plug marketplace-usb-bridge: opcional e removível. Sem bridge ou sem
+   produtos, a vitrine segue exatamente como antes (fallback soberano). */
+(function () {
+  "use strict";
+  var tentativas = 0;
+  function precoBR(centavos) {
+    return (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+  function renderizar(mount, itens) {
+    if (document.getElementById("vitrineMarketplaceUsb")) return; // trava duplicidade
+    var secao = document.createElement("section");
+    secao.id = "vitrineMarketplaceUsb";
+    secao.className = "vitrine-marketplace-usb";
+    var titulo = document.createElement("h3");
+    titulo.textContent = "Ofertas dos marketplaces";
+    secao.appendChild(titulo);
+    itens.forEach(function (p) {
+      var a = document.createElement("a");
+      a.href = p.afiliadoUrl; a.target = "_blank"; a.rel = "noopener sponsored";
+      a.className = "vitrine-marketplace-usb-item";
+      a.dataset.fonte = p.fonte; a.dataset.produtoId = p.id;
+      a.textContent = p.titulo + " — " + precoBR(p.precoCentavos);
+      secao.appendChild(a);
+    });
+    mount.appendChild(secao);
+  }
+  function tentar() {
+    tentativas += 1;
+    var bridge = window.SousaMarketplaceUsbBridge;
+    var mount = document.getElementById("vitrineSoberanaMount");
+    if (bridge && mount && !document.getElementById("vitrineMarketplaceUsb")) {
+      bridge.listar({ limite: 12 }).then(function (env) {
+        if (env && env.itens && env.itens.length) renderizar(mount, env.itens);
+      }).catch(function () { /* fallback: vitrine intacta */ });
+      return;
+    }
+    if (tentativas < 20) setTimeout(tentar, 500);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tentar);
+  else tentar();
+})();
