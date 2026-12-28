@@ -57,7 +57,7 @@ import jsEnciclopediaViva from '../master/js/enciclopedia-viva.js?raw';
 import jsSignupDobCalendar from '../master/js/signup-dob-calendar.js?raw';
 import jsSignupLocalStore from '../master/js/signup-local-store.js?raw';
 import jsSignupMultichannel from '../master/js/signup-multichannel.js?raw';
-import jsVitrineSoberana from '../master/js/vitrine-soberana.js?raw';
+import jsMarketplaceUsbBridge from '../core/marketplace-usb-bridge.js?raw';import jsVitrineSoberana from '../master/js/vitrine-soberana.js?raw';
 import jsSessionRoleFilter from '../master/js/session-role-filter.js?raw';
 import jsSocialMetrics from '../master/js/social-metrics.js?raw';
 import jsFollowersModal from '../master/js/followers-modal.js?raw';
@@ -208,7 +208,7 @@ const MODULAR_ASSETS: Array<{ name: string; content: string }> = [
   { name: 'signup-dob-calendar.js', content: jsSignupDobCalendar },
   { name: 'signup-local-store.js', content: jsSignupLocalStore },
   { name: 'signup-multichannel.js', content: jsSignupMultichannel },
-  { name: 'vitrine-soberana.js', content: jsVitrineSoberana },
+  { name: 'marketplace-usb-bridge.js', content: jsMarketplaceUsbBridge }, { name: 'vitrine-soberana.js', content: jsVitrineSoberana },
   { name: 'session-role-filter.js', content: jsSessionRoleFilter },
   { name: 'social-metrics.js', content: jsSocialMetrics },
   { name: 'followers-modal.js', content: jsFollowersModal }, { name: 'radar-sphere.js', content: jsRadarSphere }, { name: 'metrics_hub.js', content: jsMetricsHub }, { name: 'social-graph.js', content: jsSocialGraph }, { name: 'people-search-share.js', content: jsPeopleSearchShare },
