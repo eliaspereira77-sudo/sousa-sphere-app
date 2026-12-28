@@ -45,5 +45,5 @@ if(maps){e.preventDefault();e.stopPropagation();openMaps();return;}
 var follow=t.closest('#radarList button, .radar-card button');if(follow&&isSelfText((follow.closest('#radarList > *, .radar-card')||follow).textContent)){e.preventDefault();e.stopPropagation();cleanRadar();}},true);
 function tick(){cleanRadar();syncFollowers();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);tick();setInterval(tick,1500);
-try{new MutationObserver(function(){cleanRadar();}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+
 })();
