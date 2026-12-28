@@ -31,3 +31,5 @@
 - Widget telemetry: estados + identidade padronizados
 - Nota: navegador remoto desta rodada não acessa pasta/portas locais do DESKTOP-MQDG3GM; HTTP200 local a confirmar na máquina, sem fabricar resultado.
 - Atualização prova A (Elias @eliaspereira77 logado): sino badge 0, Messenger 0, Radar/Messenger visíveis; Radar ainda mostrava o próprio em deploy210, reforço commit 72443d9 (handle do perfil + nome), reteste visual pós-deploy pendente de leitura estável do app. Segunda conta B não liberada nesta sessão (já logado como A, sem troca de conta/senha).
+- Reteste deploy210+: commit ebdfff52 remove card article do próprio (Fundador #001 + @eliaspereira77 + Seguir), sphere-top-maps-presence.js=49 linhas, check verde. Reteste visual Radar/sino/Eventos/Maps não concluído: app/iframe sem resposta à leitura em várias abas e também no navegador nuvem (título carrega, conteúdo não lê). Sem logout/troca de senha. Cruzamento B segue pendente de liberação.
+- Ordem: NÃO ADS antes concluir Sphere cruzamento+handoff. Checklist paridade ADS (só depois): provados x linhas x commit — pendente, não iniciado.
