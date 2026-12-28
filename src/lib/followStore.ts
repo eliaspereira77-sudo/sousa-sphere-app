@@ -271,7 +271,7 @@ export async function openPublicProfileOverlay(opts: { handle: string; actor: Pu
   overlay.appendChild(card); document.body.appendChild(overlay);
   const close = () => overlay.remove();
   overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-  for (let i = 0; i < 20 && auth && !auth.currentUser && canonicalHandleSlug(opts.handle) === 'eliaspereira77'; i++) await new Promise((r) => setTimeout(r, 250)); const profile = await findPublicProfileByHandle(opts.handle);
+  for (let i = 0; i < 8 && auth && !auth.currentUser && canonicalHandleSlug(opts.handle) === 'eliaspereira77'; i++) await new Promise((r) => setTimeout(r, 250)); const profile = await findPublicProfileByHandle(opts.handle);
   if (!profile) { card.innerHTML = '<h2 style="margin:0 0 8px">Perfil não encontrado</h2><p>Confira o link e tente de novo.</p>'; const b = document.createElement('button'); b.textContent = 'Fechar'; b.onclick = close; card.appendChild(b); return; }
   const isSelf = Boolean((auth?.currentUser?.uid && profile.uid === auth.currentUser.uid) || (canonicalHandleSlug(profile.handle) === 'eliaspereira77' && auth?.currentUser?.uid === 'jHdrU5XqBNat8MivNO8XV8cZ5uH3') || (opts.actor && (opts.actor.uid === profile.uid || canonicalHandleSlug(opts.actor.handle) === canonicalHandleSlug(profile.handle))));
   const followingNow = () => readLocalFollowing().some((p: any) => p && (p.id === profile.uid || canonicalHandleSlug(p.handle || '') === canonicalHandleSlug(profile.handle)));
