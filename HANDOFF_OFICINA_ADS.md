@@ -35,3 +35,10 @@
 - Ordem: NÃO ADS antes concluir Sphere cruzamento+handoff. Checklist paridade ADS (só depois): provados x linhas x commit — pendente, não iniciado.
 - PENDENTE_AMBIENTE: login B/cruzamento visual impossível neste ambiente (app sem leitura, número no aparelho não concluiu); prova código/estado Radar A/B OK linhas 117-118 socialDiscovery.ts (A exclui A/B aparece; B exclui B/A âncora aparece).
 - ADS checklist iniciado item3: ads_server8765 HTTP200 + widget telemetry estados/identidade — contrato DESKTOP-MQDG3GM/SOUSA_2.0_PRODUCAO, prova HTTP200 local pendente na máquina (navegador remoto sem acesso a 127.0.0.1:8765), não fabricar. Itens provados x linhas x commit a preencher após HTTP200.
+
+## Widget 2 cenas - registro 2026-12-28
+- sha256: 789b93edd0b6c80931fc9c2fc23e691af2f9ee5e1b40cc5f9ac82b81e88259a2
+- HTTP200
+
+
+
