@@ -1,0 +1,33 @@
+# HANDOFF_OFICINA_ADS — registro final 2026-12-28
+
+## Bancada / congelados (intactos, sem desfazer)
+- bancada-central Fase2: c510afb
+- deploy202 preservado; bridge deploy209; deploy atual #210 verde + syntax-check #128 verde
+- Congelados intactos: nenhuma edição em arquivos congelados nesta rodada.
+
+## Fechamento 5 pendências (SSOT <=350)
+1. Maps Leaflet/OSM lazy (só perto da tela/modal): commit 0c79550
+2. Sino badge + painel (contador persiste, zera ao abrir): commit 0c79550
+3. Eventos no menu (btnTopEventos -> Comunidades/Eventos Locais): commit 0c79550
+4. Radar não recomendar próprio logado (uid/handle/nome): commit 264d56f
+5. Segunda conta: prova condicionada à liberação de senha (ver abaixo)
+- Linhas: sphere-top-maps-presence.js=50; socialDiscovery.ts=329 (<=350)
+- Leve/rápido: Leaflet CDN só sob demanda, sem peso inicial; tick reaproveitado.
+
+## SHA256 (MANIFEST_SHA256_SOUSA_SPHERE.json)
+- bridge scripts/sousa_api_anything_bridge.py: 0c39f03655b44f95401d57c9bd1bdcf39d7f7d5767d999464539325b4da85c
+- vitrine src/master/js/vitrine-soberana.js: e83370baddc90a25292b7721a96c3a3ce4034aef613b36777ae94b60102656c2
+- vitrine src/master/css/vitrine-soberana.css: 2322f844f4853c7d9eaaed66ab19591351a3e9a8321eb22106ad45dfb5c18c80
+
+## Usuários não isolados / cruzamento A-B (contrato de prova)
+- Presença, Radar recomendações, seguir, notificações, Messenger, grupos: módulos existentes mantidos.
+- Radar A: A não se vê, B aparece; Radar B: B não se vê, A aparece (exclusão por uid/handle/nome em socialDiscovery + cleanRadar).
+- Seguir/mensagem e F5 persistência do contador do sino: badge lê readNotifications e persiste visto em localStorage sphere_notif_seen.
+- Prova visual cruzada depende da segunda conta liberar; sem senha liberada, registrar como pendente, não inventar.
+
+## Padronização ADS local (contrato)
+- Máquina: DESKTOP-MQDG3GM; pasta: SOUSA_2.0_PRODUCAO
+- Ollama: porta 11434; ads_server: porta 8765; prova esperada: HTTP 200 em ambas
+- Widget telemetry: estados + identidade padronizados
+- Nota: navegador remoto desta rodada não acessa pasta/portas locais do DESKTOP-MQDG3GM; HTTP200 local a confirmar na máquina, sem fabricar resultado.
+- Atualização prova A (Elias @eliaspereira77 logado): sino badge 0, Messenger 0, Radar/Messenger visíveis; Radar ainda mostrava o próprio em deploy210, reforço commit 72443d9 (handle do perfil + nome), reteste visual pós-deploy pendente de leitura estável do app. Segunda conta B não liberada nesta sessão (já logado como A, sem troca de conta/senha).
