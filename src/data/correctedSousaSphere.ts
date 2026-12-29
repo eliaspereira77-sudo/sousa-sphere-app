@@ -180,7 +180,7 @@ const MODULAR_ASSETS: Array<{ name: string; content: string }> = [
   { name: 'marketplace-ads.css', content: cssMarketplaceAds },
   { name: 'guia-metricas.css', content: cssGuiaMetricas },
   { name: 'sphere-ux-shell.css', content: cssSphereUxShell },
-  { name: 'wolverine-healer.js', content: jsWolverineHealer },
+  { name: 'sphere-scheduler.js', content: jsSphereScheduler },{ name: 'wolverine-healer.js', content: jsWolverineHealer },
   { name: 'kimi-k3-bridge.js', content: jsKimiK3Bridge },
   { name: 'sousa-demand-router.js', content: jsSousaDemandRouter },
   { name: 'theme-engine.js', content: jsThemeEngine },
