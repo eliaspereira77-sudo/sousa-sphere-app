@@ -57,7 +57,8 @@ import jsEnciclopediaViva from '../master/js/enciclopedia-viva.js?raw';
 import jsSignupDobCalendar from '../master/js/signup-dob-calendar.js?raw';
 import jsSignupLocalStore from '../master/js/signup-local-store.js?raw';
 import jsSignupMultichannel from '../master/js/signup-multichannel.js?raw';
-import jsMarketplaceUsbBridge from '../core/marketplace-usb-bridge.js?raw';import jsVitrineSoberana from '../master/js/vitrine-soberana.js?raw';
+let lojaPromise: Promise<string> | null = null;
+if (typeof window !== 'undefined') window.addEventListener('message', (e) => { if (e.data?.type !== 'sousa:load-loja' || !e.source) return; lojaPromise ??= Promise.all([import('../core/marketplace-usb-bridge.js?raw'), import('../master/js/vitrine-soberana.js?raw')]).then(([a, b]) => a.default + ';' + b.default); void lojaPromise.then((code) => (e.source as Window).postMessage({ type: 'sousa:loja-code', code }, '*')); });
 import jsSessionRoleFilter from '../master/js/session-role-filter.js?raw';
 import jsSocialMetrics from '../master/js/social-metrics.js?raw';
 import jsFollowersModal from '../master/js/followers-modal.js?raw';
@@ -151,6 +152,14 @@ export function getAiDisclosureMetadata(isAiProfile: boolean, isAiContent: boole
 
 export const SOUSA_SPHERE_REFINED_HTML = ensureAiDisclosureMarkup(sousaSphereMasterHtml);
 
+const jsPerfWaves = `(function(){if(window.__sousaPerf)return;window.__sousaPerf=1;var PAGE=8,shown=PAGE,loja=false;
+function lazy(){document.querySelectorAll('img:not([loading])').forEach(function(i){i.loading='lazy';i.decoding='async'})}
+function paginate(){var cards=[].slice.call(document.querySelectorAll('.sc-feed-list .sc-post-card'));cards.forEach(function(c,ix){c.style.display=ix<shown?'':'none'});var list=document.querySelector('.sc-feed-list');if(!list||cards.length<=shown||document.getElementById('sousa-more'))return;var b=document.createElement('button');b.id='sousa-more';b.textContent='Carregar mais';b.style.cssText='background:#0A1642;color:#FFD700;border:1px solid #FFD700;padding:10px 18px;border-radius:999px;cursor:pointer';b.onclick=function(){shown+=PAGE;b.remove();paginate();cache()};list.after(b)}
+function cache(){try{var f=document.querySelector('.sc-feed-list');localStorage.setItem('sousa:cache:v1',JSON.stringify({t:Date.now(),feed:f?f.innerHTML.slice(0,120000):'',profile:((document.querySelector('[class*=profile]')||{}).textContent||'').slice(0,2000),connections:document.body.innerText.slice(0,4000)}))}catch(e){}}
+window.SousaCache={get:function(){try{return JSON.parse(localStorage.getItem('sousa:cache:v1'))}catch(e){return null}},refresh:cache};
+document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('button,a');if(el&&/Classificados|loja/i.test(el.textContent||'')&&!loja){loja=true;parent.postMessage({type:'sousa:load-loja'},'*')}setTimeout(cache,800)},true);
+window.addEventListener('message',function(e){if(e.data&&e.data.type==='sousa:loja-code'){var s=document.createElement('script');s.textContent=e.data.code;document.body.appendChild(s)}});
+new MutationObserver(function(){lazy();paginate()}).observe(document.documentElement,{childList:true,subtree:true});lazy();paginate()})();`;
 const MODULAR_ASSETS: Array<{ name: string; content: string }> = [
   { name: 'sphere-tokens.css', content: cssTokens },
   { name: 'sphere-layout.css', content: cssLayout },
@@ -208,7 +217,7 @@ const MODULAR_ASSETS: Array<{ name: string; content: string }> = [
   { name: 'signup-dob-calendar.js', content: jsSignupDobCalendar },
   { name: 'signup-local-store.js', content: jsSignupLocalStore },
   { name: 'signup-multichannel.js', content: jsSignupMultichannel },
-  { name: 'marketplace-usb-bridge.js', content: jsMarketplaceUsbBridge }, { name: 'vitrine-soberana.js', content: jsVitrineSoberana },
+  { name: 'sphere-perf-waves.js', content: jsPerfWaves },
   { name: 'session-role-filter.js', content: jsSessionRoleFilter },
   { name: 'social-metrics.js', content: jsSocialMetrics },
   { name: 'followers-modal.js', content: jsFollowersModal }, { name: 'radar-sphere.js', content: jsRadarSphere }, { name: 'metrics_hub.js', content: jsMetricsHub }, { name: 'social-graph.js', content: jsSocialGraph }, { name: 'people-search-share.js', content: jsPeopleSearchShare },
@@ -286,7 +295,8 @@ export function buildStandaloneSousaSphereHtml(
     }
   );
 
-  return bundled;
+  bundled = bundled.replace(/<script[^>]+(?:marketplace-usb-bridge|vitrine-soberana)\.js[^>]*><\/script>/gi, '');
+  return bundled.replace(/<\/body>/i, '<script data-perf-waves>' + jsPerfWaves + '<\/script></body>');
 }
 import jsRadarSphere from '../master/js/radar-sphere.js?raw'; import jsMetricsHub from '../master/js/metrics_hub.js?raw';
 import jsSocialGraph from '../master/js/social-graph.js?raw';
