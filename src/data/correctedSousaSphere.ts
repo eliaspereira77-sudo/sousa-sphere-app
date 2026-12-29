@@ -27,7 +27,7 @@ import cssUniversalShare from '../master/css/universal-share.css?raw';
 import cssMarketplaceAds from '../master/css/marketplace-ads.css?raw';
 import cssGuiaMetricas from '../master/css/guia-metricas.css?raw';
 import cssSphereUxShell from '../master/css/sphere-ux-shell.css?raw';
-import jsWolverineHealer from '../master/js/wolverine-healer.js?raw';
+import jsSphereScheduler from '../master/js/sphere-scheduler.js?raw';import jsWolverineHealer from '../master/js/wolverine-healer.js?raw';
 
 import jsKimiK3Bridge from '../master/js/kimi-k3-bridge.js?raw';
 import jsSousaDemandRouter from '../master/js/sousa-demand-router.js?raw';
