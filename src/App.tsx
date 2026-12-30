@@ -22,7 +22,7 @@ import {
 } from './data/correctedSousaSphere';
 import { LivePreviewFrame, type HostOutboundMessage } from './components/LivePreviewFrame';
 import { GlobalFileSearchBar } from './components/GlobalFileSearchBar';
-import { ErrorBoundary } from './components/ErrorBoundary';
+// ErrorBoundary: fonte unica na raiz (src/main.tsx); nao duplicar aqui.
 import { OfflineIndicator, PWAInstallModal } from './components/PWAInstallModal';
 import { SousaEmblem } from './components/SousaEmblem';
 import type { SelectedMapLocation } from './components/SousaMapsModal';
@@ -1621,8 +1621,8 @@ function AuditorApp() {
 
 export default function App() {
   return (
-    <ErrorBoundary>
+    <>
       <AuditorApp />
-    </ErrorBoundary>
+    </>
   );
 }
