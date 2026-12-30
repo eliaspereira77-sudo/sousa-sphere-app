@@ -1,12 +1,20 @@
 /* SOUSA Sphere — proteção anti-loop para carregamento de perfil (SSOT <= 350 linhas). */
 const CACHE_PREFIX = 'sousa_sphere_profile_';
 const DEFAULT_TIMEOUT_MS = 4500;
+const CACHE_TTL_MS = 30 * 60 * 1000;
 const inflightRequests = new Map<string, Promise<unknown>>();
 
 export function lerCachePerfil<T>(handle: string): T | null {
   try {
     const raw = localStorage.getItem(CACHE_PREFIX + handle);
-    return raw ? JSON.parse(raw) as T : null;
+    if (!raw) return null;
+    const entry = JSON.parse(raw) as T & { _cachedAt?: number };
+    const cachedAt = Number(entry?._cachedAt || 0);
+    if (!entry || typeof entry !== 'object' || !cachedAt || Date.now() - cachedAt > CACHE_TTL_MS) {
+      localStorage.removeItem(CACHE_PREFIX + handle);
+      return null;
+    }
+    return entry as T;
   } catch { return null; }
 }
 

@@ -8,9 +8,9 @@ import {
   serverTimestamp, setDoc, updateDoc, where,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import { OFFICIAL_PUBLIC_PROFILES, normalizeHandleSlug } from './followStore';
+import { OFFICIAL_PUBLIC_PROFILES, findPublicProfileByHandle, normalizeHandleSlug } from './followStore';
 export type NotificationType =
-  | 'follow' | 'comment' | 'like' | 'dislike' | 'mention' | 'share' | 'friend_request' | 'friend_accept';
+  | 'follow' | 'unfollow' | 'comment' | 'like' | 'dislike' | 'mention' | 'share' | 'friend_request' | 'friend_accept';
 export interface DiscoveryProfile {
   uid: string;
   displayName: string;
@@ -41,7 +41,7 @@ export interface SphereNotification {
 }
 const ONLINE_WINDOW_MS = 2 * 60 * 1000;
 const ANCHOR_HANDLE = 'eliaspereira77';
-const PLACEHOLDER_RE = /(^|[^a-z0-9])(demo|test(e)?|placeholder|fake|ficticio|exemplo)(?=$|[^a-z0-9])/;
+const PLACEHOLDER_RE = /(^|[^a-z0-9])(?:demo|test(?:e)?|placeholder|fake|ficticio|exemplo)(?=$|[^a-z0-9]|\d)/;
 function text(raw: unknown, max: number): string {
   return String(raw ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ')
     .trim().slice(0, max);
@@ -86,8 +86,8 @@ function toDiscovery(id: string, v: Record<string, unknown>): DiscoveryProfile {
   };
 }
 function isPlaceholder(p: DiscoveryProfile): boolean {
-  const haystack = [p.uid, p.handle, p.displayName, p.subtitle].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  return PLACEHOLDER_RE.test(haystack);
+  const raw = [p.uid, p.handle, p.displayName, p.subtitle].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return PLACEHOLDER_RE.test(raw.toLowerCase()) || /(^|[^a-z0-9])(?:demo|test(?:e)?)[A-Z]/.test(raw);
 }
 function cityKey(city: string): string {
   return text(city, 90).toLowerCase().normalize('NFD')
@@ -111,7 +111,6 @@ export function rankRecommendations(
   for (const p of candidates) {
     const slug = normalizeHandleSlug(p.handle);
     if (!p.uid || p.uid === opts.selfUid || isPlaceholder(p)) continue;
-    if (!(p.verified || p.official || slug === ANCHOR_HANDLE)) continue;
     if (following.has(p.uid) || following.has(slug)) continue;
     if (opts.selfHandle && slug === normalizeHandleSlug(opts.selfHandle)) continue; const selfSlug=normalizeHandleSlug(opts.selfHandle||''); if(selfSlug.length>=8&&(slug.startsWith(selfSlug)||selfSlug.startsWith(slug)))continue; const nt=cityKey(p.displayName).split(' ').filter(Boolean); const st=cityKey(opts.selfName||'').split(' ').filter(Boolean); if(st.length>=2&&nt.slice(0,2).join(' ')===st.slice(0,2).join(' '))continue;
     if (seen.has(slug) || seenUids.has(p.uid)) continue;
@@ -164,7 +163,10 @@ export async function fetchRadarRecommendations(opts: {
       console.error('[SOUSA Sphere] Radar: leitura de public_profiles falhou', error);
     }
   }
-  return rankRecommendations(Array.from(byHandle.values()), opts);
+  if (!byHandle.has(ANCHOR_HANDLE)) { const p = await findPublicProfileByHandle(ANCHOR_HANDLE).catch(() => null); byHandle.set(ANCHOR_HANDLE, p ? toDiscovery(p.id || p.uid, { uid: p.uid, displayName: p.displayName, handle: '@' + ANCHOR_HANDLE, photoURL: p.photoURL, subtitle: p.subtitle, official: true, verified: true }) : { uid: 'jHdrU5XqBNat8MivNO8XV8cZ5uH3', displayName: 'Elias Pereira de Sousa', handle: '@eliaspereira77', photoURL: '', subtitle: 'Fundador da SOUSA Sphere', city: '', interests: [], official: true, verified: true, online: false, lastSeenMs: 0, createdAtMs: 0, reason: 'Fundador da SOUSA Sphere' }); }
+  const ranked = rankRecommendations(Array.from(byHandle.values()), opts);
+  const anchor = byHandle.get(ANCHOR_HANDLE)!;
+  return [{ ...anchor, reason: 'Fundador da SOUSA Sphere' }, ...ranked.filter((p) => normalizeHandleSlug(p.handle) !== ANCHOR_HANDLE && p.uid !== anchor.uid)].slice(0, Math.max(1, opts.max ?? 12));
 }
 /* Presença: batimento leve no próprio perfil público (1 escrita/min).
    Só grava lastSeenAt; nenhum dado novo de localização. */
@@ -186,6 +188,7 @@ export function startPresenceHeartbeat(uid: string): () => void {
 }
 const NOTIFICATION_TEXT: Record<NotificationType, string> = {
   follow: 'começou a seguir você',
+  unfollow: 'deixou de seguir você',
   comment: 'comentou na sua publicação',
   like: 'curtiu sua publicação',
   dislike: 'não curtiu sua publicação',
