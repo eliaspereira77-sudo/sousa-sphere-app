@@ -41,7 +41,7 @@ export interface SphereNotification {
 }
 const ONLINE_WINDOW_MS = 2 * 60 * 1000;
 const ANCHOR_HANDLE = 'eliaspereira77';
-const PLACEHOLDER_RE = /(^|[^a-z0-9])(?:demo|test(?:e)?|placeholder|fake|ficticio|exemplo)(?=$|[^a-z0-9]|\d)/;
+const PLACEHOLDER_RE = /(^|[^a-z0-9])(?:demouser|testuser|testeusuario|demo|test(?:e)?|placeholder|fake|ficticio|exemplo|sample)(?=$|[^a-z0-9]|\d)/;
 function text(raw: unknown, max: number): string {
   return String(raw ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ')
     .trim().slice(0, max);
@@ -87,7 +87,7 @@ function toDiscovery(id: string, v: Record<string, unknown>): DiscoveryProfile {
 }
 function isPlaceholder(p: DiscoveryProfile): boolean {
   const raw = [p.uid, p.handle, p.displayName, p.subtitle].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  return PLACEHOLDER_RE.test(raw.toLowerCase()) || /(^|[^a-z0-9])(?:demo|test(?:e)?)[A-Z]/.test(raw);
+  return PLACEHOLDER_RE.test(raw.toLowerCase()) || /(^|[^a-zA-Z0-9])(?:[Dd]emo|[Tt]este?|[Ff]ake|[Pp]laceholder|[Ee]xemplo|[Ff]icticio|[Ss]ample)[A-Z]/.test(raw);
 }
 function cityKey(city: string): string {
   return text(city, 90).toLowerCase().normalize('NFD')
@@ -166,7 +166,7 @@ export async function fetchRadarRecommendations(opts: {
   if (!byHandle.has(ANCHOR_HANDLE)) { const p = await findPublicProfileByHandle(ANCHOR_HANDLE).catch(() => null); byHandle.set(ANCHOR_HANDLE, p ? toDiscovery(p.id || p.uid, { uid: p.uid, displayName: p.displayName, handle: '@' + ANCHOR_HANDLE, photoURL: p.photoURL, subtitle: p.subtitle, official: true, verified: true }) : { uid: 'jHdrU5XqBNat8MivNO8XV8cZ5uH3', displayName: 'Elias Pereira de Sousa', handle: '@eliaspereira77', photoURL: '', subtitle: 'Fundador da SOUSA Sphere', city: '', interests: [], official: true, verified: true, online: false, lastSeenMs: 0, createdAtMs: 0, reason: 'Fundador da SOUSA Sphere' }); }
   const ranked = rankRecommendations(Array.from(byHandle.values()), opts);
   const anchor = byHandle.get(ANCHOR_HANDLE)!;
-  return [{ ...anchor, reason: 'Fundador da SOUSA Sphere' }, ...ranked.filter((p) => normalizeHandleSlug(p.handle) !== ANCHOR_HANDLE && p.uid !== anchor.uid)].slice(0, Math.max(1, opts.max ?? 12));
+  const anchorEligible = opts.selfUid !== anchor.uid && normalizeHandleSlug(opts.selfHandle || '') !== ANCHOR_HANDLE && !(opts.followingIds ?? []).some((id) => String(id) === anchor.uid || normalizeHandleSlug(id) === ANCHOR_HANDLE); return (anchorEligible ? [{ ...anchor, reason: 'Fundador da SOUSA Sphere' }, ...ranked.filter((p) => normalizeHandleSlug(p.handle) !== ANCHOR_HANDLE && p.uid !== anchor.uid)] : ranked).slice(0, Math.max(1, opts.max ?? 12));
 }
 /* Presença: batimento leve no próprio perfil público (1 escrita/min).
    Só grava lastSeenAt; nenhum dado novo de localização. */
@@ -207,7 +207,7 @@ export async function sendInteractionNotification(opts: {
 }): Promise<void> {
   if (!db || !opts.targetUid || !opts.actorUid) return;
   if (opts.targetUid === opts.actorUid) return;
-  const id = opts.type + '_' + opts.actorUid + '_'
+  const id = opts.type + '_' + opts.actorUid + '_' + (opts.type === 'unfollow' ? Date.now() + '_' : '')
     + (opts.postId ? opts.postId.slice(0, 40) : 'geral');
   await setDoc(doc(db, 'users', opts.targetUid, 'notifications', id), {
     type: opts.type,
