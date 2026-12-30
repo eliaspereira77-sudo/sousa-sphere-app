@@ -236,7 +236,7 @@
     }
   }
 
-  function renderSmartNotificationsPopover() {
+  /* ErrorBoundary das notificacoes: erro aqui nao derruba a Sphere; mostra fallback no popover. */ function renderSmartNotificationsPopover() { try { return renderSmartNotificationsPopoverInner(); } catch (e) { console.error('[notificacoes] fallback', e); var l = document.getElementById('notifPopoverList'); if (l) l.innerHTML = '<div style="padding:16px;color:#64748b;font-size:13px;">Nao foi possivel carregar as notificacoes. Feche e tente novamente.</div>'; } } function renderSmartNotificationsPopoverInner() {
     var api = getApi(), popList = document.getElementById("notifPopoverList");
     if (!api || !popList) return;
     clearNode(popList);
