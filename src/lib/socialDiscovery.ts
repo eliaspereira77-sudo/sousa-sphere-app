@@ -9,10 +9,8 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { OFFICIAL_PUBLIC_PROFILES, normalizeHandleSlug } from './followStore';
-
 export type NotificationType =
   | 'follow' | 'comment' | 'like' | 'dislike' | 'mention' | 'share' | 'friend_request' | 'friend_accept';
-
 export interface DiscoveryProfile {
   uid: string;
   displayName: string;
@@ -22,12 +20,12 @@ export interface DiscoveryProfile {
   city: string;
   interests: string[];
   official: boolean;
+  verified?: boolean;
   online: boolean;
   lastSeenMs: number;
   createdAtMs: number;
   reason: string;
 }
-
 export interface SphereNotification {
   id: string;
   type: NotificationType;
@@ -41,31 +39,25 @@ export interface SphereNotification {
   createdAtMs: number;
   message: string;
 }
-
 const ONLINE_WINDOW_MS = 2 * 60 * 1000;
 const ANCHOR_HANDLE = 'eliaspereira77';
-
+const PLACEHOLDER_RE = /(^|[^a-z0-9])(demo|test(e)?|placeholder|fake|ficticio|exemplo)(?=$|[^a-z0-9])/;
 function text(raw: unknown, max: number): string {
   return String(raw ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ')
     .trim().slice(0, max);
 }
-
 function toMs(raw: unknown): number {
   const v = raw as { toMillis?: () => number } | number | undefined;
   if (typeof v === 'number') return v;
   return v && typeof v.toMillis === 'function' ? v.toMillis() : 0;
 }
-
 export function isOnline(lastSeenMs: number, nowMs = Date.now()): boolean {
   return lastSeenMs > 0 && nowMs - lastSeenMs <= ONLINE_WINDOW_MS;
 }
 
-
 // Presenca no doc slug do perfil publico (quem le e o Radar): online estando dentro.
 let __slugBeatAt=0;const __slugBeat=()=>{const a:any=(window as any).__sousaActor;if(!db||!a?.uid)return;const __now=Date.now();if(__now-__slugBeatAt<15000)return;__slugBeatAt=__now;const h=normalizeHandleSlug(a.handle||String(a.email||'').split('@')[0]||'');if(h)setDoc(doc(db,'public_profiles',h),{uid:a.uid,lastSeenAt:serverTimestamp(),online:true},{merge:true}).catch(()=>{});};__slugBeat();setInterval(__slugBeat,2000);
-
 import './socialGraph';
-
 if (typeof window !== 'undefined') window.addEventListener('message', async (ev) => { const d:any=ev.data||{}; const a:any=(window as any).__sousaActor; const p:any=d.payload||d; const reply=(m:any)=>((ev.source as any)?.postMessage(m, window.location.origin), document.querySelectorAll('iframe').forEach((f: any) => f.contentWindow?.postMessage(m, window.location.origin)));
  if(d.type==='radar-request'){const profiles=await fetchRadarRecommendations({selfUid:a?.uid||'',selfName:a?.name||a?.displayName||'',selfHandle:a?.handle||(()=>{try{for(let i=0;i<localStorage.length;i++){const v=localStorage.getItem(localStorage.key(i)||'')||'';if(a?.uid&&v.includes(a.uid)){const m=v.match(/"handle"\s*:\s*"(@?[A-Za-z0-9._-]+)"/);if(m)return m[1];}}return '';}catch{return '';}})(),city:p.city,interests:p.interests,followingIds:p.followingIds||[]}).catch(()=>[]); if(db&&a?.uid&&profiles[0]&&normalizeHandleSlug(profiles[0].handle)===ANCHOR_HANDLE&&normalizeHandleSlug(a.handle||'')!==ANCHOR_HANDLE)setDoc(doc(db,'public_profiles',ANCHOR_HANDLE,'profileViews','radar_'+a.uid),{viewerUid:a.uid,source:'radar-recommendation',position:1,lastSeenAt:serverTimestamp()},{merge:true}).catch(()=>{}); reply({type:'radar-results',profiles});}
  if(d.type==='notifications-read'&&a) await markNotificationsRead(a.uid,p.ids||[]).catch(()=>{});
@@ -86,18 +78,21 @@ function toDiscovery(id: string, v: Record<string, unknown>): DiscoveryProfile {
       ? v.interests.map((i) => text(i, 40).toLowerCase()).filter(Boolean).slice(0, 12)
       : [],
     official: v.official === true || normalizeHandleSlug(handle) === ANCHOR_HANDLE,
+    verified: v.verified === true || v.isVerified === true || v.official === true || normalizeHandleSlug(handle) === ANCHOR_HANDLE,
     online: isOnline(lastSeenMs),
     lastSeenMs,
     createdAtMs: toMs(v.createdAt),
     reason: '',
   };
 }
-
+function isPlaceholder(p: DiscoveryProfile): boolean {
+  const haystack = [p.uid, p.handle, p.displayName, p.subtitle].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return PLACEHOLDER_RE.test(haystack);
+}
 function cityKey(city: string): string {
   return text(city, 90).toLowerCase().normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '').split(/[-,/]/)[0].trim();
 }
-
 /* Ranking puro e testável do Radar Sphere.
    Ordem: âncora oficial > mesma cidade > interesse comum > online >
    recém-criado/ativo. Quem já segue e o próprio usuário saem da lista.
@@ -107,18 +102,20 @@ export function rankRecommendations(
   opts: { selfUid: string; selfHandle?: string; selfName?: string; city?: string;
           interests?: string[]; followingIds?: string[]; max?: number },
 ): DiscoveryProfile[] {
-  const following = new Set(opts.followingIds ?? []);
+  const following = new Set((opts.followingIds ?? []).flatMap((id) => [String(id), normalizeHandleSlug(id)]));
   const myCity = cityKey(opts.city ?? '');
   const myInterests = new Set((opts.interests ?? []).map((i) => i.toLowerCase()));
   const seen = new Set<string>();
+  const seenUids = new Set<string>();
   const scored: Array<{ p: DiscoveryProfile; score: number }> = [];
   for (const p of candidates) {
     const slug = normalizeHandleSlug(p.handle);
-    if (!p.uid || p.uid === opts.selfUid) continue;
+    if (!p.uid || p.uid === opts.selfUid || isPlaceholder(p)) continue;
+    if (!(p.verified || p.official || slug === ANCHOR_HANDLE)) continue;
+    if (following.has(p.uid) || following.has(slug)) continue;
     if (opts.selfHandle && slug === normalizeHandleSlug(opts.selfHandle)) continue; const selfSlug=normalizeHandleSlug(opts.selfHandle||''); if(selfSlug.length>=8&&(slug.startsWith(selfSlug)||selfSlug.startsWith(slug)))continue; const nt=cityKey(p.displayName).split(' ').filter(Boolean); const st=cityKey(opts.selfName||'').split(' ').filter(Boolean); if(st.length>=2&&nt.slice(0,2).join(' ')===st.slice(0,2).join(' '))continue;
-    /* quem ja segue permanece (toggle Seguir/Deixar no card); so o proprio sai */ void following;
-    if (seen.has(slug)) continue;
-    seen.add(slug);
+    if (seen.has(slug) || seenUids.has(p.uid)) continue;
+    seen.add(slug); seenUids.add(p.uid);
     let score = 0;
     let reason = 'Membro ativo da SOUSA Sphere';
     if (slug === ANCHOR_HANDLE) { score += 100000; reason = 'Fundador da SOUSA Sphere'; }
@@ -139,7 +136,6 @@ export function rankRecommendations(
     || b.p.lastSeenMs - a.p.lastSeenMs || b.p.createdAtMs - a.p.createdAtMs);
   return scored.slice(0, opts.max ?? 12).map((s) => s.p);
 }
-
 /* Busca a base compartilhada na nuvem (public_profiles) e monta o Radar.
    Sem termo de busca: é descoberta, não pesquisa. */
 export async function fetchRadarRecommendations(opts: {
@@ -151,7 +147,7 @@ export async function fetchRadarRecommendations(opts: {
     byHandle.set(normalizeHandleSlug(o.handle), {
       uid: o.uid, displayName: o.displayName, handle: o.handle,
       photoURL: o.photoURL, subtitle: o.subtitle, city: '',
-      interests: [], official: true, online: false, lastSeenMs: 0,
+      interests: [], official: true, verified: true, online: false, lastSeenMs: 0,
       createdAtMs: 0, reason: '',
     });
   }
@@ -170,7 +166,6 @@ export async function fetchRadarRecommendations(opts: {
   }
   return rankRecommendations(Array.from(byHandle.values()), opts);
 }
-
 /* Presença: batimento leve no próprio perfil público (1 escrita/min).
    Só grava lastSeenAt; nenhum dado novo de localização. */
 export function startPresenceHeartbeat(uid: string): () => void {
@@ -189,7 +184,6 @@ export function startPresenceHeartbeat(uid: string): () => void {
     document.removeEventListener('visibilitychange', onHide);
   };
 }
-
 const NOTIFICATION_TEXT: Record<NotificationType, string> = {
   follow: 'começou a seguir você',
   comment: 'comentou na sua publicação',
@@ -197,8 +191,9 @@ const NOTIFICATION_TEXT: Record<NotificationType, string> = {
   dislike: 'não curtiu sua publicação',
   mention: 'mencionou você',
   share: 'compartilhou sua publicação',
+  friend_request: 'enviou uma solicitação de amizade',
+  friend_accept: 'aceitou seu convite para a SOUSA Sphere',
 };
-
 /* Notificação genérica para o dono do conteúdo (comentário, curtida,
    não curtida, menção, compartilhamento). Seguidor continua no
    syncFollowNotification existente; aqui o id é único por ação. */
@@ -224,7 +219,6 @@ export async function sendInteractionNotification(opts: {
     createdAt: serverTimestamp(),
   });
 }
-
 /* Sininho/banner: todas as interações, não só seguidor. */
 export function subscribeNotifications(
   uid: string, cb: (items: SphereNotification[]) => void,
@@ -251,14 +245,12 @@ export function subscribeNotifications(
     cb(items);
   }, (error) => console.error('[SOUSA Sphere] notificações falharam', error));
 }
-
 export async function markNotificationsRead(uid: string, ids: string[]): Promise<void> {
   if (!db || !uid || !ids.length) return;
   await Promise.all(ids.slice(0, 50).map((id) =>
     updateDoc(doc(db, 'users', uid, 'notifications', id), { read: true })
       .catch(() => {})));
 }
-
 /* Contatos sincronizados: grava na nuvem só o vínculo autorizado
    (plataforma, nome/@, consentimento). Telefone cru NUNCA sobe (LGPD);
    quem já tem conta recebe Seguir, quem não tem recebe convite. */
@@ -266,7 +258,6 @@ export interface SyncedContact {
   platform: string; label: string; handle: string;
   sphereUid: string; invited: boolean;
 }
-
 export async function syncContactsToCloud(
   uid: string, contacts: SyncedContact[], consentAtIso: string,
 ): Promise<number> {
@@ -294,7 +285,6 @@ export async function syncContactsToCloud(
   }
   return saved;
 }
-
 /* Contatos que já estão na Sphere: casa pelo @ público, sem telefone. */
 export async function matchContactsOnSphere(
   handles: string[],
@@ -315,15 +305,43 @@ export async function matchContactsOnSphere(
   }
   return found;
 }
-
 export function buildInviteLink(inviterHandle: string): string {
   const slug = normalizeHandleSlug(inviterHandle) || ANCHOR_HANDLE;
   return window.location.origin + window.location.pathname
     + '?u=' + encodeURIComponent(slug);
 }
-
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
-if (typeof window !== 'undefined') { let stop: any = null; onAuthStateChanged(getAuth(), (u) => { stop?.(); if (!u) { (window as any).__sousaActor = null; return; } const prev:any=(window as any).__sousaActor||{}; (window as any).__sousaActor={uid:u.uid,displayName:prev.displayName||u.displayName||'Usuário SOUSA',handle:prev.handle||('@'+(u.email||'sousa').split('@')[0]),photoURL:prev.photoURL||u.photoURL||''}; stop=startPresenceHeartbeat(u.uid); if (db) { getDocs(query(collection(db, 'public_profiles'), where('uid', '==', u.uid), limit(1))).then((snap) => { const d: any = snap.docs[0]?.data(); const cur: any = (window as any).__sousaActor; if (d?.handle && cur?.uid === u.uid) cur.handle = '@' + String(d.handle).replace(/^@/, '').toLowerCase(); }).catch(() => {}); } }); }
-
-// Cadastro pelo link ?u=: quem convidou recebe notificacao e ve o novo membro.
-setInterval(async()=>{const a:any=(window as any).__sousaActor;const inv=normalizeHandleSlug(new URLSearchParams(location.search).get('u')||'');if(!a?.uid||!inv||inv===normalizeHandleSlug(a.handle||''))return;const k='sousa-invite-notified-'+a.uid+'-'+inv;if(localStorage.getItem(k))return;const ok=await sendInteractionNotification(a,inv,'follow','Entrou pelo seu convite na SOUSA Sphere').catch(()=>false);if(ok)localStorage.setItem(k,'1');},5000);
+async function notifyInviteAccepted(actor: any, inviterSlug: string): Promise<boolean> {
+  if (!db) return false;
+  const snap = await getDocs(query(collection(db, 'public_profiles'), where('handle', '==', '@' + inviterSlug), limit(1)));
+  const targetUid = String(snap.docs[0]?.data().uid || '');
+  if (!targetUid || targetUid === actor.uid) return false;
+  await sendInteractionNotification({ targetUid, type: 'friend_accept', actorUid: actor.uid, actorName: actor.displayName || 'Membro SOUSA', actorHandle: actor.handle || '', excerpt: 'Entrou pelo seu convite na SOUSA Sphere' });
+  return true;
+}
+if (typeof window !== 'undefined') {
+  let stopPresence: (() => void) | null = null, stopNotifications: (() => void) | null = null;
+  onAuthStateChanged(getAuth(), (u) => {
+    stopPresence?.(); stopNotifications?.();
+    if (!u) { (window as any).__sousaActor = null; return; }
+    const prev: any = (window as any).__sousaActor || {};
+    (window as any).__sousaActor = { uid: u.uid, displayName: prev.displayName || u.displayName || 'Usuário SOUSA', handle: prev.handle || ('@' + (u.email || 'sousa').split('@')[0]), photoURL: prev.photoURL || u.photoURL || '' };
+    stopPresence = startPresenceHeartbeat(u.uid);
+    stopNotifications = subscribeNotifications(u.uid, (items) => {
+      const payload = { uid: u.uid, items };
+      window.dispatchEvent(new CustomEvent('sousa:notifications-updated', { detail: payload }));
+      document.querySelectorAll('iframe').forEach((f: any) => f.contentWindow?.postMessage({ type: 'notifications-updated', payload }, window.location.origin));
+    });
+    if (db) getDocs(query(collection(db, 'public_profiles'), where('uid', '==', u.uid), limit(1))).then((snap) => {
+      const d: any = snap.docs[0]?.data(), cur: any = (window as any).__sousaActor;
+      if (d?.handle && cur?.uid === u.uid) cur.handle = '@' + String(d.handle).replace(/^@/, '').toLowerCase();
+    }).catch(() => {});
+  });
+}
+setInterval(async () => {
+  const a: any = (window as any).__sousaActor, inv = normalizeHandleSlug(new URLSearchParams(location.search).get('u') || '');
+  if (!a?.uid || !inv || inv === normalizeHandleSlug(a.handle || '')) return;
+  const key = 'sousa-invite-notified-' + a.uid + '-' + inv;
+  if (localStorage.getItem(key)) return;
+  if (await notifyInviteAccepted(a, inv).catch(() => false)) localStorage.setItem(key, '1');
+}, 5000);

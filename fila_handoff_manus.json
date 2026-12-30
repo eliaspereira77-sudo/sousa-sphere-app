@@ -2,9 +2,22 @@
   "origem": "MANUS",
   "destino": "SOUSA_2_0",
   "frente_atual": "eliaspereira77-sudo/sousa-sphere-app",
-  "tarefa": "Radar Sphere: preservar Perfil #1 e ocultar placeholders",
-  "status": "OK",
-  "arquivo_alterado": "src/master/js/radar-sphere.js",
-  "resumo": "Perfil eliaspereira77 fica no topo e isento do filtro de seguindo; perfis sinalizados como teste/fictícios são filtrados.",
+  "tarefa": "Seguidores/meta 5.000, notificações realtime, recomendações verificadas e perfil sem loop",
+  "status": "RESOLVIDO_E_TRAVADO",
+  "arquivos_alterados": [
+    "fila_handoff_manus.json",
+    "src/lib/followStore.ts",
+    "src/lib/profileLoaderGuard.ts",
+    "src/lib/socialDiscovery.ts",
+    "src/master/js/social-metrics.js"
+  ],
+  "prova_teste": "PASSOU: simulação direta 3/4997, seguir +1/notificação/unfollow -1 sem duplicidade, limiar 5000/PAGINA, filtros do Radar, hooks onSnapshot e guard; node --check e git diff --check passaram. Sem teste contra Firestore real.",
+  "trava_sha256_codigo": {
+    "src/lib/followStore.ts": "3d2beec2c04913fd572631bc9822df2526536783bbe9da08c95eb9968fe4f1d4",
+    "src/lib/profileLoaderGuard.ts": "386660b44f6691289421cd4acec86f089d467f51ad3375f7361cf1ce401745bb",
+    "src/lib/socialDiscovery.ts": "ecd13f98c615eb6ef3f65df72400729934f58ba569b9cbc07bd2c0b7f4e34cc1",
+    "src/master/js/social-metrics.js": "8d3b3f1cfcc95ddc9816d77080c71ace3a038c372d14e4cbcff225f53c375bc6"
+  },
+  "confirmacao_zero_toque_ads_portabilis": true,
   "lei_ssot_max_linhas": 350
 }

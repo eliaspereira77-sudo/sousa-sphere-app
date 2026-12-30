@@ -39,9 +39,9 @@
   function ensureStateMetrics(api) {
     if (!api || !api.state) return;
     var st = api.state, u = st.activeUser || {};
-    u.followersCount = 0;
-    u.followingCount = 0;
-    u.profileViews = 0;
+    if (typeof u.followersCount !== "number" || !Number.isFinite(u.followersCount)) u.followersCount = Math.max(0, Number(u.followersCount) || 0);
+    if (typeof u.followingCount !== "number" || !Number.isFinite(u.followingCount)) u.followingCount = Math.max(0, Number(u.followingCount) || 0);
+    if (typeof u.profileViews !== "number" || !Number.isFinite(u.profileViews)) u.profileViews = Math.max(0, Number(u.profileViews) || 0);
     st.heroViews = 0; st.heroReach = 0; st.heroShares = 0; st.heroSaves = 0; st.heroDislikes = 0;
     if (typeof st.heroReach !== "number") st.heroReach = 0;
     if (typeof st.heroShares !== "number") st.heroShares = 0;
@@ -225,7 +225,7 @@
 
     var grid = mk("div", "sc-metrics-grid");
     [
-      { l: "Seguidores", v: fmtNum(agg.followers), h: "Meta Página: 5.000", g: true },
+      { l: "Seguidores", v: fmtNum(agg.followers), h: agg.followers >= MIN_FOLLOWERS_FOR_PAGE || (api.state.activeUser || {}).pageStatus === "PAGINA" ? "PAGINA · Selo/status ativo" : "Meta Página: 5.000", g: true },
       { l: "Seguindo", v: fmtNum(agg.following), h: "Conexões seguidas" },
       { l: "Visualizações (Impressões)", v: fmtNum(agg.totalViews), h: "Visitas no perfil: " + fmtNum(agg.profileViews) },
       { l: "Alcance Total", v: fmtNum(agg.totalReach), h: "Contas únicas alcançadas" },
@@ -244,6 +244,7 @@
 
     var pctGoal = Math.min(100, (agg.followers / MIN_FOLLOWERS_FOR_PAGE) * 100);
     var rem = Math.max(0, MIN_FOLLOWERS_FOR_PAGE - agg.followers);
+    var isPage = agg.followers >= MIN_FOLLOWERS_FOR_PAGE || (api.state.activeUser || {}).pageStatus === "PAGINA" || (api.state.activeUser || {}).accountKind === "page";
     var goal = mk("div", "sc-metrics-goal-box");
     var gHead = mk("div", "sc-metrics-goal-head");
     gHead.appendChild(mk("span", "", "Elegibilidade para Página Comercial (5.000 seguidores)"));
@@ -253,8 +254,8 @@
     fill.style.width = pctGoal.toFixed(1) + "%";
     track.appendChild(fill);
     goal.appendChild(gHead); goal.appendChild(track);
-    goal.appendChild(mk("div", "sc-metrics-goal-sub", rem === 0
-      ? "Meta atingida! Você já pode converter seu perfil pessoal em Página Comercial."
+    goal.appendChild(mk("div", "sc-metrics-goal-sub", isPage
+      ? "PAGINA · Selo/status ativo. Meta de 5.000 seguidores atingida."
       : "Faltam " + fmtNum(rem) + " seguidores para liberar a conversão para Página Comercial."));
     wrap.appendChild(goal);
 
