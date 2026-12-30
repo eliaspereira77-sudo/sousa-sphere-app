@@ -1,0 +1,10 @@
+{
+  "origem": "MANUS",
+  "destino": "SOUSA_2_0",
+  "frente_atual": "eliaspereira77-sudo/sousa-sphere-app",
+  "tarefa": "Radar Sphere: preservar Perfil #1 e ocultar placeholders",
+  "status": "OK",
+  "arquivo_alterado": "src/master/js/radar-sphere.js",
+  "resumo": "Perfil eliaspereira77 fica no topo e isento do filtro de seguindo; perfis sinalizados como teste/fictícios são filtrados.",
+  "lei_ssot_max_linhas": 350
+}

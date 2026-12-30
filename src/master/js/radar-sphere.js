@@ -8,8 +8,9 @@
   "use strict";
 
   var STORE_KEY = "sousa_sphere_social_connections_v1";
-  var FALLBACK = []; /* zero ficticio: fallback = outros reais do host/Firestore */
-  var answered = false; /* Perfil #1 visivel a todos exceto ele */
+  var OWNER_HANDLE = "eliaspereira77";
+  var FALLBACK = []; /* Não inserir perfis sintéticos como fallback. */
+  var answered = false;
 
   function mk(tag, css, txt) {
     var n = document.createElement(tag);
@@ -33,6 +34,21 @@
   function slug(v) {
     return String(v || "").trim().replace(/^@+/, "").toLowerCase()
       .replace(/[^a-z0-9._-]/g, "");
+  }
+  function isOwnerProfile(p) {
+    return p && (slug(p.handle) === OWNER_HANDLE || slug(p.uid) === OWNER_HANDLE);
+  }
+  function isPlaceholder(p) {
+    if (!p || typeof p !== "object") return true;
+    if (p.isTest || p.testProfile || p.isPlaceholder || p.placeholder ||
+        p.isMock || p.mock || p.fictitious) return true;
+    var marker = /(^|[._\s-])(test|teste|mock|fake|ficticio|ficticia|placeholder|demo|sample)([._\s-]|$)/i;
+    return [p.uid, p.handle, p.displayName, p.name, p.subtitle].some(function (v) {
+      return marker.test(String(v || ""));
+    });
+  }
+  function ownerFirst(a, b) {
+    return Number(isOwnerProfile(b)) - Number(isOwnerProfile(a));
   }
   function profileUrl(handle) {
     var base = window.location.origin + window.location.pathname;
@@ -144,11 +160,13 @@
     if (!host) return;
     var following = followingMap();
     var visible = (profiles || []).filter(function (p) {
-      return p && p.uid && !following[p.uid];
-    });
+      return p && p.uid && (isOwnerProfile(p) ||
+        (!isPlaceholder(p) && !following[p.uid]));
+    }).sort(ownerFirst);
     if (!visible.length) visible = FALLBACK.filter(function (p) {
-      return !following[p.uid];
-    });
+      return p && p.uid && (isOwnerProfile(p) ||
+        (!isPlaceholder(p) && !following[p.uid]));
+    }).sort(ownerFirst);
     while (host.firstChild) host.removeChild(host.firstChild);
     if (!visible.length) { host.style.display = "none"; return; }
     host.style.display = "";
