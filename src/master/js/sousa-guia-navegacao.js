@@ -303,10 +303,10 @@
     });
   }
 
-  function initGuia() {
+  /* Fonte unica: GUIDE_ROUTES define rotas; contador do feed vem do DOM real, sem placeholder. */   function sincronizarNavegacao() {     var porView = {}; GUIDE_ROUTES.forEach(function (r) { porView[r.view] = r; });     document.querySelectorAll('[data-nav]').forEach(function (el) {       var r = porView[el.getAttribute('data-nav')]; if (r) el.setAttribute('data-rota', r.rota);     });     var total = document.querySelectorAll('#feed .post-card, #feed [data-post-id]').length;     document.querySelectorAll('[data-feed-counter]').forEach(function (el) {       el.textContent = total ? String(total) : ''; el.hidden = !total;     });     window.SousaSphereNav = { rotas: GUIDE_ROUTES, feedTotal: total, sincronizar: sincronizarNavegacao };   }   function initGuia() {
     ensureRequiredDomAliases();
     renderFounderCardInFeed();
-    injectDrawerGuideButtons();
+    injectDrawerGuideButtons(); sincronizarNavegacao();
     window.addEventListener("message", function (ev) {
       var d = ev && ev.data;
       if (!d || d.source !== "sousa-sphere-host") return;
