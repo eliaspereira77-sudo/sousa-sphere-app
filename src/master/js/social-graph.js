@@ -2,9 +2,9 @@
 (function () {
   var q = new URLSearchParams(location.search);
   try { q = new URLSearchParams(window.parent.location.search); } catch (e) {}
-  var handle = /^[A-Za-z0-9_.-]{1,64}$/.test(q.get('u') || '') ? q.get('u') : 'eliaspereira77';
-  function send(m) { m.payload = { handle: handle }; window.parent.postMessage(m, window.location.origin); }
-  function bar() {
+  var viewedHandle = /^[A-Za-z0-9_.-]{1,64}$/.test(q.get('u') || '') ? q.get('u') : null; var currentUser = null; var handle = viewedHandle;
+  function send(m) { m.payload = { handle: viewedHandle, viewedHandle: viewedHandle, currentUser: currentUser }; window.parent.postMessage(m, window.location.origin); }
+  function bar() { if (!viewedHandle) return;
     if (!document.body || document.getElementById('sousa-social-graph')) return;
     var el = document.createElement('div');
     el.id = 'sousa-social-graph';
@@ -24,7 +24,7 @@
   window.addEventListener('message', function (ev) { if (ev.source !== window.parent || ev.origin !== window.location.origin) return;
     var d = ev.data || {};
     if (d.type === 'profile-metrics-result' && d.metrics) {
-      var m = d.metrics, el = document.getElementById('ssg-metrics'); try { Object.keys(sessionStorage).filter(function (k) { return k.indexOf('sousa:metrics:') === 0 && k !== 'sousa:metrics:' + handle; }).forEach(function (k) { sessionStorage.removeItem(k); }); sessionStorage.setItem('sousa:metrics:' + handle, JSON.stringify(m)); } catch (e) {} window.__sousaFollowers=m.followers; window.__sousaMetrics = m;
+      var m = d.metrics, el = document.getElementById('ssg-metrics'); try { Object.keys(sessionStorage).filter(function (k) { return k.indexOf('sousa:metrics:') === 0 && k !== 'sousa:metrics:' + (m.id || m.uid || viewedHandle); }).forEach(function (k) { sessionStorage.removeItem(k); }); sessionStorage.setItem('sousa:metrics:' + (m.id || m.uid || viewedHandle), JSON.stringify(m)); } catch (e) {} window.__sousaFollowers=m.followers; window.__sousaMetrics = m;
       if (el) { var f=function(v){return typeof v==='number'?v:'…'}; var meta=typeof m.followers==='number'?' · '+m.followers+'/5.000 · faltam '+Math.max(0,5000-m.followers).toLocaleString('pt-BR'):''; el.textContent='Seguidores '+f(m.followers)+' · Seguindo '+f(m.following)+' · Amigos '+f(m.friends)+' · Visualizacoes '+f(m.views)+meta; var bar=document.getElementById('ssg-social-graph'); if(bar){bar.dataset.handle=d.handle||''; bar.querySelectorAll('#ssg-follow,#ssg-friend').forEach(function(x){x.style.display=d.self?'none':''});} }
     }
     if (d.type === 'friend-request-result' || d.type === 'follow-result') {
