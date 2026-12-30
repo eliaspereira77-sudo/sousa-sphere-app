@@ -1,7 +1,7 @@
 /* SOUSA Sphere — proteção anti-loop para carregamento de perfil (SSOT <= 350 linhas). */
 const CACHE_PREFIX = 'sousa_sphere_profile_';
 const DEFAULT_TIMEOUT_MS = 4500;
-const CACHE_TTL_MS = 30 * 60 * 1000;
+export const CACHE_TTL_MS = 30 * 60 * 1000; // TTL30: 30 minutos
 const inflightRequests = new Map<string, Promise<unknown>>();
 
 export function lerCachePerfil<T>(handle: string): T | null {
@@ -10,7 +10,7 @@ export function lerCachePerfil<T>(handle: string): T | null {
     if (!raw) return null;
     const entry = JSON.parse(raw) as T & { _cachedAt?: number };
     const cachedAt = Number(entry?._cachedAt || 0);
-    if (!entry || typeof entry !== 'object' || !cachedAt || Date.now() - cachedAt > CACHE_TTL_MS) {
+    const ageMs = Date.now() - cachedAt; if (!entry || typeof entry !== 'object' || Array.isArray(entry) || !Number.isFinite(cachedAt) || ageMs < 0 || ageMs > CACHE_TTL_MS) {
       localStorage.removeItem(CACHE_PREFIX + handle);
       return null;
     }
@@ -19,7 +19,7 @@ export function lerCachePerfil<T>(handle: string): T | null {
 }
 
 export function salvarCachePerfil<T>(handle: string, dados: T): void {
-  try { localStorage.setItem(CACHE_PREFIX + handle, JSON.stringify({ ...dados as object, _cachedAt: Date.now() })); }
+  if (!dados || typeof dados !== 'object' || Array.isArray(dados)) return; try { localStorage.setItem(CACHE_PREFIX + handle, JSON.stringify({ ...dados as object, _cachedAt: Date.now() })); }
   catch { /* Cache é best effort; storage cheio/bloqueado não impede o perfil. */ }
 }
 
