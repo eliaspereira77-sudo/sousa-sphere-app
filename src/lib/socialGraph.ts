@@ -40,14 +40,14 @@ export async function profileMetrics(handleOrUid: string) {
   const count = async (path: string[], type?: string) => {
     try {
       const col = collection(db!, ...(path as [string, ...string[]]));
-      const snap = await getDocs(type ? query(col, where('ownerId', '==', uid)) : col);
+      const snap = await __timeout(getDocs(type ? query(col, where('ownerId', '==', uid)) : col), 2500);
       return type ? snap.docs.filter((d) => d.data().relation === type).length : snap.size;
     } catch { return null; }
   };
   const [followers, following, friends, views, recommendationViews] = await Promise.all([
-    count(['users', uid, 'socialConnections'], 'follower'),
-    count(['users', uid, 'socialConnections'], 'following'),
-    count(['users', uid, 'friends']),
+    count(['socialConnections'], 'follower'),
+    count(['socialConnections'], 'following'),
+    count(['socialConnections'], 'friend'),
     count(['public_profiles', s, 'profileViews']), (async()=>{try{return (await getDocs(query(collection(db!,'public_profiles',s,'profileViews'),where('source','==','radar-recommendation')))).size}catch{return null}})(),
   ]);
   const pub: any = { ...((await getDoc(doc(db, 'public_profiles', s)).catch(() => null))?.data() || {}), ...((await getDoc(doc(db, 'public_profiles', uid)).catch(() => null))?.data() || {}) }; const num = (...ks: string[]) => { for (const k of ks) { const v = Number(pub[k]); if (pub[k] != null && Number.isFinite(v)) return v; } return null; }; return { followers: followers ?? num('followersCount', 'followers'), following: following ?? num('followingCount', 'following'), friends: friends ?? num('friendsCount', 'friends'), views: views === null && recommendationViews === null ? num('views', 'profileViews') : views === null || recommendationViews === null ? Math.max(0, (views || 0) + (recommendationViews || 0) - 1) : Math.max(0, views - recommendationViews), recommendationViews, uid };
