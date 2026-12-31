@@ -168,7 +168,7 @@
         (!isPlaceholder(p) && !following[p.uid]));
     }).sort(ownerFirst);
     while (host.firstChild) host.removeChild(host.firstChild);
-    if (!visible.length) { host.style.display = "none"; return; }
+    if (!visible.length) { host.style.display = ""; host.innerHTML = '<div style="background:#F8FAFC;border:1px solid #FFD700;border-radius:16px;color:#0A1642;padding:16px"><strong>Radar Sphere</strong><p style="margin:8px 0 0">Nenhuma recomendação por enquanto. Quando houver pessoas para seguir, elas aparecem aqui.</p></div>'; return; }
     host.style.display = "";
     var head = mk("div",
       "display:flex;align-items:center;gap:8px;margin-bottom:10px");
