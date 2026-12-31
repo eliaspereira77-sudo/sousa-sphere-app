@@ -9,7 +9,7 @@ export async function resolveUid(handleOrUid: string): Promise<string> {
   if (!db) return '';
   const s = slug(handleOrUid);
   const snap = await getDoc(doc(db, 'public_profiles', s)).catch(() => null);
-  return snap?.exists() ? String(snap.data().uid || '') : handleOrUid;
+  const byDoc = snap?.exists() ? String(snap.data().uid || '') : ''; if (byDoc) return byDoc; const byHandle = await __timeout(getDocs(query(collection(db, 'public_profiles'), where('handle', '==', s))), 2500).catch(() => null); const found = byHandle?.docs?.[0]; return found ? String(found.data().uid || found.id) : handleOrUid;
 }
 export async function sendFriendRequest(actor: Actor, targetHandleOrUid: string) {
   if (!db || !actor?.uid) return false;
