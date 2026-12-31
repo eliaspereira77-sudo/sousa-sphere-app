@@ -35,7 +35,7 @@ export async function respondFriendRequest(actor: Actor, fromUid: string, accept
 }
 export async function profileMetrics(handleOrUid: string) {
     if (!db) return null;
-  const uid = await resolveUid(handleOrUid); if (!uid) return null;
+  const uid = await resolveUid(handleOrUid); if (!uid) { const pub: any = (await getDoc(doc(db, 'public_profiles', slug(handleOrUid))).catch(() => null))?.data() || {}; const num = (...ks: string[]) => { for (const k of ks) { const v = Number(pub[k]); if (pub[k] != null && Number.isFinite(v)) return v; } return null; }; return { followers: num('followersCount', 'followers'), following: num('followingCount', 'following'), friends: num('friendsCount', 'friends'), views: num('views', 'profileViews') }; }
   const s = slug(handleOrUid);
   const count = async (path: string[], type?: string) => {
     try {
