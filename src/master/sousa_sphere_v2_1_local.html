@@ -6838,7 +6838,7 @@
           btn.classList.toggle("is-active", btn.getAttribute("data-fb-nav") === viewId);
         });
         var shell = document.querySelector(".sc-shell");
-        if (shell) shell.classList.toggle("is-profile-focus", viewId === "perfil");
+        if (shell) shell.classList.toggle("is-profile-focus", viewId === "perfil"); window.scrollTo(0, 0); if (document.scrollingElement) document.scrollingElement.scrollTop = 0; var mainEl = document.querySelector(".sc-main"); if (mainEl) mainEl.scrollTop = 0; try { if (window.parent && window.parent !== window) window.parent.scrollTo(0, 0); } catch (e) {}
         closeProfileDropdown();
       }
 
