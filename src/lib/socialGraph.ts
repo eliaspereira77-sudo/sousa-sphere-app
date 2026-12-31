@@ -50,7 +50,7 @@ export async function profileMetrics(handleOrUid: string) {
     count(['users', uid, 'friends']),
     count(['public_profiles', s, 'profileViews']), (async()=>{try{return (await getDocs(query(collection(db!,'public_profiles',s,'profileViews'),where('source','==','radar-recommendation')))).size}catch{return null}})(),
   ]);
-  return { followers, following, friends, views: views === null || recommendationViews === null ? null : Math.max(0, views - recommendationViews), recommendationViews, uid };
+  const pub: any = { ...((await getDoc(doc(db, 'public_profiles', s)).catch(() => null))?.data() || {}), ...((await getDoc(doc(db, 'public_profiles', uid)).catch(() => null))?.data() || {}) }; const num = (...ks: string[]) => { for (const k of ks) { const v = Number(pub[k]); if (pub[k] != null && Number.isFinite(v)) return v; } return null; }; return { followers: followers ?? num('followersCount', 'followers'), following: following ?? num('followingCount', 'following'), friends: friends ?? num('friendsCount', 'friends'), views: views === null && recommendationViews === null ? num('views', 'profileViews') : views === null || recommendationViews === null ? Math.max(0, (views || 0) + (recommendationViews || 0) - 1) : Math.max(0, views - recommendationViews), recommendationViews, uid };
 }
 export async function recordProfileView(actor: Actor, handle: string) {
   if (!db || !actor?.uid || !handle) return;
