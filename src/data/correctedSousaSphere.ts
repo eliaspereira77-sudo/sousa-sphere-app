@@ -222,7 +222,7 @@ const MODULAR_ASSETS: Array<{ name: string; content: string }> = [
   { name: 'sphere-perf-waves.js', content: jsPerfWaves },
   { name: 'session-role-filter.js', content: jsSessionRoleFilter },
   { name: 'social-metrics.js', content: jsSocialMetrics },
-  { name: 'followers-modal.js', content: jsFollowersModal }, { name: 'radar-sphere.js', content: jsRadarSphere }, { name: 'metrics_hub.js', content: jsMetricsHub }, { name: 'social-graph.js', content: jsSocialGraph }, { name: 'people-search-share.js', content: jsPeopleSearchShare },
+  { name: 'followers-modal.js', content: jsFollowersModal }, { name: 'radar-sphere.js', content: jsRadarSphere }, { name: 'metrics_hub.js', content: jsMetricsHub }, { name: 'social-graph.js', content: jsSocialGraph }, { name: 'sousa-sphere-social-hub.js', content: jsSocialHub }, { name: 'people-search-share.js', content: jsPeopleSearchShare },
   { name: 'universal-share.js', content: jsUniversalShare },
   { name: 'sousa_hospitality_ssot.js', content: jsHospitalitySsot },
   { name: 'anunciante-metricas.js', content: jsAnuncianteMetricas },
@@ -297,11 +297,11 @@ export function buildStandaloneSousaSphereHtml(
     }
   );
 
-  bundled = bundled.replace(/<script[^>]+(?:marketplace-usb-bridge|vitrine-soberana)\.js[^>]*><\/script>/gi, '');
+  bundled = bundled.replace(/<script[^>]+(?:marketplace-usb-bridge|vitrine-soberana)\.js[^>]*><\/script>/gi, ''); if (!bundled.includes('data-inlined-from="sousa-sphere-social-hub.js"')) bundled = bundled.replace(/<\/body>/i, '<script data-inlined-from="sousa-sphere-social-hub.js">' + jsSocialHub.replace(/<\/script/gi, '<\\/script') + '</' + 'script></body>');
   if (!bundled.includes('data-inlined-from="identity_gate.js"')) bundled = bundled.replace(/<head[^>]*>/i, (h) => h + '<script data-identity-gate>' + jsIdentityGate.replace(/<\/script/gi, '<\/script') + '<\/script>'); return bundled.replace(/<\/body>/i, '<script data-perf-waves>' + jsPerfWaves + '<\/script></body>'); // ?u= visitante, sem personificacao/login
 }
 import jsRadarSphere from '../master/js/radar-sphere.js?raw'; import jsMetricsHub from '../master/js/metrics_hub.js?raw';
-import jsSocialGraph from '../master/js/social-graph.js?raw';
+import jsSocialGraph from '../master/js/social-graph.js?raw'; import jsSocialHub from '../master/js/sousa-sphere-social-hub.js?raw';
 import jsPeopleSearchShare from '../master/js/people-search-share.js?raw';
 
 

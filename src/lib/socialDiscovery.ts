@@ -202,7 +202,7 @@ const NOTIFICATION_TEXT: Record<NotificationType, string> = {
    syncFollowNotification existente; aqui o id é único por ação. */
 export async function sendInteractionNotification(opts: {
   targetUid: string; type: Exclude<NotificationType, 'follow'>;
-  actorUid: string; actorName: string; actorHandle: string;
+  actorUid: string; actorId?: string; recipientId?: string; actorName: string; actorHandle: string;
   actorPhoto?: string; postId?: string; excerpt?: string;
 }): Promise<void> {
   if (!db || !opts.targetUid || !opts.actorUid) return;
@@ -211,7 +211,7 @@ export async function sendInteractionNotification(opts: {
     + (opts.postId ? opts.postId.slice(0, 40) : 'geral');
   await setDoc(doc(db, 'users', opts.targetUid, 'notifications', id), {
     type: opts.type,
-    actorUid: opts.actorUid,
+    actorUid: opts.actorUid, actorId: opts.actorUid, recipientId: opts.targetUid,
     actorName: text(opts.actorName, 100),
     actorHandle: text(opts.actorHandle, 40),
     actorPhoto: text(opts.actorPhoto, 500000),
@@ -237,7 +237,7 @@ export function subscribeNotifications(
         ? v.type : 'follow') as NotificationType;
       const actorName = text(v.actorName, 100) || 'Alguém';
       items.push({
-        id: d.id, type, actorUid: text(v.actorUid, 128), actorName,
+        id: d.id, type, actorUid: text(v.actorUid, 128), actorId: text(v.actorId, 128) || text(v.actorUid, 128), recipientId: text(v.recipientId, 128) || uid, actorName,
         actorHandle: text(v.actorHandle, 40),
         actorPhoto: text(v.actorPhoto, 500000),
         postId: text(v.postId, 80), excerpt: text(v.excerpt, 160),
@@ -245,7 +245,7 @@ export function subscribeNotifications(
         message: actorName + ' ' + NOTIFICATION_TEXT[type],
       });
     });
-    cb(items);
+    cb(items.filter((n) => n.recipientId === uid));
   }, (error) => console.error('[SOUSA Sphere] notificações falharam', error));
 }
 export async function markNotificationsRead(uid: string, ids: string[]): Promise<void> {
