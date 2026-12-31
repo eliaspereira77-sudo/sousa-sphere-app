@@ -4,7 +4,7 @@
    Regra 0800: só Firestore já existente, nenhum serviço pago novo.
    Recomendação é convite: ninguém segue sem o clique (liberdade de consciência). */
 import {
-  collection, doc, getDocs, limit, onSnapshot, orderBy, query,
+  collection, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query,
   serverTimestamp, setDoc, updateDoc, where,
 } from 'firebase/firestore';
 import { db } from './firebase';
@@ -209,7 +209,7 @@ export async function sendInteractionNotification(opts: {
   if (opts.targetUid === opts.actorUid) return;
   const id = opts.type + '_' + opts.actorUid + '_' + (opts.type === 'unfollow' ? Date.now() + '_' : '')
     + (opts.postId ? opts.postId.slice(0, 40) : 'geral');
-  await setDoc(doc(db, 'users', opts.targetUid, 'notifications', id), {
+  if ((await getDoc(doc(db, 'users', opts.targetUid, 'notifications', id))).exists()) return; await setDoc(doc(db, 'users', opts.targetUid, 'notifications', id), {
     type: opts.type,
     actorUid: opts.actorUid, actorId: opts.actorUid, recipientId: opts.targetUid,
     actorName: text(opts.actorName, 100),
