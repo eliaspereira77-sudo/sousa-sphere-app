@@ -1,4 +1,5 @@
 import sousaSphereMasterHtml from '../master/sousa_sphere_v2_1_local.html?raw';
+import jsIdentityGate from '../master/js/identity_gate.js?raw';
 import cssTokens from '../master/css/sphere-tokens.css?raw';
 import cssLayout from '../master/css/sphere-layout.css?raw';
 import cssFeed from '../master/css/sphere-feed.css?raw';
@@ -161,6 +162,7 @@ document.addEventListener('click',function(e){var el=e.target.closest&&e.target.
 window.addEventListener('message',function(e){if(e.data&&e.data.type==='sousa:loja-code'){var s=document.createElement('script');s.textContent=e.data.code;document.body.appendChild(s)}});
 new MutationObserver(function(){lazy();paginate()}).observe(document.documentElement,{childList:true,subtree:true});lazy();paginate()})();`;
 const MODULAR_ASSETS: Array<{ name: string; content: string }> = [
+  { name: 'identity_gate.js', content: jsIdentityGate }, 
   { name: 'sphere-tokens.css', content: cssTokens },
   { name: 'sphere-layout.css', content: cssLayout },
   { name: 'sphere-feed.css', content: cssFeed },
@@ -296,7 +298,7 @@ export function buildStandaloneSousaSphereHtml(
   );
 
   bundled = bundled.replace(/<script[^>]+(?:marketplace-usb-bridge|vitrine-soberana)\.js[^>]*><\/script>/gi, '');
-  return bundled.replace(/<\/body>/i, '<script data-perf-waves>' + jsPerfWaves + '<\/script></body>');
+  if (!bundled.includes('data-inlined-from="identity_gate.js"')) bundled = bundled.replace(/<head[^>]*>/i, (h) => h + '<script data-identity-gate>' + jsIdentityGate.replace(/<\/script/gi, '<\/script') + '<\/script>'); return bundled.replace(/<\/body>/i, '<script data-perf-waves>' + jsPerfWaves + '<\/script></body>'); // ?u= visitante, sem personificacao/login
 }
 import jsRadarSphere from '../master/js/radar-sphere.js?raw'; import jsMetricsHub from '../master/js/metrics_hub.js?raw';
 import jsSocialGraph from '../master/js/social-graph.js?raw';
