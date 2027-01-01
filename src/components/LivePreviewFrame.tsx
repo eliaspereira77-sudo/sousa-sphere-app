@@ -527,7 +527,7 @@ function useIframeContentWindowLogs({
         return;
       }
 
-      if (data.type === 'oauth-provider') { void signInWithProvider((data.provider || 'google') as any).catch(() => { if (onOpenAuth) onOpenAuth(); }); } if (data.type === 'open-auth-modal') {
+      if (data.type === 'oauth-provider') { void signInWithProvider(String(data.provider || 'google').toLowerCase().replace('.com', '') as any).catch(() => { if (onOpenAuth) onOpenAuth(); }); } if (data.type === 'open-auth-modal') {
         const requestedTab = data.tab === 'login' ? 'login' : 'signup';
         onOpenAuth?.(requestedTab);
         return;
