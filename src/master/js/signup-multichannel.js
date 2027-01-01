@@ -321,7 +321,7 @@
       var showing = passInp.type === "text"; passInp.type = showing ? "password" : "text";
       btn.setAttribute("aria-pressed", String(!showing)); btn.setAttribute("aria-label", showing ? "Mostrar senha" : "Ocultar senha");
     });
-    document.querySelectorAll(".sc-provider-btn").forEach(function (b) { b.disabled = false; b.addEventListener("click", function () { var p = b.getAttribute("data-social-provider") || "google"; try { if (window.parent && window.parent !== window) window.parent.postMessage({ source: "sousa-sphere-preview", type: "oauth-provider", provider: p }, "*"); } catch (e) {} }); }); bindClick("btnSignupGoLogin", function () {
+    document.querySelectorAll(".sc-provider-btn").forEach(function (b) { b.disabled = false; b.addEventListener("click", function () { var p = b.getAttribute("data-social-provider") || "google"; try { if (window.parent && window.parent !== window) window.parent.postMessage({ source: "sousa-sphere-preview", type: "oauth-provider", provider: p }, "*"); } catch (e) {} }); });
       bindClick("btnSignupGoLogin", function () { try { if (window.parent && window.parent !== window) { window.parent.postMessage({ source: "sousa-sphere-preview", type: "open-auth-modal", tab: "login" }, window.location.origin); return; } } catch (_e) {}
       if (window.SousaSphereAPI && window.SousaSphereAPI.showToast) window.SousaSphereAPI.showToast("Use o botão Entrar na barra superior ou conclua seu cadastro.");
     });
