@@ -11,7 +11,7 @@ import {
   Terminal,
   Trash2,
 } from 'lucide-react';
-import { AuditedFile } from '../types/audit';
+import { AuditedFile } from '../types/audit'; import { signInWithProvider } from '../lib/firebase';
 
 export interface PreviewLogEntry {
   id: string;
