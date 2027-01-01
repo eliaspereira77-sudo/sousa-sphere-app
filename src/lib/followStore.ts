@@ -182,7 +182,7 @@ export interface PublicActor { uid: string; displayName: string; handle: string;
 export async function registerPublicProfile(actor: PublicActor, alias?: string): Promise<void> {
   if (!db || !actor.uid) return;
   const data = { uid: actor.uid, displayName: actor.displayName, handle: actor.handle, photoURL: actor.photoURL || '', updatedAt: serverTimestamp() };
-  try {  const slug = normalizeHandleSlug(actor.handle); for (const id of [slug]) { if (!id || id === actor.uid) continue; try { const ex = await getDoc(doc(db, 'public_profiles', id)); if (!ex.exists() || ex.data()?.uid === actor.uid) await setDoc(doc(db, 'public_profiles', id), data, { merge: true }); } catch {} } } catch {}
+  try {  const slug = normalizeHandleSlug(actor.handle); for (const id of [slug]) { if (!id || id === actor.uid) continue; try { const ex = await getDoc(doc(db, 'public_profiles', id)); if (!ex.exists() || ex.data()?.uid === actor.uid) await setDoc(doc(db, 'public_profiles', id), data, { merge: true }); } catch {} } } catch {}}
 }
 export async function syncFollowNotification(targetId: string, actor: PublicActor, following: boolean): Promise<void> {
   if (!db || !targetId || !actor.uid) return;
